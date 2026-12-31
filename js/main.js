@@ -2,7 +2,7 @@ import { BUILDINGS, BUILD_W, CELL, CAMERA } from './config.js';
 import { loadAll, IMG } from './assets.js';
 import { Game } from './state.js';
 import { Camera, blockCenter, worldToBlock, freeSpots, nearestFreeSpot } from './grid.js';
-import { render, buildingSpriteRect, dragonSpot, DRAGON_W } from './render.js';
+import { render, buildingSpriteRect } from './render.js';
 import * as UI from './ui.js';
 
 const canvas = document.getElementById('game');
@@ -12,7 +12,6 @@ const cam = new Camera();
 let game = Game.load() || Game.fresh();
 const view = { vw: 0, vh: 0, dpr: 1 };
 const popups = [];
-let camTween = null; // { x0, y0, x1, y1, t0, dur }
 let ghost = null;
 let lastT = performance.now();
 
@@ -115,14 +114,6 @@ function loop(now) {
   }
 
   if (drag) edgePan(dt);
-
-  if (camTween) {
-    const k = Math.min(1, (now - camTween.t0) / camTween.dur);
-    const e = 1 - Math.pow(1 - k, 3);
-    cam.x = camTween.x0 + (camTween.x1 - camTween.x0) * e;
-    cam.y = camTween.y0 + (camTween.y1 - camTween.y0) * e;
-    if (k >= 1) camTween = null;
-  }
 
   render(ctx, game, cam, view, now, {
     mode: app.placeType ? { kind: 'place', type: app.placeType } : drag ? { kind: 'move', building: drag.building } : null,
@@ -393,18 +384,12 @@ function handleTap(sx, sy) {
     return;
   }
 
-  if (hit.kind === 'dragon') {
-    UI.openSheet('dragons');
-    return;
-  }
-
   const b = hit.building;
   const def = BUILDINGS[b.type];
   // habitats get the bottom bar, not a screen
   if (def.kind === 'habitat') {
     if (UI.sheetOpen()) UI.closeSheet();
     UI.openHabitatDock(b);
-    focusClearOfUI(b, dockHeight(), 0);
     return;
   }
   if (def.produce && game.isReady(b)) {
@@ -417,39 +402,6 @@ function handleTap(sx, sy) {
     return;
   }
   UI.openBuildingSheet(b);
-  const ins = sheetInsets();
-  focusClearOfUI(b, ins.bottom, ins.right);
-}
-
-// Whatever just opened at the bottom or right of the screen would otherwise hide the
-// building you tapped, so ease it into the middle of the part that is still visible.
-function focusClearOfUI(b, bottomInset, rightInset) {
-  const def = BUILDINGS[b.type];
-  const c = blockCenter(b.u, b.v, def.cells);
-  const targetX = Math.max(80, (window.innerWidth - rightInset) / 2);
-  const targetY = Math.max(80, (window.innerHeight - bottomInset) / 2);
-  const p = cam.toScreen(c.x, c.y);
-  const dx = (p.x - targetX) / cam.z;
-  const dy = (p.y - targetY) / cam.z;
-  if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
-  camTween = {
-    x0: cam.x, y0: cam.y, x1: cam.x + dx, y1: cam.y + dy,
-    t0: performance.now(), dur: 260,
-  };
-}
-
-function dockHeight() {
-  const d = document.getElementById('habDock');
-  return d && !d.classList.contains('hidden') ? d.getBoundingClientRect().height : 0;
-}
-
-// a bottom sheet eats height in portrait, a side panel eats width in landscape
-function sheetInsets() {
-  const s = document.getElementById('sheet');
-  if (!s) return { bottom: 0, right: 0 };
-  const r = s.getBoundingClientRect();
-  if (window.innerWidth > window.innerHeight) return { bottom: 0, right: r.width };
-  return { bottom: r.height, right: 0 };
 }
 
 function hitTest(sx, sy) {
@@ -478,25 +430,6 @@ function hitTest(sx, sy) {
     });
   }
 
-  for (const d of game.s.dragons) {
-    const spot = dragonSpot(game, d, performance.now());
-    if (!spot) continue;
-    const p = cam.toScreen(spot.x, spot.y);
-    const w = DRAGON_W * cam.z;
-    const h = w * 1.1;
-    items.push({
-      kind: 'dragon',
-      dragon: d,
-      worldX: spot.x,
-      worldY: spot.y,
-      sort: spot.y,
-      x: p.x - w / 2,
-      y: p.y - h,
-      w,
-      h,
-    });
-  }
-
   items.sort((a, b) => b.sort - a.sort);
   for (const it of items) {
     if (sx >= it.x && sx <= it.x + it.w && sy >= it.y && sy <= it.y + it.h) return it;
@@ -517,6 +450,6 @@ window.__dbg = () => ({
   coins: game.coins, gems: game.gems, food: game.food,
 });
 window.__world = { blockCenter };
-window.__hit = (x, y) => { const h = hitTest(x, y); return h ? (h.kind === 'building' ? 'b:' + h.building.type : 'dragon') : null; };
+window.__hit = (x, y) => { const h = hitTest(x, y); return h ? 'b:' + h.building.type : null; };
 
 boot();

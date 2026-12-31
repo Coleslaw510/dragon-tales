@@ -30,8 +30,9 @@ offline after the first load.
   No "move" menu, no confirmation, no cost.
 - **Four buildings.** Hatchery, Farm, Grove Habitat (plant), Tide Habitat (water). Tapping a
   habitat opens a bar along the bottom with the dragons living there and a collect button — the
-  island stays in view, no full-screen panel. Tap a portrait for the dragon's card. Build more
-  from the Build button.
+  island stays in view, no full-screen panel. Tap a portrait for the dragon's card; the dragons
+  walking around the island are decoration and never swallow a tap meant for the habitat behind
+  them. Build more from the Build button.
 - **Dragons.** A Sprout Dragon and a Tide Dragon to start. They live in matching habitats, idle
   around their plot, and make the habitat produce coins faster as they level up.
 - **Feeding.** Spend food to level a dragon. Higher level = more coins per second.
@@ -42,9 +43,9 @@ offline after the first load.
   welcome the dragon.
 - **Progress.** XP from collecting, feeding and hatching. Level ups pay out gems.
 - **Plays in landscape or portrait.** Turn the phone and the layout re-flows: in landscape the
-  bottom sheet becomes a right-hand panel, the HUD buttons move to the bottom left, the camera
-  slides the building you tapped into the half of the screen the panel is not covering, and the
-  dragon card splits into portrait-on-the-left, stats-on-the-right.
+  bottom sheet becomes a right-hand panel, the HUD buttons move to the bottom left, and the
+  dragon card splits into portrait-on-the-left, stats-on-the-right. Tapping anything never moves
+  the camera — the island stays exactly where you left it.
 - **Saves.** Everything persists in `localStorage`, including offline accrual — close the tab and
   your farms keep growing.
 - **Settings → Reload latest version.** Web apps get cached aggressively, especially when added to

@@ -578,6 +578,60 @@ html, body {
   color: rgba(122, 98, 80, 0.55);
 }
 
+/* the Dragons book: every dragon as a portrait tile, same art as the habitat row */
+.dragon-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px 8px;
+  margin: 10px 0 16px;
+}
+.dragon-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dt-pic {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.dt-pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 3px 4px rgba(90, 50, 10, 0.22));
+  transition: transform 0.12s ease;
+}
+.dragon-tile:active .dt-pic img { transform: scale(0.94); }
+.dt-pic .lv {
+  position: absolute;
+  left: 82.5%;
+  top: 18.5%;
+  transform: translate(-50%, -50%);
+  width: 19%;
+  height: 19%;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: #6b4a2a;
+  font-variant-numeric: tabular-nums;
+}
+.dt-name {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #8a7360;
+  line-height: 1;
+}
+
 /* ---------- Dragon screen ---------- */
 
 .sheet.tall { max-height: 84vh; }

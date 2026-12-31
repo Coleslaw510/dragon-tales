@@ -45,6 +45,10 @@ offline after the first load.
   the home screen. This clears caches and service workers, re-fetches every app file, and restarts
   on a fresh URL so you actually get the new build. The game also checks `version.json` on launch
   and tells you when a newer version is live.
+- **Self-healing updates.** `index.html` asks the server what version it is running before the game
+  boots. If the deployed build is newer than the cached document, it navigates to a cache-busting
+  URL so the fresh copy is fetched — no button pressing. A 20-second guard makes a bad
+  `version.json` unable to trap you in a reload loop.
 
 ## Design rules this build is held to
 

@@ -59,6 +59,38 @@
   </div>
 </div>
 
+<script>
+/* Self-heal. A home-screen web app on iOS will happily keep serving the old HTML from
+   cache long after a deploy, which looks exactly like "the update did nothing". This
+   asks the server what it is actually running and, if it is newer than this document,
+   navigates to a cache-busting URL so the fresh copy is fetched. Guarded so a bad
+   version.json cannot trap the player in a reload loop. */
+(function () {
+  var BUILD = '1.2.1';
+  function isNewer(a, b) {
+    var pa = String(a).split('.'), pb = String(b).split('.');
+    for (var i = 0; i < 3; i++) {
+      var x = Number(pa[i] || 0), y = Number(pb[i] || 0);
+      if (x !== y) return x > y;
+    }
+    return false;
+  }
+  try {
+    var KEY = 'dt.selfheal';
+    if (Date.now() - Number(sessionStorage.getItem(KEY) || 0) < 20000) return;
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.version || !isNewer(j.version, BUILD)) return;
+        sessionStorage.setItem(KEY, String(Date.now()));
+        var u = new URL(location.href);
+        u.searchParams.set('v', j.version + '.' + Date.now().toString(36));
+        location.replace(u.toString());
+      })
+      .catch(function () {});
+  } catch (e) {}
+})();
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -185,6 +185,14 @@ export function sheetOpen() {
   return !!sheetState;
 }
 
+// Return to whichever sheet the dragon card was opened from — a habitat, or the book.
+function goBack() {
+  const f = sheetState && sheetState.from;
+  if (f && f.kind === 'dragons') { sheetState = { kind: 'dragons' }; renderSheet(); return; }
+  if (f && f.id) { sheetState = { kind: 'building', id: f.id }; renderSheet(); return; }
+  closeSheet();
+}
+
 function renderSheet() {
   if (!sheetState) return;
   const g = app.game;
@@ -312,20 +320,6 @@ function dragonHTML(g, id) {
   </div>`;
 }
 
-function dragonRow(g, d, withFeed) {
-  const sp = SPECIES[d.species];
-  const need = g.dragonXpToNext(d);
-  return `<div class="row dragon-row">
-    <img src="art/${sp.sprite}.webp" alt="">
-    <div class="grow">
-      <div class="name">${sp.short} Dragon <span style="opacity:.6;font-weight:700">Lv ${d.level}</span></div>
-      <div class="meta">${d.xp} / ${need} xp</div>
-      ${bar((d.xp / need) * 100)}
-    </div>
-    ${withFeed ? `<button class="btn" data-act="feed" data-id="${d.id}" ${g.food < ECON.feedCost ? 'disabled' : ''} style="display:flex;align-items:center;gap:5px"><img src="art/icon_food.webp" style="width:15px;height:15px">${ECON.feedCost}</button>` : ''}
-  </div>`;
-}
-
 function hatcheryHTML(g, id) {
   const b = g.building(id);
   const def = BUILDINGS[b.type];
@@ -354,9 +348,19 @@ function hatcheryHTML(g, id) {
 function dragonsHTML(g) {
   const ds = g.s.dragons;
   if (!ds.length) return `<h2>Dragons</h2><div class="empty-note">No dragons yet.</div>`;
+  const tiles = ds.map((d) => {
+    const sp = SPECIES[d.species];
+    return `<button class="dragon-tile" data-act="opendragon" data-id="${d.id}" aria-label="${sp.name}, level ${d.level}">
+      <span class="dt-pic">
+        <img src="art/ui/${sp.portrait}.webp" alt="">
+        <span class="lv">${d.level}</span>
+      </span>
+      <span class="dt-name">${sp.short}</span>
+    </button>`;
+  }).join('');
   return `<h2>Dragons <span class="tag">${ds.length}</span></h2>
-    <p class="sub">Feed a dragon to raise its level — higher levels make its habitat earn coins faster.</p>
-    ${ds.map((d) => dragonRow(g, d, true)).join('')}`;
+    <p class="sub">Tap a dragon for its card — feed it there to raise its level.</p>
+    <div class="dragon-grid">${tiles}</div>`;
 }
 
 function breedHTML(g) {
@@ -461,9 +465,45 @@ async function checkForUpdate(announce) {
   updateInfo = { latest, checkedAt: Date.now() };
   if (sheetState && sheetState.kind === 'settings') renderSheet();
   if (announce && latest && latest !== APP_VERSION) {
+    // A newer build is deployed. If this copy is behind, replace it silently instead of
+    // nagging — a stale cached document is the usual reason the app looks out of date.
+    if (isNewer(latest, APP_VERSION) && autoReload()) return latest;
     toast(`Version ${latest} is available — Settings → Reload`);
   }
   return latest;
+}
+
+// numeric x.y.z comparison, so a rollback (server older than the running copy) never
+// triggers a reload loop
+function isNewer(a, b) {
+  const pa = String(a).split('.').map(Number);
+  const pb = String(b).split('.').map(Number);
+  for (let i = 0; i < 3; i++) {
+    const x = pa[i] || 0;
+    const y = pb[i] || 0;
+    if (x !== y) return x > y;
+  }
+  return false;
+}
+
+// at most one automatic reload per minute, so a bad version.json cannot trap the player
+// in a reload loop
+function autoReload() {
+  try {
+    const KEY = 'dt.autoreload';
+    // the boot script in index.html uses its own stamp; honour it so one stale copy
+    // never triggers two navigations in a row
+    const last = Math.max(
+      Number(sessionStorage.getItem(KEY) || 0),
+      Number(sessionStorage.getItem('dt.selfheal') || 0)
+    );
+    if (Date.now() - last < 60000) return false;
+    sessionStorage.setItem(KEY, String(Date.now()));
+  } catch (e) {
+    return false;
+  }
+  reloadLatest(null);
+  return true;
 }
 
 async function reloadLatest(btn) {
@@ -560,15 +600,13 @@ function onSheetClick(e) {
   }
 
   if (act === 'opendragon') {
-    sheetState = { kind: 'dragon', id: Number(t.dataset.id), from: sheetState.id };
+    sheetState = { kind: 'dragon', id: Number(t.dataset.id), from: { kind: sheetState.kind, id: sheetState.id } };
     renderSheet();
     return;
   }
 
   if (act === 'backtohabitat') {
-    if (sheetState.from) sheetState = { kind: 'building', id: sheetState.from };
-    else { closeSheet(); return; }
-    renderSheet();
+    goBack();
     return;
   }
 
@@ -580,9 +618,7 @@ function onSheetClick(e) {
     if (!r.ok) { toast('That is your last dragon — keep it', `art/${sp.sprite}.webp`); return; }
     toast(`+${r.refund} coins`, 'art/icon_coin.webp');
     syncHUD();
-    if (sheetState.from) sheetState = { kind: 'building', id: sheetState.from };
-    else { closeSheet(); return; }
-    renderSheet();
+    goBack();
     return;
   }
 

@@ -12,6 +12,7 @@ const cam = new Camera();
 let game = Game.load() || Game.fresh();
 const view = { vw: 0, vh: 0, dpr: 1 };
 const popups = [];
+let camTween = null; // { x0, y0, x1, y1, t0, dur }
 let ghost = null;
 let lastT = performance.now();
 
@@ -60,6 +61,10 @@ async function boot() {
     const c = blockCenter(h.u, h.v, BUILDINGS.hatchery.cells);
     cam.x = c.x;
     cam.y = c.y + 30;
+  }
+  // a phone on its side has little height, so start pulled back
+  if (window.innerWidth > window.innerHeight) {
+    cam.z = Math.min(CAMERA.maxZ, Math.max(cam.minZ, CAMERA.landscapeZ));
   }
   cam.clamp();
 
@@ -110,6 +115,14 @@ function loop(now) {
   }
 
   if (drag) edgePan(dt);
+
+  if (camTween) {
+    const k = Math.min(1, (now - camTween.t0) / camTween.dur);
+    const e = 1 - Math.pow(1 - k, 3);
+    cam.x = camTween.x0 + (camTween.x1 - camTween.x0) * e;
+    cam.y = camTween.y0 + (camTween.y1 - camTween.y0) * e;
+    if (k >= 1) camTween = null;
+  }
 
   render(ctx, game, cam, view, now, {
     mode: app.placeType ? { kind: 'place', type: app.placeType } : drag ? { kind: 'move', building: drag.building } : null,
@@ -396,6 +409,25 @@ function handleTap(sx, sy) {
     return;
   }
   UI.openBuildingSheet(b);
+  focusClearOfSheet(b);
+}
+
+// In landscape the sheet covers the right half of the screen, so slide the building you
+// just tapped into the middle of the half that is still visible.
+function focusClearOfSheet(b) {
+  if (window.innerWidth <= window.innerHeight) return;
+  const def = BUILDINGS[b.type];
+  const c = blockCenter(b.u, b.v, def.cells);
+  const sheet = document.getElementById('sheet');
+  const panelW = sheet ? sheet.getBoundingClientRect().width : 0;
+  if (!panelW) return;
+  const targetX = Math.max(90, (window.innerWidth - panelW) / 2);
+  const p = cam.toScreen(c.x, c.y);
+  camTween = {
+    x0: cam.x, y0: cam.y,
+    x1: cam.x + (p.x - targetX) / cam.z, y1: cam.y,
+    t0: performance.now(), dur: 260,
+  };
 }
 
 function hitTest(sx, sy) {

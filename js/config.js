@@ -2,7 +2,7 @@
 
 // Shown in Settings and compared against version.json to warn about a stale cached copy.
 // Bump APP_VERSION whenever you want existing installs to notice an update.
-export const APP_VERSION = '1.2.1';
+export const APP_VERSION = '1.2.2';
 export const BUILD_DATE = '2026-12-31';
 
 // --- world geometry ---
@@ -21,7 +21,8 @@ export const CELL = { w: 46, h: 34 };
 
 export const BUILD_W = 190; // on-screen width of a building sprite, world units
 
-export const CAMERA = { minZ: 0.19, maxZ: 1.1, startZ: 0.82 };
+// Landscape has much less height, so it starts pulled back to keep the island readable.
+export const CAMERA = { minZ: 0.19, maxZ: 1.1, startZ: 0.82, landscapeZ: 0.7 };
 
 export const START = { coins: 600, gems: 25, food: 150 };
 

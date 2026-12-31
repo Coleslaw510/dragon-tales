@@ -39,6 +39,10 @@ offline after the first load.
 - **Eggs and hatching.** Three nests in the hatchery, each with its own timer. Tap a wiggling egg to
   welcome the dragon.
 - **Progress.** XP from collecting, feeding and hatching. Level ups pay out gems.
+- **Plays in landscape or portrait.** Turn the phone and the layout re-flows: in landscape the
+  bottom sheet becomes a right-hand panel, the HUD buttons move to the bottom left, the camera
+  slides the building you tapped into the half of the screen the panel is not covering, and the
+  dragon card splits into portrait-on-the-left, stats-on-the-right.
 - **Saves.** Everything persists in `localStorage`, including offline accrual — close the tab and
   your farms keep growing.
 - **Settings → Reload latest version.** Web apps get cached aggressively, especially when added to

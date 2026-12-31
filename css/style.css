@@ -745,3 +745,75 @@ html, body {
 .btn-art.blue { background-image: url(../art/ui/btn_blue.webp); flex: 0 0 132px; height: 56px; }
 .btn-art .cost { display: flex; align-items: center; gap: 3px; font-size: 13px; }
 .btn-art .cost img { width: 16px; height: 16px; }
+
+/* ---------- Landscape / wide viewports ----------
+   A phone on its side has very little height, so the bottom sheet becomes a right-hand
+   panel, the HUD buttons move to the bottom left where the panel cannot cover them, and
+   the dragon card splits into two columns. */
+
+@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+  .hud-top {
+    padding: calc(var(--safe-t) + 8px) calc(var(--safe-r) + 16px) 0 calc(var(--safe-l) + 16px);
+    gap: 8px;
+  }
+
+  .round-btn { width: 54px; height: 54px; }
+  .round-btn svg { width: 21px; height: 21px; margin-top: 7px; }
+  .round-btn span { font-size: 8px; margin-bottom: 6px; }
+
+  .hud-bottom {
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 0 calc(var(--safe-r) + 16px) calc(var(--safe-b) + 12px) calc(var(--safe-l) + 16px);
+  }
+
+  /* shorter build strip so it does not eat the view */
+  .build-bar { padding: 10px calc(var(--safe-r) + 12px) calc(var(--safe-b) + 10px) calc(var(--safe-l) + 12px); }
+  .build-card { width: 66px; padding: 5px 3px 6px; }
+  .build-card img { width: 44px; height: 34px; }
+  .build-card b { font-size: 9px; }
+  .build-cancel { width: 38px; height: 38px; margin-bottom: 14px; }
+  .place-hint { bottom: calc(var(--safe-b) + 118px); }
+
+  /* sheets slide in from the right instead of the bottom */
+  .sheet-wrap { align-items: stretch; justify-content: flex-end; }
+
+  .sheet {
+    width: min(420px, 56vw);
+    height: 100%;
+    max-height: none;
+    border-radius: 20px 0 0 20px;
+    padding: 12px calc(var(--safe-r) + 16px) calc(var(--safe-b) + 14px) 16px;
+    transform: translateX(103%);
+    box-shadow: -10px 0 30px rgba(30, 18, 4, 0.35), inset 2px 0 0 rgba(255, 255, 255, 0.9);
+  }
+  .sheet-wrap.open .sheet { transform: translateX(0); }
+  .sheet.tall, .sheet.full { max-height: none; }
+
+  .grabber { display: none; }
+
+  /* dragon card: portrait on the left, numbers and buttons on the right */
+  .sheet.full {
+    width: min(720px, 92vw);
+    height: 100%;
+    border-radius: 20px 0 0 20px;
+  }
+
+  .dragon-screen {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: 20px;
+    row-gap: 8px;
+    height: 100%;
+  }
+  .ds-top { grid-column: 1 / -1; grid-row: 1; }
+  .ds-hero { grid-column: 1; grid-row: 2; height: auto; min-height: 0; }
+  .ds-sprite { width: 150px; height: 150px; }
+  .ds-glow { width: 210px; height: 92px; bottom: 0; }
+  .ds-xp { grid-column: 1; grid-row: 3; }
+  .ds-stats { grid-column: 2; grid-row: 2; align-self: center; }
+  .ds-actions { grid-column: 2; grid-row: 3; }
+  .ds-level { bottom: 0; }
+  .stat-row { padding: 4px 0; }
+}

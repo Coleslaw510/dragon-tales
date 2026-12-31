@@ -3,6 +3,7 @@ import { loadAll, IMG } from './assets.js';
 import { Game } from './state.js';
 import { Camera, blockCenter, worldToBlock, freeSpots, nearestFreeSpot } from './grid.js';
 import { render, buildingSpriteRect, buildingWidth } from './render.js';
+import { dragonAtPoint, pokeDragon } from './dragonanim.js';
 import * as UI from './ui.js';
 
 const canvas = document.getElementById('game');
@@ -21,6 +22,7 @@ const EDGE_PAN = 74;      // px from the screen edge where dragging auto-scrolls
 const EDGE_SPEED = 620;   // world units per second at full edge pressure
 
 let hold = null;   // pending long-press
+let lastPoke = null; // last dragon the player tapped (handy for tests)
 let drag = null;   // active building drag
 
 const app = {
@@ -355,6 +357,14 @@ function spotAt(world) {
 function handleTap(sx, sy) {
   const world = cam.toWorld(sx, sy);
 
+  // tapping a dragon makes it do a happy little jump, but the tap still belongs to the
+  // habitat behind it — the dragon never swallows a press meant for the building
+  const poked = dragonAtPoint(sx, sy);
+  if (poked != null) {
+    lastPoke = poked;
+    pokeDragon(poked, performance.now());
+  }
+
   if (app.placeType) {
     const spot = spotAt(world);
     if (!spot) {
@@ -448,6 +458,7 @@ window.__dbg = () => ({
   buildings: game.s.buildings.map((b) => ({ t: b.type, u: b.u, v: b.v, stored: Math.round(b.stored) })),
   eggs: game.hatchery() ? game.hatchery().eggs.length : 0,
   dragging: !!drag,
+  poked: lastPoke,
   coins: game.coins, gems: game.gems, food: game.food,
 });
 window.__game = game;

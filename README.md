@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.3.0** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.4.0** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -36,11 +36,12 @@ offline after the first load.
   island are decoration and never swallow a tap meant for the habitat behind them. Build more from
   the Build button.
 - **Four species, all animated.** Sprout (plant), Tide (water), Ember (fire) and Stone (earth),
-  each assembled from its own separated art (head, body, two wings, two legs, tail) and posed in
-  code. They pace back
-  and forth across their plot, legs swinging, wings beating, tail swaying, then turn on the spot
-  and walk back. Two dragons in one habitat take a near lane and a far one so they never walk
-  through each other. They make the habitat produce coins faster as they level up.
+  each drawn from one painted sprite and brought to life with transforms only: a breathing idle
+  with a slow sway, a hopping waddle across the plot with squash on take-off and landing, a lean
+  into the direction of travel, and a soft shadow that stays on the floor and shrinks as the
+  dragon leaves it. Tap a dragon and it does a happy little jump — the tap still goes through to
+  the habitat behind it. Two dragons in one habitat take a near lane and a far one so they never
+  walk through each other. They make the habitat produce coins faster as they level up.
 - **Feeding.** Spend food to level a dragon. Higher level = more coins per second.
 - **Breeding that isn't a slot machine.** Pick two dragons and the result is shown *before* you
   commit: same species breed true, different species produce the **stronger** dragon's element.
@@ -108,7 +109,7 @@ js/config.js            EVERY tunable number — balance, prices, timers, grid s
 js/state.js             game state, economy, save/load
 js/grid.js              isometric grid math + camera (pan/zoom/clamp)
 js/render.js            canvas renderer, depth sorting, sprites
-js/dragonrig.js         the dragon rig: part placement, walk cycle, flap, tail sway
+js/dragonanim.js         dragon motion: breathing, hop-and-waddle walk, lean, squash, tap bounce
 js/ui.js                HUD sync, bottom sheets, build bar
 js/main.js              boot, input (tap/pan/pinch), main loop
 version.json            deployed build id, compared against config.APP_VERSION
@@ -152,8 +153,8 @@ No balance number is hardcoded anywhere else.
 - Shop and menu UI (art in progress)
 - Sell buildings (moving them is done — hold and drag; selling dragons is in)
 - Habitat levels and upgrades, so habitats have something to spend coins on
-- More species and elements — the rig accepts a new species as data (`js/dragonrig.js`), so a new
-  cutout sheet is a slice, seven numbers and a config entry
+- More species and elements — the animator takes a new species as one sprite plus its content box,
+  so new art is a single transparent WebP and three numbers
 - Blink, eat and sleep poses for the rigged dragons (walk, idle, flap and turn are in)
 
 **Before an .ipa**

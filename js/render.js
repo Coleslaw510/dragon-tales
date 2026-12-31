@@ -1,7 +1,7 @@
 import { ISLAND, CELL, BUILD_W, BUILDINGS, SPECIES } from './config.js';
 import { DIAMOND, blockCenter, freeSpots, allCells, cellCenter } from './grid.js';
 import { IMG } from './assets.js';
-import { drawDragon, drawDragonShadow, rigUnit } from './dragonrig.js';
+import { drawDragon, drawDragonShadow, dragonUnit, resetDragonHits } from './dragonanim.js';
 
 const SKY_TOP = '#4ea4d3';
 const SKY_MID = '#8ecbe8';
@@ -72,7 +72,7 @@ export function dragonSpot(game, d, t, mate = 0, mates = 1) {
 
   // pace back and forth across the plot: walk one way, pause, walk back, pause
   const WALK = 3.1; // seconds to cross
-  const PAUSE = 1.2;
+  const PAUSE = 1.0;
   const CYCLE = (WALK + PAUSE) * 2;
   // mates walk out of phase so a shared habitat never looks choreographed
   const seed = (mate * 0.37 + ((h % 1000) / 1000) * 0.22) * CYCLE;
@@ -84,25 +84,31 @@ export function dragonSpot(game, d, t, mate = 0, mates = 1) {
   let off;
   let facing;
   let walk;
-  let step;
+  let hop;
+  let turn = 0;
   if (u < WALK) {
     const p = u / WALK;
     off = -span + 2 * span * smooth(p);
-    facing = 1; walk = 1; step = p * Math.PI * 4;
+    facing = 1; walk = 1;
+    // four little hops per crossing, feet down at each end
+    hop = (p * 4) % 1;
   } else if (u < WALK + PAUSE) {
-    // stand at the far end and turn on the spot: the rig squashes through zero
-    // width, which reads as a turn without a pop
+    // stand at the far end, then turn on the spot: the flip happens mid-pause under a
+    // quick squash, so it reads as a turn instead of a snap
     const p = (u - WALK) / PAUSE;
-    off = span; walk = 0; step = 0;
-    facing = Math.cos(Math.PI * smooth(p));
+    off = span; walk = 0; hop = 0;
+    facing = p < 0.5 ? 1 : -1;
+    turn = Math.max(0, 1 - Math.abs(p - 0.5) / 0.14);
   } else if (u < WALK * 2 + PAUSE) {
     const p = (u - WALK - PAUSE) / WALK;
     off = span - 2 * span * smooth(p);
-    facing = -1; walk = 1; step = p * Math.PI * 4;
+    facing = -1; walk = 1;
+    hop = (p * 4) % 1;
   } else {
     const p = (u - WALK * 2 - PAUSE) / PAUSE;
-    off = -span; walk = 0; step = 0;
-    facing = -Math.cos(Math.PI * smooth(p));
+    off = -span; walk = 0; hop = 0;
+    facing = p < 0.5 ? -1 : 1;
+    turn = Math.max(0, 1 - Math.abs(p - 0.5) / 0.14);
   }
 
   return {
@@ -113,7 +119,8 @@ export function dragonSpot(game, d, t, mate = 0, mates = 1) {
     scale: paired ? (back ? 0.78 : 0.84) : 1,
     facing,
     walk,
-    step,
+    hop,
+    turn,
   };
 }
 
@@ -339,6 +346,7 @@ export function render(ctx, game, cam, view, t, extras) {
     });
   }
 
+  resetDragonHits();
   const mates = new Map();
   for (const d of game.s.dragons) mates.set(d.homeId, (mates.get(d.homeId) || 0) + 1);
   const seen = new Map();
@@ -347,13 +355,14 @@ export function render(ctx, game, cam, view, t, extras) {
     seen.set(d.homeId, mate + 1);
     const spot = dragonSpot(game, d, t, mate, mates.get(d.homeId) || 1);
     if (!spot) continue;
-    const unit = rigUnit(d.species, cam.z) * (spot.scale || 1);
+    const unit = dragonUnit(cam.z) * (spot.scale || 1);
+    const pose = { ...spot, id: d.id };
     items.push({
       y: spot.y,
       draw: () => {
         const p = cam.toScreen(spot.x, spot.y);
-        drawDragonShadow(ctx, p.x, p.y, unit);
-        drawDragon(ctx, d.species, p.x, p.y, unit, t, spot.facing, spot.walk, spot.step);
+        drawDragonShadow(ctx, p.x, p.y, unit, pose, t);
+        drawDragon(ctx, d.species, p.x, p.y, unit, t, pose);
       },
     });
   }

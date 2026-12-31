@@ -472,7 +472,7 @@ function levelHTML(g) {
 const SHELL_FILES = [
   'index.html', 'version.json', 'css/style.css',
   'js/main.js', 'js/ui.js', 'js/state.js', 'js/render.js', 'js/grid.js',
-  'js/config.js', 'js/assets.js', 'js/dragonrig.js',
+  'js/config.js', 'js/assets.js', 'js/dragonanim.js',
 ];
 
 let updateInfo = null; // { latest, checkedAt }

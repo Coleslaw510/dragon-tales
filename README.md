@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.0.0** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.1.0** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -23,8 +23,11 @@ offline after the first load.
 
 ## What's in this build
 
-- **A big scrollable island.** Drag to pan, pinch to zoom. The whole island is one painted scene;
-  buildings sit on a diamond grid that matches its perspective.
+- **A big scrollable island.** Four times the buildable land of the first alpha, in one painted
+  scene. Drag to pan, pinch to zoom; buildings sit on a diamond grid that matches its perspective.
+- **Move anything, anytime.** Press and hold a building and it lifts under your finger — drag it
+  anywhere legal and let go to drop it. Drag to the screen edge and the island scrolls with you.
+  No "move" menu, no confirmation, no cost.
 - **Four buildings.** Hatchery, Farm, Grove Habitat (plant), Tide Habitat (water). Tap to collect,
   tap again to inspect. Build more from the Build button.
 - **Dragons.** A Sprout Dragon and a Tide Dragon to start. They live in matching habitats, idle
@@ -94,11 +97,15 @@ docs/ART-BRIEF.md       the art spec / Gemini prompt sheet
 
 Everything you'd want to tweak lives in `js/config.js`:
 
+- `ISLAND.size` — the whole island's scale. Doubling it gives 4x the buildable area while buildings
+  keep their size, so the island holds far more plots
 - `CELL` / `BUILD_W` — grid size and how big buildings look relative to the island
 - `ISLAND.diamond` — the buildable area, measured off the painted island
 - `ECON` — feed cost, egg price, xp rates, gems per level
 - `BUILDINGS` — costs, production rates, capacities, nest positions
 - `HATCH_MS` — incubation time (currently 45s, deliberately short for testing)
+- `SAVE_KEY` — bump this to reset everyone's save after a layout change (v2 wiped the alpha 1.0.0
+  saves, since the island grew)
 
 No balance number is hardcoded anywhere else.
 
@@ -109,7 +116,7 @@ No balance number is hardcoded anywhere else.
 **Next up**
 
 - Shop and menu UI (art in progress)
-- Move and sell buildings (drag-to-rearrange on the grid)
+- Sell buildings (moving them is done — hold and drag)
 - More species and elements — the cutout sheets are already in `art/` for part-based animation
 - Wing-flap and blink animation from the separated dragon parts
 

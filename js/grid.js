@@ -1,11 +1,17 @@
 import { ISLAND, CELL, CAMERA } from './config.js';
 
-const D = ISLAND.diamond;
+// buildable diamond in world units, derived from the fractions in config
+export const DIAMOND = {
+  cx: ISLAND.diamond.cx * ISLAND.size,
+  cy: ISLAND.diamond.cy * ISLAND.size,
+  halfW: ISLAND.diamond.halfW * ISLAND.size,
+  halfH: ISLAND.diamond.halfH * ISLAND.size,
+};
 
 export function cellCenter(u, v) {
   return {
-    x: D.cx + ((u - v) * CELL.w) / 2,
-    y: D.cy + ((u + v) * CELL.h) / 2,
+    x: DIAMOND.cx + ((u - v) * CELL.w) / 2,
+    y: DIAMOND.cy + ((u + v) * CELL.h) / 2,
   };
 }
 
@@ -14,13 +20,20 @@ export function blockCenter(u, v, n = 2) {
   return cellCenter(u + (n - 1) / 2, v + (n - 1) / 2);
 }
 
-// does an n×n block fit inside the painted buildable diamond?
+// inverse of blockCenter — nearest block origin to a world point
+export function worldToBlock(world, n = 2) {
+  const p = (2 * (world.x - DIAMOND.cx)) / CELL.w;
+  const q = (2 * (world.y - DIAMOND.cy)) / CELL.h - (n - 1);
+  return { u: Math.round((p + q) / 2), v: Math.round((q - p) / 2) };
+}
+
+// does an n×n block sit inside the painted buildable diamond?
 export function blockFits(u, v, n = 2) {
   const c = blockCenter(u, v, n);
-  const halfW = D.halfW - (n * CELL.w) / 2;
-  const halfH = D.halfH - (n * CELL.h) / 2;
-  const dx = Math.abs(c.x - D.cx);
-  const dy = Math.abs(c.y - D.cy);
+  const halfW = DIAMOND.halfW - (n * CELL.w) / 2;
+  const halfH = DIAMOND.halfH - (n * CELL.h) / 2;
+  const dx = Math.abs(c.x - DIAMOND.cx);
+  const dy = Math.abs(c.y - DIAMOND.cy);
   return dx / halfW + dy / halfH <= 0.9;
 }
 
@@ -28,23 +41,30 @@ export function blocksOverlap(a, b, n = 2) {
   return a.u < b.u + n && b.u < a.u + n && a.v < b.v + n && b.v < a.v + n;
 }
 
-// all cell positions where an n×n block is legal and free
-export function freeSpots(buildings, n = 2) {
+// Every cell position where an n×n block is inside the diamond. Computed once.
+const SPOT_CACHE = new Map();
+export function allSpots(n = 2) {
+  if (SPOT_CACHE.has(n)) return SPOT_CACHE.get(n);
   const out = [];
-  const span = 12;
-  for (let u = -span; u <= span; u++) {
-    for (let v = -span; v <= span; v++) {
-      if (!blockFits(u, v, n)) continue;
-      const clash = buildings.some((b) => blocksOverlap({ u, v }, b, n));
-      if (!clash) out.push({ u, v });
+  const lim = Math.ceil((DIAMOND.halfW / CELL.w + DIAMOND.halfH / CELL.h) * 2) + 6;
+  for (let u = -lim; u <= lim; u++) {
+    for (let v = -lim; v <= lim; v++) {
+      if (blockFits(u, v, n)) out.push({ u, v });
     }
   }
+  SPOT_CACHE.set(n, out);
   return out;
 }
 
-// nearest legal block position to a world point
-export function nearestFreeSpot(world, buildings, n = 2) {
-  const spots = freeSpots(buildings, n);
+export function freeSpots(buildings, n = 2, ignoreId = null) {
+  return allSpots(n).filter(
+    (s) => !buildings.some((b) => b.id !== ignoreId && blocksOverlap(s, b, n))
+  );
+}
+
+// nearest legal block to a world point, optionally ignoring one building (for drags)
+export function nearestFreeSpot(world, buildings, n = 2, ignoreId = null) {
+  const spots = freeSpots(buildings, n, ignoreId);
   let best = null;
   let bestD = Infinity;
   for (const s of spots) {
@@ -60,8 +80,8 @@ export function nearestFreeSpot(world, buildings, n = 2) {
 
 export class Camera {
   constructor() {
-    this.x = D.cx;
-    this.y = D.cy;
+    this.x = DIAMOND.cx;
+    this.y = DIAMOND.cy;
     this.z = CAMERA.startZ;
     this.vw = 1;
     this.vh = 1;
@@ -70,8 +90,8 @@ export class Camera {
   resize(w, h) {
     this.vw = w;
     this.vh = h;
-    // never show more than the whole island
-    const fitZ = Math.min(w / (ISLAND.size * 0.92), h / (ISLAND.size * 0.92));
+    // never zoom out further than roughly the whole island
+    const fitZ = Math.min(w, h) / (ISLAND.size * 0.92);
     this.minZ = Math.max(CAMERA.minZ, Math.min(fitZ, CAMERA.maxZ));
     this.z = Math.min(Math.max(this.z, this.minZ), CAMERA.maxZ);
     this.clamp();
@@ -108,7 +128,7 @@ export class Camera {
 
   clamp() {
     const limit = ISLAND.size * 0.62;
-    this.x = Math.min(Math.max(this.x, D.cx - limit), D.cx + limit);
-    this.y = Math.min(Math.max(this.y, D.cy - limit), D.cy + limit);
+    this.x = Math.min(Math.max(this.x, DIAMOND.cx - limit), DIAMOND.cx + limit);
+    this.y = Math.min(Math.max(this.y, DIAMOND.cy - limit), DIAMOND.cy + limit);
   }
 }

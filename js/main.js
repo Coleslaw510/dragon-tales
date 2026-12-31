@@ -1,8 +1,8 @@
 import { BUILDINGS, BUILD_W, CELL, CAMERA } from './config.js';
 import { loadAll, IMG } from './assets.js';
 import { Game } from './state.js';
-import { Camera, blockCenter, freeSpots } from './grid.js';
-import { render, buildingSpriteRect, dragonSpot } from './render.js';
+import { Camera, blockCenter, worldToBlock, freeSpots, nearestFreeSpot } from './grid.js';
+import { render, buildingSpriteRect, dragonSpot, DRAGON_W } from './render.js';
 import * as UI from './ui.js';
 
 const canvas = document.getElementById('game');
@@ -14,7 +14,14 @@ const view = { vw: 0, vh: 0, dpr: 1 };
 const popups = [];
 let ghost = null;
 let lastT = performance.now();
-let dpr = 1;
+
+const HOLD_MS = 300;      // how long to press before a building lifts
+const MOVE_SLOP = 10;     // px of movement that cancels a pending hold
+const EDGE_PAN = 74;      // px from the screen edge where dragging auto-scrolls
+const EDGE_SPEED = 620;   // world units per second at full edge pressure
+
+let hold = null;   // pending long-press
+let drag = null;   // active building drag
 
 const app = {
   game,
@@ -48,7 +55,6 @@ async function boot() {
   UI.initUI(app);
   bindInput();
 
-  // focus the hatchery on first run
   const h = game.hatchery();
   if (h) {
     const c = blockCenter(h.u, h.v, 2);
@@ -67,12 +73,19 @@ async function boot() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) game.save();
   });
+
+  if (!game.s.flags.holdTip) {
+    setTimeout(() => {
+      UI.toast('Press and hold a building to move it');
+      game.s.flags.holdTip = true;
+    }, 1800);
+  }
 }
 
 function resize() {
   const w = window.innerWidth;
   const h = window.innerHeight;
-  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
   canvas.style.width = w + 'px';
@@ -96,13 +109,36 @@ function loop(now) {
     if (popups[i].age >= popups[i].ttl) popups.splice(i, 1);
   }
 
+  if (drag) edgePan(dt);
+
   render(ctx, game, cam, view, now, {
-    placeType: app.placeType,
+    mode: app.placeType ? { kind: 'place', type: app.placeType } : drag ? { kind: 'move', building: drag.building } : null,
     ghost,
+    drag,
     popups,
   });
 
   requestAnimationFrame(loop);
+}
+
+// keep the island scrolling when you drag a building toward the screen edge
+function edgePan(dt) {
+  if (!drag) return;
+  const p = drag.point;
+  let dx = 0;
+  let dy = 0;
+  if (p.x < EDGE_PAN) dx = (EDGE_PAN - p.x) / EDGE_PAN;
+  else if (p.x > view.vw - EDGE_PAN) dx = -(p.x - (view.vw - EDGE_PAN)) / EDGE_PAN;
+  if (p.y < EDGE_PAN) dy = (EDGE_PAN - p.y) / EDGE_PAN;
+  else if (p.y > view.vh - EDGE_PAN) dy = -(p.y - (view.vh - EDGE_PAN)) / EDGE_PAN;
+  if (!dx && !dy) return;
+  const step = (EDGE_SPEED * dt) / 1000; // world units
+  // cam.x/cam.y are the world point under the screen centre, so pushing the pointer to the
+  // right edge must increase cam.x (reveal land to the right), the opposite of a finger drag.
+  cam.x -= dx * step;
+  cam.y -= dy * step;
+  cam.clamp();
+  updateDrag();
 }
 
 // ---------------- input ----------------
@@ -120,17 +156,29 @@ function bindInput() {
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
       pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+      cancelHold();
     }
     dragging = false;
+
+    if (pointers.size === 1 && !app.placeType) {
+      const hit = hitTest(e.clientX, e.clientY);
+      if (hit && hit.kind === 'building') {
+        hold = {
+          id: hit.building.id,
+          pid: e.pointerId,
+          x: e.clientX,
+          y: e.clientY,
+          timer: setTimeout(() => beginDrag(), HOLD_MS),
+        };
+      }
+    }
   });
 
   canvas.addEventListener('pointermove', (e) => {
     const p = pointers.get(e.pointerId);
     if (!p) {
-      // desktop hover → preview ghost
       if (app.placeType && e.pointerType === 'mouse') {
-        const w = cam.toWorld(e.clientX, e.clientY);
-        ghost = spotAt(w);
+        ghost = spotAt(cam.toWorld(e.clientX, e.clientY));
       }
       return;
     }
@@ -140,19 +188,27 @@ function bindInput() {
     p.x = e.clientX;
     p.y = e.clientY;
 
+    // any real movement before the hold fires means this is a pan, not a lift
+    if (hold && (Math.abs(p.x - hold.x) > MOVE_SLOP || Math.abs(p.y - hold.y) > MOVE_SLOP)) {
+      cancelHold();
+    }
+
+    if (drag) {
+      drag.point = { x: e.clientX, y: e.clientY };
+      updateDrag();
+      return;
+    }
+
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
       const d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pinchDist > 0) {
-        const f = d / pinchDist;
-        cam.zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, f);
-      }
+      if (pinchDist > 0) cam.zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, d / pinchDist);
       pinchDist = d;
       dragging = true;
       return;
     }
 
-    if (p.moved > 8) {
+    if (p.moved > MOVE_SLOP) {
       dragging = true;
       cam.pan(dx, dy);
       if (app.placeType) ghost = null;
@@ -163,8 +219,17 @@ function bindInput() {
     const p = pointers.get(e.pointerId);
     pointers.delete(e.pointerId);
     if (pointers.size < 2) pinchDist = 0;
+
+    if (drag) {
+      finishDrag();
+      cancelHold();
+      dragging = false;
+      return;
+    }
+    cancelHold();
     if (!p) return;
-    const wasTap = !dragging && p.moved < 10 && pointers.size === 0 && performance.now() - downAt < 600;
+
+    const wasTap = !dragging && p.moved < MOVE_SLOP && pointers.size === 0 && performance.now() - downAt < 600;
     if (wasTap) handleTap(p.sx, p.sy);
     if (pointers.size === 0) dragging = false;
   };
@@ -178,6 +243,96 @@ function bindInput() {
 
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 }
+
+function cancelHold() {
+  if (hold) {
+    clearTimeout(hold.timer);
+    hold = null;
+  }
+}
+
+// ---------------- building drag ----------------
+
+function beginDrag() {
+  if (!hold) return;
+  const b = game.building(hold.id);
+  const p = pointers.get(hold.pid);
+  hold = null;
+  if (!b || !p) return;
+
+  const def = BUILDINGS[b.type];
+  const c = blockCenter(b.u, b.v, def.cells);
+  const w = cam.toWorld(p.x, p.y);
+  drag = {
+    building: b,
+    offX: c.x - w.x,
+    offY: c.y - w.y,
+    point: { x: p.x, y: p.y },
+    x: c.x,
+    y: c.y,
+    target: { u: b.u, v: b.v },
+    ok: true,
+  };
+  dragging = true;
+  ghost = null;
+  drag.hintText = '';
+  updateDrag();
+  if (navigator.vibrate) navigator.vibrate(12);
+}
+
+function updateDrag() {
+  if (!drag) return;
+  const w = cam.toWorld(drag.point.x, drag.point.y);
+  drag.x = w.x + drag.offX;
+  drag.y = w.y + drag.offY;
+
+  const def = BUILDINGS[drag.building.type];
+  const snapped = worldToBlock({ x: drag.x, y: drag.y }, def.cells);
+  if (game.canMoveAt(drag.building, snapped.u, snapped.v)) {
+    drag.target = snapped;
+    drag.ok = true;
+  } else {
+    // magnet to a nearby legal cell so the drop lands somewhere sensible
+    const near = nearestFreeSpot(
+      { x: drag.x, y: drag.y },
+      game.s.buildings,
+      def.cells,
+      drag.building.id
+    );
+    const c = near && blockCenter(near.u, near.v, def.cells);
+    const d = c ? Math.hypot(c.x - drag.x, c.y - drag.y) : Infinity;
+    if (near && d < 45) {
+      drag.target = near;
+      drag.ok = true;
+    } else {
+      drag.target = snapped;
+      drag.ok = false;
+    }
+  }
+  const text = drag.ok ? 'Drop to move · drag to the edge to scroll' : 'No room here — release to cancel';
+  if (text !== drag.hintText) {
+    drag.hintText = text;
+    UI.showHint(text);
+  }
+}
+
+function finishDrag() {
+  if (!drag) return;
+  const { building, target, ok } = drag;
+  const moved = target.u !== building.u || target.v !== building.v;
+  if (ok && moved) {
+    game.moveBuilding(building, target.u, target.v);
+    const c = blockCenter(target.u, target.v, BUILDINGS[building.type].cells);
+    popup(c.x, c.y - 20, 'Moved', '#cfe8ff');
+  } else if (ok) {
+    // dropped back where it started — nothing to do
+  }
+  drag = null;
+  UI.hideHint();
+  game.save();
+}
+
+// ---------------- taps ----------------
 
 function spotAt(world) {
   const n = BUILDINGS[app.placeType]?.cells || 2;
@@ -249,6 +404,7 @@ function hitTest(sx, sy) {
   const items = [];
 
   for (const b of game.s.buildings) {
+    if (drag && drag.building.id === b.id) continue;
     const def = BUILDINGS[b.type];
     const r = buildingSpriteRect(b, def);
     const img = IMG[def.sprite];
@@ -274,7 +430,7 @@ function hitTest(sx, sy) {
     const spot = dragonSpot(game, d, performance.now());
     if (!spot) continue;
     const p = cam.toScreen(spot.x, spot.y);
-    const w = 96 * cam.z;
+    const w = DRAGON_W * cam.z;
     const h = w * 1.1;
     items.push({
       kind: 'dragon',
@@ -289,7 +445,7 @@ function hitTest(sx, sy) {
     });
   }
 
-  items.sort((a, b) => b.sort - a.sort); // topmost first
+  items.sort((a, b) => b.sort - a.sort);
   for (const it of items) {
     if (sx >= it.x && sx <= it.x + it.w && sy >= it.y && sy <= it.y + it.h) return it;
   }
@@ -302,9 +458,12 @@ function popup(x, y, text, color) {
 
 // debug hook (harmless in production, handy for tuning)
 window.__dbg = () => ({
-  z: cam.z, minZ: cam.minZ, vw: view.vw, vh: view.vh, x: cam.x, y: cam.y,
+  z: cam.z, minZ: cam.minZ, vw: view.vw, vh: view.vh, x: cam.x, y: cam.y, cam,
   buildings: game.s.buildings.map((b) => ({ t: b.type, u: b.u, v: b.v, stored: Math.round(b.stored) })),
   eggs: game.hatchery() ? game.hatchery().eggs.length : 0,
+  dragging: !!drag,
+  coins: game.coins, gems: game.gems, food: game.food,
 });
+window.__world = { blockCenter };
 
 boot();

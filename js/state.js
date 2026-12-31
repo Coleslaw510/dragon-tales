@@ -25,6 +25,7 @@ export class Game {
       buildings: [],
       dragons: [],
       stats: { hatched: 0, collected: 0 },
+      flags: {},
     };
     const g = new Game(s);
     for (const p of START_LAYOUT) {
@@ -50,6 +51,7 @@ export class Game {
       if (!raw) return null;
       const s = JSON.parse(raw);
       if (!s || s.v !== 1 || !Array.isArray(s.buildings)) return null;
+      if (!s.flags) s.flags = {};
       return new Game(s);
     } catch (e) {
       console.warn('save unreadable, starting fresh', e);
@@ -125,6 +127,24 @@ export class Game {
     this.reassignHomes();
     this.emit();
     return { ok: true, building: b };
+  }
+
+  // can this building legally sit at (u,v)? ignores its own current footprint
+  canMoveAt(b, u, v) {
+    const def = BUILDINGS[b.type];
+    if (!blockFits(u, v, def.cells)) return false;
+    return !this.s.buildings.some(
+      (o) => o.id !== b.id && blocksOverlap({ u, v }, o, def.cells)
+    );
+  }
+
+  moveBuilding(b, u, v) {
+    if (!this.canMoveAt(b, u, v)) return false;
+    if (b.u === u && b.v === v) return true;
+    b.u = u;
+    b.v = v;
+    this.emit();
+    return true;
   }
 
   // move any dragon with nowhere to live into a matching habitat that has room

@@ -1,10 +1,12 @@
 // All tunable numbers live here. Nothing else in the codebase hardcodes balance.
 
-// --- world geometry (island texture is 1024 world units across) ---
+// --- world geometry ---
+// The island sprite is drawn at `size` world units. Raising `size` makes the island
+// bigger without changing building size, so it holds more plots: 2x size = 4x area.
 export const ISLAND = {
-  size: 1024,
-  // buildable diamond measured off the painted island, in world units relative to island centre
-  diamond: { cx: 0, cy: -36, halfW: 324, halfH: 268 },
+  size: 2048,
+  // buildable diamond, as fractions of `size` (measured off the painted island)
+  diamond: { cx: 0, cy: -0.0352, halfW: 0.3164, halfH: 0.2617 },
 };
 
 // isometric cell. ratio matches the 3/4 angle the buildings are painted at
@@ -12,17 +14,17 @@ export const CELL = { w: 88, h: 33 };
 
 export const BUILD_W = 190; // on-screen width of a building sprite, world units
 
-export const CAMERA = { minZ: 0.44, maxZ: 1.7, startZ: 0.82 };
+export const CAMERA = { minZ: 0.19, maxZ: 1.1, startZ: 0.82 };
 
 export const START = { coins: 600, gems: 25, food: 150 };
 
 // --- economy ---
 export const ECON = {
-  feedCost: 12,          // food per feed
-  feedXp: 45,            // dragon xp per feed
-  buyEggCost: 260,       // coins
+  feedCost: 12,           // food per feed
+  feedXp: 45,             // dragon xp per feed
+  buyEggCost: 260,        // coins
   rushGemPerSecond: 0.05, // 1 gem per 20s remaining
-  xpPerCoin: 0.04,       // player xp per coin collected
+  xpPerCoin: 0.04,        // player xp per coin collected
   xpPerFood: 0.06,
   xpPerHatch: 40,
   gemsPerLevel: 4,
@@ -85,7 +87,7 @@ export const BUILDINGS = {
     cells: 2,
     anchorY: 0.78,
     cost: 180,
-    max: 4,
+    max: 8,
     produce: { res: 'food', rate: 1.1, cap: 90 },
     desc: 'Grows dragon food. Tap to harvest.',
   },
@@ -98,7 +100,7 @@ export const BUILDINGS = {
     anchorY: 0.53,
     standY: 0.62,
     cost: 240,
-    max: 4,
+    max: 8,
     element: 'plant',
     capacity: 2,
     produce: { res: 'coins', rate: 2.2, cap: 220 },
@@ -113,7 +115,7 @@ export const BUILDINGS = {
     anchorY: 0.53,
     standY: 0.60,
     cost: 240,
-    max: 4,
+    max: 8,
     element: 'water',
     capacity: 2,
     produce: { res: 'coins', rate: 2.2, cap: 220 },
@@ -132,4 +134,4 @@ export const START_LAYOUT = [
   { type: 'habitat_water', u: 1, v: 2 },
 ];
 
-export const SAVE_KEY = 'dragontales.save.v1';
+export const SAVE_KEY = 'dragontales.save.v2';

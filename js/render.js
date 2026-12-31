@@ -1,11 +1,11 @@
 import { ISLAND, CELL, BUILD_W, BUILDINGS, SPECIES } from './config.js';
-import { blockCenter, cellCenter } from './grid.js';
+import { DIAMOND, blockCenter, freeSpots } from './grid.js';
 import { IMG } from './assets.js';
 
 const SKY_TOP = '#4ea4d3';
 const SKY_MID = '#8ecbe8';
 const SKY_BOTTOM = '#d3ecf5';
-const DRAGON_W = 74;
+export const DRAGON_W = 74;
 const EGG_W = 30;
 
 const CLOUDS = Array.from({ length: 8 }, (_, i) => ({
@@ -31,6 +31,14 @@ export function buildingSpriteRect(b, def) {
     baseX: c.x,
     baseY: c.y,
   };
+}
+
+// rect for a building rendered at an arbitrary world base position (drag ghost)
+export function spriteRectAt(type, baseX, baseY) {
+  const def = BUILDINGS[type];
+  const img = IMG[def.sprite];
+  const size = spriteSize(img, BUILD_W);
+  return { x: baseX - size.w / 2, y: baseY - def.anchorY * size.h, w: size.w, h: size.h };
 }
 
 export function nestWorldPos(b, def, nest) {
@@ -73,7 +81,6 @@ function drawSky(ctx, cam, vw, vh, t) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, vw, vh);
 
-  // soft parallax clouds
   const span = vw + 600;
   for (const c of CLOUDS) {
     const px = (((c.x - cam.x * cam.z * c.drift - t * 0.004) % span) + span) % span - 300;
@@ -117,43 +124,52 @@ function diamondPath(ctx, cam, bx, by, n) {
   return { top, right, bottom, left };
 }
 
-function drawGrid(ctx, cam, game, placeType) {
-  const def = BUILDINGS[placeType];
-  const n = def.cells;
-  // tint the buildable diamond
-  const D = ISLAND.diamond;
-  const c = cam.toScreen(D.cx, D.cy);
-  ctx.save();
+function strokeDiamond(ctx, cam, bx, by, n, fill, stroke, width = 1.5) {
+  const p = diamondPath(ctx, cam, bx, by, n);
   ctx.beginPath();
-  ctx.moveTo(...Object.values(cam.toScreen(D.cx, D.cy - D.halfH)));
-  ctx.lineTo(...Object.values(cam.toScreen(D.cx + D.halfW, D.cy)));
-  ctx.lineTo(...Object.values(cam.toScreen(D.cx, D.cy + D.halfH)));
-  ctx.lineTo(...Object.values(cam.toScreen(D.cx - D.halfW, D.cy)));
+  ctx.moveTo(p.top.x, p.top.y);
+  ctx.lineTo(p.right.x, p.right.y);
+  ctx.lineTo(p.bottom.x, p.bottom.y);
+  ctx.lineTo(p.left.x, p.left.y);
   ctx.closePath();
-  ctx.fillStyle = 'rgba(255,255,255,0.07)';
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+}
+
+// mode: { kind:'place', type } | { kind:'move', building }
+function drawBuildMode(ctx, cam, game, mode) {
+  const type = mode.kind === 'place' ? mode.type : mode.building.type;
+  const def = BUILDINGS[type];
+  const n = def.cells;
+
+  // tint the buildable diamond
+  const top = cam.toScreen(DIAMOND.cx, DIAMOND.cy - DIAMOND.halfH);
+  const right = cam.toScreen(DIAMOND.cx + DIAMOND.halfW, DIAMOND.cy);
+  const bottom = cam.toScreen(DIAMOND.cx, DIAMOND.cy + DIAMOND.halfH);
+  const left = cam.toScreen(DIAMOND.cx - DIAMOND.halfW, DIAMOND.cy);
+  ctx.beginPath();
+  ctx.moveTo(top.x, top.y);
+  ctx.lineTo(right.x, right.y);
+  ctx.lineTo(bottom.x, bottom.y);
+  ctx.lineTo(left.x, left.y);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.32)';
   ctx.lineWidth = 2;
   ctx.stroke();
-  ctx.restore();
 
-  for (let u = -12; u <= 12; u++) {
-    for (let v = -12; v <= 12; v++) {
-      if (!game.canPlace(placeType, u, v)) continue;
-      const cc = blockCenter(u, v, n);
-      const path = diamondPath(ctx, cam, cc.x, cc.y, n);
-      ctx.beginPath();
-      ctx.moveTo(path.top.x, path.top.y);
-      ctx.lineTo(path.right.x, path.right.y);
-      ctx.lineTo(path.bottom.x, path.bottom.y);
-      ctx.lineTo(path.left.x, path.left.y);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(150,235,120,0.16)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(210,255,190,0.55)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
+  const ignoreId = mode.kind === 'move' ? mode.building.id : null;
+  for (const s of freeSpots(game.s.buildings, n, ignoreId)) {
+    const c = blockCenter(s.u, s.v, n);
+    strokeDiamond(ctx, cam, c.x, c.y, n, 'rgba(150,235,120,0.14)', 'rgba(210,255,190,0.5)');
   }
 }
 
@@ -183,8 +199,19 @@ function drawBubble(ctx, cam, x, y, img, scale = 1) {
   ctx.drawImage(img, p.x - is / 2, p.y - is / 2, is, is);
 }
 
+function drawGroundShadow(ctx, cam, x, y, worldW) {
+  const p = cam.toScreen(x, y);
+  ctx.save();
+  ctx.globalAlpha = 0.24;
+  ctx.fillStyle = '#1d2f10';
+  ctx.beginPath();
+  ctx.ellipse(p.x, p.y, worldW * cam.z * 0.4, worldW * cam.z * 0.14, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 export function render(ctx, game, cam, view, t, extras) {
-  const { placeType, ghost, popups } = extras || {};
+  const { mode, ghost, drag, popups } = extras || {};
   const { vw, vh } = view;
   const dpr = view.dpr || 1;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -194,12 +221,13 @@ export function render(ctx, game, cam, view, t, extras) {
   drawSky(ctx, cam, vw, vh, t);
   drawIsland(ctx, cam);
 
-  if (placeType) drawGrid(ctx, cam, game, placeType);
+  if (mode) drawBuildMode(ctx, cam, game, mode);
 
-  // ---- collect drawables, sort by base y (painter's algorithm) ----
+  const draggingId = drag ? drag.building.id : null;
   const items = [];
 
   for (const b of game.s.buildings) {
+    if (b.id === draggingId) continue;
     const def = BUILDINGS[b.type];
     const r = buildingSpriteRect(b, def);
     items.push({
@@ -215,15 +243,15 @@ export function render(ctx, game, cam, view, t, extras) {
             drawSprite(ctx, IMG[SPECIES[egg.species].egg], np.x + wob, np.y, EGG_W, 1, cam);
           }
         }
-        if (game.isReady(b) && !placeType) {
+        if (game.isReady(b) && !mode) {
           const icon = def.produce.res === 'coins' ? IMG.icon_coin : IMG.icon_food;
           const bob = Math.sin(t * 0.0035 + b.id) * 4;
           drawBubble(ctx, cam, r.baseX, r.y - 6 + bob / cam.z, icon, 0.95);
         }
-        const readyEgg = def.kind === 'hatchery' && b.eggs.some((e) => game.eggReady(e));
-        if (readyEgg && !placeType) {
+        const readyEgg = def.kind === 'hatchery' && b.eggs.find((e) => game.eggReady(e));
+        if (readyEgg && !mode) {
           const bob = Math.sin(t * 0.004 + 2) * 4;
-          drawBubble(ctx, cam, r.baseX, r.y - 6 + bob / cam.z, IMG[SPECIES[b.eggs.find((e) => game.eggReady(e)).species].egg], 0.95);
+          drawBubble(ctx, cam, r.baseX, r.y - 6 + bob / cam.z, IMG[SPECIES[readyEgg.species].egg], 0.95);
         }
       },
     });
@@ -239,7 +267,6 @@ export function render(ctx, game, cam, view, t, extras) {
       y: spot.y,
       draw: () => {
         const p = cam.toScreen(spot.x, spot.y);
-        // contact shadow
         ctx.save();
         ctx.globalAlpha = 0.22;
         ctx.fillStyle = '#20340f';
@@ -256,26 +283,41 @@ export function render(ctx, game, cam, view, t, extras) {
   for (const it of items) it.draw();
 
   // ---- placement ghost ----
-  if (placeType && ghost) {
-    const def = BUILDINGS[placeType];
+  if (mode && mode.kind === 'place' && ghost) {
+    const def = BUILDINGS[mode.type];
     const c = blockCenter(ghost.u, ghost.v, def.cells);
-    const ok = game.canPlace(placeType, ghost.u, ghost.v);
+    const ok = game.canPlace(mode.type, ghost.u, ghost.v);
     ctx.save();
     ctx.globalAlpha = 0.62;
     drawSprite(ctx, IMG[def.sprite], c.x, c.y, BUILD_W, def.anchorY, cam);
     ctx.restore();
-    const path = diamondPath(ctx, cam, c.x, c.y, def.cells);
-    ctx.beginPath();
-    ctx.moveTo(path.top.x, path.top.y);
-    ctx.lineTo(path.right.x, path.right.y);
-    ctx.lineTo(path.bottom.x, path.bottom.y);
-    ctx.lineTo(path.left.x, path.left.y);
-    ctx.closePath();
-    ctx.fillStyle = ok ? 'rgba(120,230,90,0.28)' : 'rgba(230,70,60,0.3)';
-    ctx.fill();
-    ctx.strokeStyle = ok ? 'rgba(190,255,170,0.95)' : 'rgba(255,160,150,0.95)';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
+    strokeDiamond(
+      ctx, cam, c.x, c.y, def.cells,
+      ok ? 'rgba(120,230,90,0.28)' : 'rgba(230,70,60,0.3)',
+      ok ? 'rgba(190,255,170,0.95)' : 'rgba(255,160,150,0.95)', 2.5
+    );
+  }
+
+  // ---- building being dragged: drawn last so it floats above everything ----
+  if (drag) {
+    const def = BUILDINGS[drag.building.type];
+    const target = blockCenter(drag.target.u, drag.target.v, def.cells);
+    // drop target footprint
+    strokeDiamond(
+      ctx, cam, target.x, target.y, def.cells,
+      drag.ok ? 'rgba(120,230,90,0.26)' : 'rgba(230,70,60,0.26)',
+      drag.ok ? 'rgba(200,255,180,0.95)' : 'rgba(255,150,140,0.95)', 2.5
+    );
+    // shadow on the ground where it would land
+    drawGroundShadow(ctx, cam, target.x, target.y, BUILD_W * 0.7);
+    // the building itself, lifted, following the finger
+    const lift = 14 / cam.z;
+    ctx.save();
+    ctx.shadowColor = 'rgba(30,18,6,0.35)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 10;
+    drawSprite(ctx, IMG[def.sprite], drag.x, drag.y - lift, BUILD_W, def.anchorY, cam);
+    ctx.restore();
   }
 
   // ---- floating popups ----

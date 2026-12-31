@@ -2,7 +2,7 @@
 
 // Shown in Settings and compared against version.json to warn about a stale cached copy.
 // Bump APP_VERSION whenever you want existing installs to notice an update.
-export const APP_VERSION = '1.4.0';
+export const APP_VERSION = '1.4.1';
 export const BUILD_DATE = '2026-12-31';
 
 // --- world geometry ---
@@ -144,7 +144,7 @@ export const BUILDINGS = {
     sprite: 'habitat_plant',
     cells: 4, // tiles across; a building is 4 x 2 tiles
     anchorY: 0.53,
-    standY: 0.645,
+    standY: 0.675,
     cost: 240,
     max: 8,
     element: 'plant',
@@ -159,7 +159,7 @@ export const BUILDINGS = {
     sprite: 'habitat_water',
     cells: 4, // tiles across; a building is 4 x 2 tiles
     anchorY: 0.53,
-    standY: 0.63,
+    standY: 0.665,
     cost: 240,
     max: 8,
     element: 'water',
@@ -175,7 +175,7 @@ export const BUILDINGS = {
     artScale: 0.963, // fire art fills the full 700px, plant leaves margins
     cells: 4, // tiles across; a building is 4 x 2 tiles
     anchorY: 0.53,
-    standY: 0.645,
+    standY: 0.675,
     cost: 240,
     max: 8,
     element: 'fire',
@@ -191,7 +191,7 @@ export const BUILDINGS = {
     artScale: 0.963, // earth art fills the full 700px, plant leaves margins
     cells: 4, // tiles across; a building is 4 x 2 tiles
     anchorY: 0.53,
-    standY: 0.645,
+    standY: 0.675,
     cost: 240,
     max: 8,
     element: 'earth',

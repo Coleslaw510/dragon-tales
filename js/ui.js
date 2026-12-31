@@ -1,0 +1,479 @@
+import { BUILDINGS, SPECIES, ECON } from './config.js';
+import { IMG } from './assets.js';
+import { formatNum, formatTime } from './state.js';
+
+let app = null;
+let sheetState = null; // { kind, id, ... }
+const lastVals = { coins: null, gems: null, food: null };
+
+const $ = (sel) => document.querySelector(sel);
+const el = {
+  vCoins: null, vGems: null, vFood: null, lvlNum: null, xpFill: null,
+  sheetWrap: null, sheet: null, buildBar: null, toastWrap: null, hint: null,
+};
+
+export function initUI(context) {
+  app = context;
+  el.vCoins = $('#vCoins');
+  el.vGems = $('#vGems');
+  el.vFood = $('#vFood');
+  el.lvlNum = $('#lvlNum');
+  el.xpFill = $('#xpFill');
+  el.sheetWrap = $('#sheetWrap');
+  el.sheet = $('#sheet');
+  el.buildBar = $('#buildBar');
+  el.toastWrap = $('#toastWrap');
+
+  $('#btnBuild').addEventListener('click', () => toggleBuildBar());
+  $('#btnDragons').addEventListener('click', () => openSheet('dragons'));
+  $('#btnLevel').addEventListener('click', () => openSheet('level'));
+
+  el.sheetWrap.addEventListener('click', (e) => {
+    if (e.target === el.sheetWrap) closeSheet();
+  });
+
+  el.sheet.addEventListener('click', onSheetClick);
+
+  syncHUD();
+  setInterval(() => {
+    syncHUD();
+    liveUpdate();
+  }, 400);
+}
+
+// ---------------- HUD ----------------
+
+function bump(node) {
+  node.classList.remove('bump');
+  void node.offsetWidth;
+  node.classList.add('bump');
+}
+
+export function syncHUD() {
+  const g = app.game;
+  const set = (node, val, key) => {
+    if (lastVals[key] !== val) {
+      if (lastVals[key] !== null && val > lastVals[key]) bump(node.parentElement);
+      lastVals[key] = val;
+      node.textContent = formatNum(val);
+    }
+  };
+  set(el.vCoins, g.coins, 'coins');
+  set(el.vGems, g.gems, 'gems');
+  set(el.vFood, g.food, 'food');
+  el.lvlNum.textContent = g.level;
+  el.xpFill.style.width = (g.xpProgress() * 100).toFixed(1) + '%';
+}
+
+export function toast(text, icon) {
+  const d = document.createElement('div');
+  d.className = 'toast';
+  if (icon) {
+    const i = document.createElement('img');
+    i.src = icon;
+    d.appendChild(i);
+  }
+  const s = document.createElement('span');
+  s.textContent = text;
+  d.appendChild(s);
+  el.toastWrap.appendChild(d);
+  setTimeout(() => d.remove(), 2300);
+}
+
+// ---------------- build bar ----------------
+
+function toggleBuildBar() {
+  if (app.placeType) { cancelPlacement(); return; }
+  if (el.buildBar.classList.contains('hidden')) openBuildBar();
+  else closeBuildBar();
+}
+
+export function openBuildBar() {
+  const g = app.game;
+  const cards = Object.values(BUILDINGS)
+    .filter((d) => !d.unique)
+    .map((d) => {
+      const afford = g.coins >= d.cost;
+      const count = g.s.buildings.filter((b) => b.type === d.key).length;
+      const maxed = count >= (d.max || 99);
+      return `<button class="build-card ${afford && !maxed ? '' : 'locked'}" data-build="${d.key}">
+        <img src="art/${d.sprite}.webp" alt="">
+        <b>${d.name}</b>
+        <span class="price"><img src="art/icon_coin.webp" alt="">${d.cost}</span>
+      </button>`;
+    })
+    .join('');
+
+  el.buildBar.innerHTML = `
+    <div class="build-list">${cards}</div>
+    <button class="build-cancel" id="buildCancel" aria-label="Close">✕</button>`;
+  el.buildBar.classList.remove('hidden');
+  document.querySelector('.hud-bottom').classList.add('hidden');
+  el.buildBar.querySelector('#buildCancel').addEventListener('click', closeBuildBar);
+  el.buildBar.querySelectorAll('[data-build]').forEach((n) => {
+    n.addEventListener('click', () => {
+      const type = n.dataset.build;
+      const def = BUILDINGS[type];
+      if (app.game.coins < def.cost) { toast('Not enough coins yet', 'art/icon_coin.webp'); return; }
+      app.setPlaceType(type);
+      closeSheet();
+    });
+  });
+}
+
+export function closeBuildBar() {
+  el.buildBar.classList.add('hidden');
+  document.querySelector('.hud-bottom').classList.remove('hidden');
+  app.setPlaceType(null);
+}
+
+export function refreshBuildBar() {
+  const bar = el.buildBar;
+  if (!bar || bar.classList.contains('hidden')) return;
+  bar.querySelectorAll('[data-build]').forEach((n) => {
+    n.classList.toggle('sel', n.dataset.build === app.placeType);
+  });
+}
+
+export function cancelPlacement() {
+  app.setPlaceType(null);
+}
+
+export function showHint(text) {
+  let h = document.querySelector('.place-hint');
+  if (!h) {
+    h = document.createElement('div');
+    h.className = 'place-hint';
+    document.body.appendChild(h);
+  }
+  h.textContent = text;
+  h.classList.add('show');
+}
+
+export function hideHint() {
+  const h = document.querySelector('.place-hint');
+  if (h) h.classList.remove('show');
+}
+
+// ---------------- sheets ----------------
+
+export function openSheet(kind, id) {
+  sheetState = { kind, id };
+  renderSheet();
+  el.sheetWrap.classList.remove('hidden');
+  requestAnimationFrame(() => el.sheetWrap.classList.add('open'));
+  closeBuildBarSilent();
+}
+
+function closeBuildBarSilent() {
+  el.buildBar.classList.add('hidden');
+  document.querySelector('.hud-bottom').classList.remove('hidden');
+}
+
+export function closeSheet() {
+  el.sheetWrap.classList.remove('open');
+  sheetState = null;
+  setTimeout(() => {
+    if (!sheetState) el.sheetWrap.classList.add('hidden');
+  }, 280);
+}
+
+export function sheetOpen() {
+  return !!sheetState;
+}
+
+function renderSheet() {
+  if (!sheetState) return;
+  const g = app.game;
+  let html = '';
+  switch (sheetState.kind) {
+    case 'building': html = buildingHTML(g, sheetState.id); break;
+    case 'hatchery': html = hatcheryHTML(g, sheetState.id); break;
+    case 'dragons': html = dragonsHTML(g); break;
+    case 'breed': html = breedHTML(g); break;
+    case 'rush': html = rushHTML(g); break;
+    case 'level': html = levelHTML(g); break;
+    default: html = '';
+  }
+  el.sheet.innerHTML = `<div class="grabber"></div>${html}`;
+  liveUpdate();
+}
+
+function tagFor(def) {
+  if (def.kind === 'habitat') return `<span class="tag ${def.element}">${def.element}</span>`;
+  if (def.kind === 'hatchery') return `<span class="tag hatch">eggs</span>`;
+  return `<span class="tag">food</span>`;
+}
+
+function bar(pct, cls = '') {
+  return `<div class="bar ${cls}"><i style="width:${Math.max(0, Math.min(100, pct)).toFixed(1)}%"></i></div>`;
+}
+
+function buildingHTML(g, id) {
+  const b = g.building(id);
+  if (!b) return '';
+  const def = BUILDINGS[b.type];
+  const res = def.produce.res;
+  const icon = res === 'coins' ? 'art/icon_coin.webp' : 'art/icon_food.webp';
+  const stored = Math.floor(b.stored);
+  const cap = Math.round(g.buildingCap(b));
+  const rate = g.buildingRate(b);
+
+  let body = `<div class="row">
+    <img src="${icon}" style="width:34px;height:34px">
+    <div class="grow">
+      <div class="name">${stored} ${res === 'coins' ? 'coins' : 'food'} ready</div>
+      <div class="meta">${rate > 0 ? `${rate.toFixed(1)}/sec · fills to ${cap}` : 'Needs a dragon living here'}</div>
+      ${bar((stored / Math.max(1, cap)) * 100, 'coin')}
+    </div>
+    <button class="btn" data-act="collect" ${stored < 1 ? 'disabled' : ''}>Collect</button>
+  </div>`;
+
+  if (def.kind === 'habitat') {
+    const ds = g.dragonsIn(b.id);
+    body += `<div class="meta" style="margin:14px 0 8px;font-weight:800;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#8a7360">Living here · ${ds.length}/${def.capacity}</div>`;
+    if (!ds.length) {
+      body += `<div class="empty-note">No dragons yet.<br>Hatch a ${def.element} egg at the hatchery.</div>`;
+    } else {
+      for (const d of ds) body += dragonRow(g, d, true);
+    }
+  }
+
+  return `<h2>${def.name} ${tagFor(def)}</h2>
+    <p class="sub">${def.desc}</p>${body}`;
+}
+
+function dragonRow(g, d, withFeed) {
+  const sp = SPECIES[d.species];
+  const need = g.dragonXpToNext(d);
+  return `<div class="row dragon-row">
+    <img src="art/${sp.sprite}.webp" alt="">
+    <div class="grow">
+      <div class="name">${sp.short} Dragon <span style="opacity:.6;font-weight:700">Lv ${d.level}</span></div>
+      <div class="meta">${d.xp} / ${need} xp</div>
+      ${bar((d.xp / need) * 100)}
+    </div>
+    ${withFeed ? `<button class="btn" data-act="feed" data-id="${d.id}" ${g.food < ECON.feedCost ? 'disabled' : ''} style="display:flex;align-items:center;gap:5px"><img src="art/icon_food.webp" style="width:15px;height:15px">${ECON.feedCost}</button>` : ''}
+  </div>`;
+}
+
+function hatcheryHTML(g, id) {
+  const b = g.building(id);
+  const def = BUILDINGS[b.type];
+  const nests = [0, 1, 2].map((slot) => {
+    const egg = b.eggs.find((e) => e.slot === slot);
+    if (!egg) return `<div class="nest empty"><span class="nest-label">Empty</span></div>`;
+    const sp = SPECIES[egg.species];
+    if (g.eggReady(egg)) {
+      return `<button class="nest ready" data-act="hatch" data-egg="${egg.id}">
+        <img src="art/${sp.egg}.webp" alt="">
+        <span class="nest-label" style="color:#3f7a1e">Hatch!</span></button>`;
+    }
+    return `<button class="nest" data-act="egg" data-egg="${egg.id}">
+      <img src="art/${sp.egg}.webp" alt="" style="opacity:.92">
+      <span class="nest-timer" data-until="${egg.readyAt}">${formatTime(egg.readyAt - Date.now())}</span></button>`;
+  }).join('');
+
+  return `<h2>Hatchery ${tagFor(def)}</h2>
+    <p class="sub">Three nests. Eggs hatch on their own — tap one when it starts to wiggle.</p>
+    <div class="nest-grid">${nests}</div>
+    <button class="btn wide" data-act="breed">Breed two dragons</button>
+    <div style="height:8px"></div>
+    <button class="btn wide ghost" data-act="buyegg2">Buy a mystery egg · ${ECON.buyEggCost} coins</button>`;
+}
+
+function dragonsHTML(g) {
+  const ds = g.s.dragons;
+  if (!ds.length) return `<h2>Dragons</h2><div class="empty-note">No dragons yet.</div>`;
+  return `<h2>Dragons <span class="tag">${ds.length}</span></h2>
+    <p class="sub">Feed a dragon to raise its level — higher levels make its habitat earn coins faster.</p>
+    ${ds.map((d) => dragonRow(g, d, true)).join('')}`;
+}
+
+function breedHTML(g) {
+  const sel = sheetState.sel || [];
+  const ds = g.s.dragons;
+  if (ds.length < 2) {
+    return `<h2>Breed</h2><div class="empty-note">You need two dragons.<br>Hatch another egg first.</div>`;
+  }
+  const rows = ds.map((d) => {
+    const sp = SPECIES[d.species];
+    const on = sel.includes(d.id);
+    return `<button class="row" data-act="pick" data-id="${d.id}" style="width:100%;border:0;text-align:left;font-family:inherit;cursor:pointer;${on ? 'background:#dcefc6;box-shadow:inset 0 0 0 2px #7cbb4a' : ''}">
+      <img src="art/${sp.sprite}.webp" style="width:44px;height:44px">
+      <div class="grow"><div class="name">${sp.short} Dragon</div><div class="meta">Level ${d.level}</div></div>
+      <span style="font-size:18px;font-weight:800;color:${on ? '#4d8a24' : '#c8b7a3'}">${on ? '✓' : '+'}</span>
+    </button>`;
+  }).join('');
+
+  let preview = '';
+  if (sel.length === 2) {
+    const a = g.dragon(sel[0]);
+    const b = g.dragon(sel[1]);
+    const species = g.breedResult(a, b);
+    preview = `<div class="row" style="background:#fff6df;box-shadow:inset 0 0 0 2px #f0c98a">
+      <img src="art/${SPECIES[species].egg}.webp" style="width:34px;height:42px">
+      <div class="grow"><div class="name">${SPECIES[species].name} egg</div>
+      <div class="meta">The stronger dragon's element wins</div></div></div>`;
+  }
+
+  return `<h2>Breed</h2>
+    <p class="sub">Pick two dragons. The egg always matches the stronger one's element — no guessing, no gambling.</p>
+    ${rows}${preview}
+    <div style="height:6px"></div>
+    <button class="btn wide" data-act="dobreed" ${sel.length === 2 ? '' : 'disabled'}>Lay the egg</button>`;
+}
+
+function rushHTML(g) {
+  const b = g.building(sheetState.id);
+  const egg = b && b.eggs.find((e) => e.id === sheetState.egg);
+  if (!egg) return '';
+  const sp = SPECIES[egg.species];
+  const cost = g.rushCost(egg);
+  return `<h2>Still incubating</h2>
+    <p class="sub">This ${sp.short} egg needs a little more time. Gems are only ever earned in this game — you can't buy them.</p>
+    <div class="row">
+      <img src="art/${sp.egg}.webp" style="width:40px;height:50px">
+      <div class="grow"><div class="name">${sp.name}</div>
+      <div class="meta" data-until="${egg.readyAt}">${formatTime(egg.readyAt - Date.now())} left</div></div>
+    </div>
+    <button class="btn wide" data-act="rush" data-egg="${egg.id}" ${g.gems < cost ? 'disabled' : ''}>Finish now · ${cost} gems</button>
+    <div style="height:8px"></div>
+    <button class="btn wide ghost" data-act="backhatch">Wait it out</button>`;
+}
+
+function levelHTML(g) {
+  const need = g.xpToNext();
+  return `<h2>Level ${g.level}</h2>
+    <p class="sub">You earn xp by collecting, feeding and hatching. Every level gives ${ECON.gemsPerLevel} gems and unlocks more island space over time.</p>
+    <div class="row">
+      <div class="grow"><div class="name">${Math.floor(g.s.xp)} / ${need} xp</div>
+      <div class="meta">${Math.ceil(need - g.s.xp)} to level ${g.level + 1}</div>
+      ${bar((g.s.xp / need) * 100)}</div>
+    </div>
+    <div class="row">
+      <img src="art/icon_gem.webp" style="width:32px;height:32px">
+      <div class="grow"><div class="name">${g.gems} gems</div>
+      <div class="meta">Earned only. No purchases, no ads, no timers for sale.</div></div>
+    </div>
+    <div class="row">
+      <div class="grow"><div class="name">${g.s.stats.hatched} dragons hatched</div>
+      <div class="meta">${g.s.stats.collected.toLocaleString()} resources collected</div></div>
+    </div>
+    <button class="btn wide ghost" data-act="reset">Reset island</button>
+    <p class="sub" style="text-align:center;margin:14px 0 0;font-size:11px;opacity:.6">Dragon Tales · alpha 1.0.0</p>`;
+}
+
+// ---------------- sheet interactions ----------------
+
+function onSheetClick(e) {
+  const t = e.target.closest('[data-act]');
+  if (!t) return;
+  const g = app.game;
+  const act = t.dataset.act;
+
+  if (act === 'collect') {
+    const b = g.building(sheetState.id);
+    const got = g.collect(b);
+    if (got) toast(`+${got.amount} ${got.res}`, got.res === 'coins' ? 'art/icon_coin.webp' : 'art/icon_food.webp');
+    renderSheet();
+    return;
+  }
+
+  if (act === 'feed') {
+    const d = g.dragon(Number(t.dataset.id));
+    const r = g.feed(d);
+    if (!r.ok) toast('Not enough food', 'art/icon_food.webp');
+    else if (r.leveled) toast(`${SPECIES[d.species].short} reached level ${d.level}!`);
+    renderSheet();
+    return;
+  }
+
+  if (act === 'hatch') {
+    const d = g.hatchEgg(sheetState.id, Number(t.dataset.egg));
+    if (d) toast(`${SPECIES[d.species].name} hatched!`, `art/${SPECIES[d.species].sprite}.webp`);
+    renderSheet();
+    return;
+  }
+
+  if (act === 'egg') {
+    sheetState = { kind: 'rush', id: sheetState.id, egg: Number(t.dataset.egg) };
+    renderSheet();
+    return;
+  }
+
+  if (act === 'rush') {
+    g.rushEgg(sheetState.id, Number(t.dataset.egg));
+    sheetState = { kind: 'hatchery', id: sheetState.id };
+    renderSheet();
+    return;
+  }
+
+  if (act === 'backhatch') {
+    sheetState = { kind: 'hatchery', id: sheetState.id };
+    renderSheet();
+    return;
+  }
+
+  if (act === 'breed') {
+    sheetState = { kind: 'breed', sel: [] };
+    renderSheet();
+    return;
+  }
+
+  if (act === 'pick') {
+    const id = Number(t.dataset.id);
+    const sel = sheetState.sel || [];
+    const i = sel.indexOf(id);
+    if (i >= 0) sel.splice(i, 1);
+    else if (sel.length < 2) sel.push(id);
+    sheetState.sel = sel;
+    renderSheet();
+    return;
+  }
+
+  if (act === 'dobreed') {
+    const sel = sheetState.sel;
+    const r = g.breed(sel[0], sel[1]);
+    if (!r.ok) {
+      toast(r.reason === 'full' ? 'All nests are full' : 'That pairing won\'t work');
+      return;
+    }
+    toast(`${SPECIES[r.species].name} egg laid`, `art/${SPECIES[r.species].egg}.webp`);
+    const hatch = g.hatchery();
+    sheetState = { kind: 'hatchery', id: hatch.id };
+    renderSheet();
+    return;
+  }
+
+  if (act === 'buyegg' || act === 'buyegg2') {
+    const hatch = g.hatchery();
+    const r = g.buyEgg(hatch.id);
+    if (!r.ok) toast(r.reason === 'coins' ? 'Not enough coins' : 'All nests are full', 'art/icon_coin.webp');
+    else toast(`${SPECIES[r.species].name} egg`, `art/${SPECIES[r.species].egg}.webp`);
+    renderSheet();
+    return;
+  }
+
+  if (act === 'reset') {
+    if (confirm('Start the island over? This erases your progress.')) g.reset();
+    return;
+  }
+}
+
+// ---------------- live timers ----------------
+
+function liveUpdate() {
+  if (!sheetState) return;
+  document.querySelectorAll('[data-until]').forEach((n) => {
+    const until = Number(n.dataset.until);
+    const left = until - Date.now();
+    n.textContent = formatTime(left);
+    if (left <= 0) renderSheet();
+  });
+}
+
+export function openBuildingSheet(b) {
+  const def = BUILDINGS[b.type];
+  openSheet(def.kind === 'hatchery' ? 'hatchery' : 'building', b.id);
+}

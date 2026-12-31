@@ -1,0 +1,139 @@
+# Dragon Tales
+
+A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
+no in-app purchases, and a UI that gets out of the way.
+
+**Alpha 1.0.0** · playable in any modern mobile browser, designed for iPhone first.
+
+---
+
+## Play
+
+Open the GitHub Pages link on your phone and add it to your home screen — it runs fullscreen with
+no browser chrome:
+
+```
+https://coleslaw510.github.io/dragon-tales/
+```
+
+On iPhone: Share → **Add to Home Screen**. It then launches like an app, saves locally, and works
+offline after the first load.
+
+---
+
+## What's in this build
+
+- **A big scrollable island.** Drag to pan, pinch to zoom. The whole island is one painted scene;
+  buildings sit on a diamond grid that matches its perspective.
+- **Four buildings.** Hatchery, Farm, Grove Habitat (plant), Tide Habitat (water). Tap to collect,
+  tap again to inspect. Build more from the Build button.
+- **Dragons.** A Sprout Dragon and a Tide Dragon to start. They live in matching habitats, idle
+  around their plot, and make the habitat produce coins faster as they level up.
+- **Feeding.** Spend food to level a dragon. Higher level = more coins per second.
+- **Breeding that isn't a slot machine.** Pick two dragons and the result is shown *before* you
+  commit: same species breed true, different species produce the **stronger** dragon's element.
+  No random pulls, no loot boxes.
+- **Eggs and hatching.** Three nests in the hatchery, each with its own timer. Tap a wiggling egg to
+  welcome the dragon.
+- **Progress.** XP from collecting, feeding and hatching. Level ups pay out gems.
+- **Saves.** Everything persists in `localStorage`, including offline accrual — close the tab and
+  your farms keep growing.
+
+## Design rules this build is held to
+
+| Dragon City does | Dragon Tales does |
+| --- | --- |
+| Dozens of buttons, most of them selling something | One top bar, two buttons, and panels that only open when you tap a building |
+| Timers measured in hours, skippable with cash | Short timers, visible at a glance, no "watch an ad to skip" |
+| Breeding is a random pull | The egg's species is shown before you commit |
+| Gems are bought | Gems are only ever earned — there is no store in this build |
+| Popups on launch | Nothing opens unless you ask |
+
+If a feature can't be built without breaking one of those, it doesn't go in.
+
+---
+
+## Run it locally
+
+It's plain static files — no build step, no dependencies, no server logic.
+
+```bash
+python3 -m http.server 8080
+# then open http://localhost:8080
+```
+
+Or open `index.html` directly. (A local server is better — ES modules and `localStorage` are happier
+with a real origin.)
+
+### Phone testing without deploying
+
+```bash
+python3 -m http.server 8080 --bind 0.0.0.0
+# then browse to http://<your-computer-ip>:8080 from the phone on the same wifi
+```
+
+---
+
+## Project layout
+
+```
+index.html              markup + HUD shell
+css/style.css           all UI chrome (HUD, sheets, build bar)
+js/config.js            EVERY tunable number — balance, prices, timers, grid size
+js/state.js             game state, economy, save/load
+js/grid.js              isometric grid math + camera (pan/zoom/clamp)
+js/render.js            canvas renderer, depth sorting, sprites
+js/ui.js                HUD sync, bottom sheets, build bar
+js/main.js              boot, input (tap/pan/pinch), main loop
+art/                    game sprites (webp, alpha)
+icons/                  home-screen icons
+docs/ART-BRIEF.md       the art spec / Gemini prompt sheet
+```
+
+### Tuning the game
+
+Everything you'd want to tweak lives in `js/config.js`:
+
+- `CELL` / `BUILD_W` — grid size and how big buildings look relative to the island
+- `ISLAND.diamond` — the buildable area, measured off the painted island
+- `ECON` — feed cost, egg price, xp rates, gems per level
+- `BUILDINGS` — costs, production rates, capacities, nest positions
+- `HATCH_MS` — incubation time (currently 45s, deliberately short for testing)
+
+No balance number is hardcoded anywhere else.
+
+---
+
+## Roadmap
+
+**Next up**
+
+- Shop and menu UI (art in progress)
+- Move and sell buildings (drag-to-rearrange on the grid)
+- More species and elements — the cutout sheets are already in `art/` for part-based animation
+- Wing-flap and blink animation from the separated dragon parts
+
+**Before an .ipa**
+
+- Wrap with Capacitor (`npx cap add ios`) — the project is already a self-contained static bundle,
+  which is exactly what Capacitor wants
+- Replace `localStorage` with a native store so saves survive app deletion
+- Splash screen, app icon set, and a title screen
+
+**Deliberately not planned**
+
+- Ads, energy gates, loot boxes, or paid timers
+
+---
+
+## Art
+
+All sprites were generated for this project and are stored as alpha WebP. The island is cut out of
+its painted sky so it can float over a live gradient; buildings and dragons are drawn from a matched
+3/4 camera angle so they sit on the island correctly.
+
+See [docs/ART-BRIEF.md](docs/ART-BRIEF.md) for the style and camera conventions used.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

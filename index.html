@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Dragon Tales" />
+<meta name="theme-color" content="#7ec8ea" />
+<meta name="description" content="A calm dragon island builder. Hatch dragons, grow your island, no ads, no paywalls." />
+<title>Dragon Tales</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icons/icon-180.png" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<div id="hud" class="hud" aria-hidden="false">
+  <div class="hud-top">
+    <button class="lvl" id="btnLevel" aria-label="Level">
+      <span class="lvl-badge"><b id="lvlNum">1</b></span>
+      <span class="lvl-xp"><i id="xpFill"></i></span>
+    </button>
+    <div class="res-group">
+      <div class="res" id="resCoins"><img src="art/icon_coin.webp" alt="" /><span id="vCoins">0</span></div>
+      <div class="res" id="resGems"><img src="art/icon_gem.webp" alt="" /><span id="vGems">0</span></div>
+      <div class="res" id="resFood"><img src="art/icon_food.webp" alt="" /><span id="vFood">0</span></div>
+    </div>
+  </div>
+
+  <div class="hud-bottom">
+    <button class="round-btn" id="btnDragons" aria-label="Dragons">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.6c2.2-1 5-1 8 0 3-1 5.8-1 8 0v12.8c-2.2-1-5-1-8 0-3-1-5.8-1-8 0z" /><path d="M12 5.6v12.8" /></svg>
+      <span>Dragons</span>
+    </button>
+    <button class="round-btn primary" id="btnBuild" aria-label="Build">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13" /></svg>
+      <span>Build</span>
+    </button>
+  </div>
+</div>
+
+<div id="buildBar" class="build-bar hidden"></div>
+<div id="sheetWrap" class="sheet-wrap hidden"><div id="sheet" class="sheet"></div></div>
+<div id="toastWrap" class="toast-wrap"></div>
+
+<div id="boot" class="boot">
+  <div class="boot-inner">
+    <div class="boot-title">Dragon Tales</div>
+    <div class="boot-bar"><i id="bootFill"></i></div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

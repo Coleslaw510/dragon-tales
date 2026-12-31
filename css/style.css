@@ -578,6 +578,8 @@ html, body {
 
 /* ---------- Dragon screen ---------- */
 
+.sheet.tall { max-height: 84vh; }
+
 .sheet.full {
   max-height: 93vh;
   background: radial-gradient(125% 85% at 50% 16%, #ffefc6 0%, #ffd88f 46%, #f2b558 100%);

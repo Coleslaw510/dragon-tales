@@ -197,6 +197,7 @@ function renderSheet() {
     default: html = '';
   }
   el.sheet.classList.toggle('full', sheetState.kind === 'dragon');
+  el.sheet.classList.toggle('tall', sheetState.kind === 'building');
   el.sheet.innerHTML = `<div class="grabber"></div>${html}`;
   liveUpdate();
 }

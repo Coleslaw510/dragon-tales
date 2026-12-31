@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.1.0** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.2.5** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -33,8 +33,11 @@ offline after the first load.
   island stays in view, no full-screen panel. Tap a portrait for the dragon's card; the dragons
   walking around the island are decoration and never swallow a tap meant for the habitat behind
   them. Build more from the Build button.
-- **Dragons.** A Sprout Dragon and a Tide Dragon to start. They live in matching habitats, idle
-  around their plot, and make the habitat produce coins faster as they level up.
+- **Dragons that actually move.** A Sprout Dragon and a Tide Dragon to start, each assembled from
+  its own separated art (head, body, two wings, two legs, tail) and posed in code. They pace back
+  and forth across their plot, legs swinging, wings beating, tail swaying, then turn on the spot
+  and walk back. Two dragons in one habitat take a near lane and a far one so they never walk
+  through each other. They make the habitat produce coins faster as they level up.
 - **Feeding.** Spend food to level a dragon. Higher level = more coins per second.
 - **Breeding that isn't a slot machine.** Pick two dragons and the result is shown *before* you
   commit: same species breed true, different species produce the **stronger** dragon's element.
@@ -101,10 +104,12 @@ js/config.js            EVERY tunable number — balance, prices, timers, grid s
 js/state.js             game state, economy, save/load
 js/grid.js              isometric grid math + camera (pan/zoom/clamp)
 js/render.js            canvas renderer, depth sorting, sprites
+js/dragonrig.js         the dragon rig: part placement, walk cycle, flap, tail sway
 js/ui.js                HUD sync, bottom sheets, build bar
 js/main.js              boot, input (tap/pan/pinch), main loop
 version.json            deployed build id, compared against config.APP_VERSION
 art/                    game sprites (webp, alpha)
+art/rig/                the same dragons, detached into posable parts
 icons/                  home-screen icons
 docs/ART-BRIEF.md       the art spec / Gemini prompt sheet
 ```
@@ -144,7 +149,7 @@ No balance number is hardcoded anywhere else.
 - Sell buildings (moving them is done — hold and drag; selling dragons is in)
 - Habitat levels and upgrades, so habitats have something to spend coins on
 - More species and elements — the cutout sheets are already in `art/` for part-based animation
-- Wing-flap and blink animation from the separated dragon parts
+- Blink, eat and sleep poses for the rigged dragons (walk, idle, flap and turn are in)
 
 **Before an .ipa**
 

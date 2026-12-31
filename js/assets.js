@@ -11,6 +11,22 @@ const MANIFEST = {
   icon_coin: 'art/icon_coin.webp',
   icon_gem: 'art/icon_gem.webp',
   icon_food: 'art/icon_food.webp',
+
+  // detached parts for the dragon rig (see js/dragonrig.js)
+  plant_p0: 'art/rig/plant_p0.webp', // head
+  plant_p1: 'art/rig/plant_p1.webp', // wing, far side
+  plant_p2: 'art/rig/plant_p2.webp', // wing, near side
+  plant_p3: 'art/rig/plant_p3.webp', // body
+  plant_p4: 'art/rig/plant_p4.webp', // tail
+  plant_p5: 'art/rig/plant_p5.webp', // leg, far side
+  plant_p6: 'art/rig/plant_p6.webp', // leg, near side
+  water_p0: 'art/rig/water_p0.webp',
+  water_p1: 'art/rig/water_p1.webp',
+  water_p2: 'art/rig/water_p2.webp',
+  water_p3: 'art/rig/water_p3.webp',
+  water_p4: 'art/rig/water_p4.webp',
+  water_p5: 'art/rig/water_p5.webp',
+  water_p6: 'art/rig/water_p6.webp',
 };
 
 export const IMG = {};

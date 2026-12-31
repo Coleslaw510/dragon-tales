@@ -1,6 +1,7 @@
 import { ISLAND, CELL, BUILD_W, BUILDINGS, SPECIES } from './config.js';
 import { DIAMOND, blockCenter, freeSpots, allCells, cellCenter } from './grid.js';
 import { IMG } from './assets.js';
+import { drawDragon, drawDragonShadow, rigScale } from './dragonrig.js';
 
 const SKY_TOP = '#4ea4d3';
 const SKY_MID = '#8ecbe8';
@@ -49,20 +50,71 @@ export function nestWorldPos(b, def, nest) {
   };
 }
 
-export function dragonSpot(game, d, t) {
+// `mate` is the dragon's index within its habitat (0 for the first one) and `mates` the
+// number of dragons living there. Those decide the lane and the standing depth, so a
+// lone dragon stays centred and a pair splits into a near and a far one.
+export function dragonSpot(game, d, t, mate = 0, mates = 1) {
   const b = game.building(d.homeId) || game.hatchery() || game.s.buildings[0];
   if (!b) return null;
   const def = BUILDINGS[b.type];
   const r = buildingSpriteRect(b, def);
   const standY = def.standY ?? 0.62;
-  // stable per-dragon offset so they never stack on top of each other
   const h = (d.id * 2654435761) >>> 0;
-  const slot = ((h >> 3) % 2) === 0 ? -1 : 1;
-  const drift = Math.sin(t * 0.00035 + (h % 97)) * 0.05;
+  const paired = mates > 1;
+  const slot = !paired ? 0 : mate % 2 === 0 ? -1 : 1;
+  const back = slot < 0; // the first dragon of a pair takes the back row
+
+  // pace back and forth across the plot: walk one way, pause, walk back, pause
+  const WALK = 3.1; // seconds to cross
+  const PAUSE = 1.2;
+  const CYCLE = (WALK + PAUSE) * 2;
+  // mates walk out of phase so a shared habitat never looks choreographed
+  const seed = (mate * 0.37 + ((h % 1000) / 1000) * 0.22) * CYCLE;
+  const u = ((t / 1000 + seed) % CYCLE + CYCLE) % CYCLE;
+  // each dragon keeps its own lane, and the lane is wider than the pacing span,
+  // so two dragons in one habitat never walk through each other
+  const span = r.w * (paired ? 0.05 : 0.09);
+
+  let off;
+  let facing;
+  let walk;
+  let step;
+  if (u < WALK) {
+    const p = u / WALK;
+    off = -span + 2 * span * smooth(p);
+    facing = 1; walk = 1; step = p * Math.PI * 4;
+  } else if (u < WALK + PAUSE) {
+    // stand at the far end and turn on the spot: the rig squashes through zero
+    // width, which reads as a turn without a pop
+    const p = (u - WALK) / PAUSE;
+    off = span; walk = 0; step = 0;
+    facing = Math.cos(Math.PI * smooth(p));
+  } else if (u < WALK * 2 + PAUSE) {
+    const p = (u - WALK - PAUSE) / WALK;
+    off = span - 2 * span * smooth(p);
+    facing = -1; walk = 1; step = p * Math.PI * 4;
+  } else {
+    const p = (u - WALK * 2 - PAUSE) / PAUSE;
+    off = -span; walk = 0; step = 0;
+    facing = -Math.cos(Math.PI * smooth(p));
+  }
+
   return {
-    x: r.x + r.w * (0.5 + (slot * 0.17 + drift)),
-    y: r.y + r.h * (standY + (slot > 0 ? 0.035 : 0) + Math.cos(t * 0.0005 + h) * 0.006),
+    x: r.x + r.w * (0.5 + slot * 0.15) + off,
+    // a pair shares the plot as a back row and a front row: the back one stands higher
+    // up the plot and slightly smaller, so the two never read as one blob
+    y: r.y + r.h * (standY + (paired ? (back ? 0.0 : 0.06) : 0)),
+    scale: paired ? (back ? 0.78 : 0.84) : 1,
+    facing,
+    walk,
+    step,
   };
+}
+
+// ease the ends of each crossing so the turn does not snap
+function smooth(p) {
+  const x = Math.max(0, Math.min(1, p));
+  return x * x * (3 - 2 * x);
 }
 
 function drawSprite(ctx, img, wx, wy, worldW, anchorY, cam) {
@@ -281,24 +333,21 @@ export function render(ctx, game, cam, view, t, extras) {
     });
   }
 
+  const mates = new Map();
+  for (const d of game.s.dragons) mates.set(d.homeId, (mates.get(d.homeId) || 0) + 1);
+  const seen = new Map();
   for (const d of game.s.dragons) {
-    const spot = dragonSpot(game, d, t);
+    const mate = seen.get(d.homeId) || 0;
+    seen.set(d.homeId, mate + 1);
+    const spot = dragonSpot(game, d, t, mate, mates.get(d.homeId) || 1);
     if (!spot) continue;
-    const phase = (d.id * 1.7) % 6.28;
-    const bob = Math.sin(t * 0.0022 + phase) * 3.2;
-    const hop = Math.max(0, Math.sin(t * 0.0011 + phase * 2)) ** 8 * 9;
+    const unit = rigScale(cam.z) * (spot.scale || 1);
     items.push({
       y: spot.y,
       draw: () => {
         const p = cam.toScreen(spot.x, spot.y);
-        ctx.save();
-        ctx.globalAlpha = 0.22;
-        ctx.fillStyle = '#20340f';
-        ctx.beginPath();
-        ctx.ellipse(p.x, p.y, DRAGON_W * cam.z * 0.26, DRAGON_W * cam.z * 0.09, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-        drawSprite(ctx, IMG[SPECIES[d.species].sprite], spot.x, spot.y - (bob + hop) / cam.z, DRAGON_W, 1, cam);
+        drawDragonShadow(ctx, p.x, p.y, unit);
+        drawDragon(ctx, d.species, p.x, p.y, unit, t, spot.facing, spot.walk, spot.step);
       },
     });
   }

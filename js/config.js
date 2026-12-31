@@ -2,7 +2,7 @@
 
 // Shown in Settings and compared against version.json to warn about a stale cached copy.
 // Bump APP_VERSION whenever you want existing installs to notice an update.
-export const APP_VERSION = '1.2.4';
+export const APP_VERSION = '1.2.5';
 export const BUILD_DATE = '2026-12-31';
 
 // --- world geometry ---
@@ -122,7 +122,7 @@ export const BUILDINGS = {
     sprite: 'habitat_plant',
     cells: 4, // tiles across; a building is 4 x 2 tiles
     anchorY: 0.53,
-    standY: 0.62,
+    standY: 0.71,
     cost: 240,
     max: 8,
     element: 'plant',
@@ -137,7 +137,7 @@ export const BUILDINGS = {
     sprite: 'habitat_water',
     cells: 4, // tiles across; a building is 4 x 2 tiles
     anchorY: 0.53,
-    standY: 0.60,
+    standY: 0.68,
     cost: 240,
     max: 8,
     element: 'water',

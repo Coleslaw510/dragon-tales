@@ -335,7 +335,7 @@ export function render(ctx, game, cam, view, t, extras) {
     // shadow on the ground where it would land
     drawGroundShadow(ctx, cam, target.x, target.y, BUILD_W * 0.7);
     // the building itself, lifted, following the finger
-    const lift = 14 / cam.z;
+    const lift = 30 / cam.z; // keeps the footprint it will land on visible under the sprite
     ctx.save();
     ctx.shadowColor = 'rgba(30,18,6,0.35)';
     ctx.shadowBlur = 18;

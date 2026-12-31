@@ -99,7 +99,10 @@ Everything you'd want to tweak lives in `js/config.js`:
 
 - `ISLAND.size` — the whole island's scale. Doubling it gives 4x the buildable area while buildings
   keep their size, so the island holds far more plots
-- `CELL` / `BUILD_W` — grid size and how big buildings look relative to the island
+- `CELL` — one tile of the island's painted diamond pattern (46 x 34). Change it and the ground
+  grid stops matching the art, so it's really only for a repainted island
+- `cells` on a building — tiles it occupies; 4 x 2 is the shape of its painted plaza
+- `BUILD_W` — how big buildings look relative to the island
 - `ISLAND.diamond` — the buildable area, measured off the painted island
 - `ECON` — feed cost, egg price, xp rates, gems per level
 - `BUILDINGS` — costs, production rates, capacities, nest positions

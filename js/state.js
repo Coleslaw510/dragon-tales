@@ -322,11 +322,23 @@ export class Game {
     return true;
   }
 
-  buyEgg(hatchId) {
+  // elements the island can currently house, in build order
+  ownedElements() {
+    const out = [];
+    for (const b of this.s.buildings) {
+      const def = BUILDINGS[b.type];
+      if (def.kind === 'habitat' && !out.includes(def.element)) out.push(def.element);
+    }
+    return out;
+  }
+
+  // eggs are bought by element: the player always knows which dragon they are getting
+  buyEgg(hatchId, species = null) {
     if (this.s.coins < ECON.buyEggCost) return { ok: false, reason: 'coins' };
     const hatch = this.building(hatchId);
     if (!hatch || !this.freeNests(hatch).length) return { ok: false, reason: 'full' };
-    const species = Math.random() < 0.5 ? 'plant' : 'water';
+    const owned = this.ownedElements();
+    if (!species || !owned.includes(species)) species = owned[0] || 'plant';
     this.s.coins -= ECON.buyEggCost;
     const egg = this.placeEgg(hatchId, species);
     return { ok: true, egg, species };

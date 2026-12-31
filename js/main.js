@@ -1,8 +1,8 @@
-import { BUILDINGS, BUILD_W, CELL, CAMERA } from './config.js';
+import { BUILDINGS, CELL, CAMERA } from './config.js';
 import { loadAll, IMG } from './assets.js';
 import { Game } from './state.js';
 import { Camera, blockCenter, worldToBlock, freeSpots, nearestFreeSpot } from './grid.js';
-import { render, buildingSpriteRect } from './render.js';
+import { render, buildingSpriteRect, buildingWidth } from './render.js';
 import * as UI from './ui.js';
 
 const canvas = document.getElementById('game');
@@ -413,8 +413,9 @@ function hitTest(sx, sy) {
     const r = buildingSpriteRect(b, def);
     const img = IMG[def.sprite];
     const p = cam.toScreen(r.baseX, r.baseY);
-    const w = BUILD_W * cam.z;
-    const h = ((BUILD_W * img.height) / img.width) * cam.z;
+    const bw = buildingWidth(def);
+    const w = bw * cam.z;
+    const h = ((bw * img.height) / img.width) * cam.z;
     const left = p.x - w / 2;
     const top = p.y - def.anchorY * h;
     items.push({
@@ -449,6 +450,7 @@ window.__dbg = () => ({
   dragging: !!drag,
   coins: game.coins, gems: game.gems, food: game.food,
 });
+window.__game = game;
 window.__world = { blockCenter };
 window.__hit = (x, y) => { const h = hitTest(x, y); return h ? 'b:' + h.building.type : null; };
 

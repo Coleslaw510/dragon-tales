@@ -353,7 +353,24 @@ function hatcheryHTML(g, id) {
     <div class="nest-grid">${nests}</div>
     <button class="btn wide" data-act="breed">Breed two dragons</button>
     <div style="height:8px"></div>
-    <button class="btn wide ghost" data-act="buyegg2">Buy a mystery egg · ${ECON.buyEggCost} coins</button>`;
+    <p class="sub" style="margin-bottom:8px">Buy an egg for any habitat you own — you always know what hatches.</p>
+    <div class="egg-shop">${eggShopHTML(g)}</div>`;
+}
+
+// one button per element the island can house, so eggs are never a mystery box
+function eggShopHTML(g) {
+  const els = g.ownedElements();
+  const poor = g.coins < ECON.buyEggCost;
+  return els
+    .map((el) => {
+      const sp = SPECIES[el];
+      return `<button class="egg-buy" data-act="buyegg" data-species="${el}" ${poor ? 'disabled' : ''}>
+        <img src="art/${sp.egg}.webp" alt="">
+        <span class="egg-buy-name">${sp.short}</span>
+        <span class="egg-buy-cost"><img src="art/icon_coin.webp" alt="">${ECON.buyEggCost}</span>
+      </button>`;
+    })
+    .join('');
 }
 
 function dragonsHTML(g) {
@@ -455,7 +472,7 @@ function levelHTML(g) {
 const SHELL_FILES = [
   'index.html', 'version.json', 'css/style.css',
   'js/main.js', 'js/ui.js', 'js/state.js', 'js/render.js', 'js/grid.js',
-  'js/config.js', 'js/assets.js',
+  'js/config.js', 'js/assets.js', 'js/dragonrig.js',
 ];
 
 let updateInfo = null; // { latest, checkedAt }
@@ -701,7 +718,7 @@ function onSheetClick(e) {
 
   if (act === 'buyegg' || act === 'buyegg2') {
     const hatch = g.hatchery();
-    const r = g.buyEgg(hatch.id);
+    const r = g.buyEgg(hatch.id, el.dataset.species || null);
     if (!r.ok) toast(r.reason === 'coins' ? 'Not enough coins' : 'All nests are full', 'art/icon_coin.webp');
     else toast(`${SPECIES[r.species].name} egg`, `art/${SPECIES[r.species].egg}.webp`);
     renderSheet();

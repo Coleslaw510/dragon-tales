@@ -1,7 +1,7 @@
 import { ISLAND, CELL, BUILD_W, BUILDINGS, SPECIES } from './config.js';
 import { DIAMOND, blockCenter, freeSpots, allCells, cellCenter } from './grid.js';
 import { IMG } from './assets.js';
-import { drawDragon, drawDragonShadow, rigScale } from './dragonrig.js';
+import { drawDragon, drawDragonShadow, rigUnit } from './dragonrig.js';
 
 const SKY_TOP = '#4ea4d3';
 const SKY_MID = '#8ecbe8';
@@ -20,10 +20,16 @@ export function spriteSize(img, worldW) {
   return { w: worldW, h: (worldW * img.height) / img.width };
 }
 
+// habitats are painted with slightly different base-ring widths, so each building can carry
+// an art scale that makes them all read as the same plot on the grid
+export function buildingWidth(def) {
+  return BUILD_W * (def.artScale || 1);
+}
+
 export function buildingSpriteRect(b, def) {
   const img = IMG[def.sprite];
   const c = blockCenter(b.u, b.v, def.cells);
-  const size = spriteSize(img, BUILD_W);
+  const size = spriteSize(img, buildingWidth(def));
   return {
     x: c.x - size.w / 2,
     y: c.y - def.anchorY * size.h,
@@ -38,7 +44,7 @@ export function buildingSpriteRect(b, def) {
 export function spriteRectAt(type, baseX, baseY) {
   const def = BUILDINGS[type];
   const img = IMG[def.sprite];
-  const size = spriteSize(img, BUILD_W);
+  const size = spriteSize(img, buildingWidth(def));
   return { x: baseX - size.w / 2, y: baseY - def.anchorY * size.h, w: size.w, h: size.h };
 }
 
@@ -309,7 +315,7 @@ export function render(ctx, game, cam, view, t, extras) {
     items.push({
       y: r.baseY,
       draw: () => {
-        drawSprite(ctx, IMG[def.sprite], r.baseX, r.baseY, BUILD_W, def.anchorY, cam);
+        drawSprite(ctx, IMG[def.sprite], r.baseX, r.baseY, buildingWidth(def), def.anchorY, cam);
         if (def.kind === 'hatchery') {
           for (const egg of b.eggs) {
             const nest = def.nests[egg.slot] || def.nests[0];
@@ -341,7 +347,7 @@ export function render(ctx, game, cam, view, t, extras) {
     seen.set(d.homeId, mate + 1);
     const spot = dragonSpot(game, d, t, mate, mates.get(d.homeId) || 1);
     if (!spot) continue;
-    const unit = rigScale(cam.z) * (spot.scale || 1);
+    const unit = rigUnit(d.species, cam.z) * (spot.scale || 1);
     items.push({
       y: spot.y,
       draw: () => {
@@ -362,7 +368,7 @@ export function render(ctx, game, cam, view, t, extras) {
     const ok = game.canPlace(mode.type, ghost.u, ghost.v);
     ctx.save();
     ctx.globalAlpha = 0.62;
-    drawSprite(ctx, IMG[def.sprite], c.x, c.y, BUILD_W, def.anchorY, cam);
+    drawSprite(ctx, IMG[def.sprite], c.x, c.y, buildingWidth(def), def.anchorY, cam);
     ctx.restore();
     strokeDiamond(
       ctx, cam, c.x, c.y, def.cells, def.cells / 2,
@@ -382,14 +388,14 @@ export function render(ctx, game, cam, view, t, extras) {
       drag.ok ? 'rgba(200,255,180,0.95)' : 'rgba(255,150,140,0.95)', 2.5
     );
     // shadow on the ground where it would land
-    drawGroundShadow(ctx, cam, target.x, target.y, BUILD_W * 0.7);
+    drawGroundShadow(ctx, cam, target.x, target.y, buildingWidth(def) * 0.7);
     // the building itself, lifted, following the finger
     const lift = 30 / cam.z; // keeps the footprint it will land on visible under the sprite
     ctx.save();
     ctx.shadowColor = 'rgba(30,18,6,0.35)';
     ctx.shadowBlur = 18;
     ctx.shadowOffsetY = 10;
-    drawSprite(ctx, IMG[def.sprite], drag.x, drag.y - lift, BUILD_W, def.anchorY, cam);
+    drawSprite(ctx, IMG[def.sprite], drag.x, drag.y - lift, buildingWidth(def), def.anchorY, cam);
     ctx.restore();
   }
 

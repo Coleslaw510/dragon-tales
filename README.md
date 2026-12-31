@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.2.5** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.3.0** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -28,13 +28,16 @@ offline after the first load.
 - **Move anything, anytime.** Press and hold a building and it lifts under your finger — drag it
   anywhere legal and let go to drop it. Drag to the screen edge and the island scrolls with you.
   No "move" menu, no confirmation, no cost.
-- **Four buildings.** Hatchery, Farm, Grove Habitat (plant), Tide Habitat (water). Tapping a
-  habitat opens a bar along the bottom with the dragons living there and a collect button — the
-  island stays in view, no full-screen panel. Tap a portrait for the dragon's card; the dragons
-  walking around the island are decoration and never swallow a tap meant for the habitat behind
-  them. Build more from the Build button.
-- **Dragons that actually move.** A Sprout Dragon and a Tide Dragon to start, each assembled from
-  its own separated art (head, body, two wings, two legs, tail) and posed in code. They pace back
+- **Six buildings.** Hatchery, Farm, and one habitat per element — Grove (plant), Tide (water),
+  Ember (fire), Stone (earth). Every habitat covers the same 4 x 2 tiles and is drawn at the same
+  plot size, so the grid reads evenly however you lay the island out. Tapping a habitat opens a
+  bar along the bottom with the dragons living there and a collect button — the island stays in
+  view, no full-screen panel. Tap a portrait for the dragon's card; the dragons walking around the
+  island are decoration and never swallow a tap meant for the habitat behind them. Build more from
+  the Build button.
+- **Four species, all animated.** Sprout (plant), Tide (water), Ember (fire) and Stone (earth),
+  each assembled from its own separated art (head, body, two wings, two legs, tail) and posed in
+  code. They pace back
   and forth across their plot, legs swinging, wings beating, tail swaying, then turn on the spot
   and walk back. Two dragons in one habitat take a near lane and a far one so they never walk
   through each other. They make the habitat produce coins faster as they level up.
@@ -43,7 +46,8 @@ offline after the first load.
   commit: same species breed true, different species produce the **stronger** dragon's element.
   No random pulls, no loot boxes.
 - **Eggs and hatching.** Three nests in the hatchery, each with its own timer. Tap a wiggling egg to
-  welcome the dragon.
+  welcome the dragon. The hatchery also sells eggs by element — one button per habitat you own, so
+  you always know exactly what hatches.
 - **Progress.** XP from collecting, feeding and hatching. Level ups pay out gems.
 - **Plays in landscape or portrait.** Turn the phone and the layout re-flows: in landscape the
   bottom sheet becomes a right-hand panel, the HUD buttons move to the bottom left, and the
@@ -148,7 +152,8 @@ No balance number is hardcoded anywhere else.
 - Shop and menu UI (art in progress)
 - Sell buildings (moving them is done — hold and drag; selling dragons is in)
 - Habitat levels and upgrades, so habitats have something to spend coins on
-- More species and elements — the cutout sheets are already in `art/` for part-based animation
+- More species and elements — the rig accepts a new species as data (`js/dragonrig.js`), so a new
+  cutout sheet is a slice, seven numbers and a config entry
 - Blink, eat and sleep poses for the rigged dragons (walk, idle, flap and turn are in)
 
 **Before an .ipa**

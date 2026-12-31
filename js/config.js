@@ -2,7 +2,7 @@
 
 // Shown in Settings and compared against version.json to warn about a stale cached copy.
 // Bump APP_VERSION whenever you want existing installs to notice an update.
-export const APP_VERSION = '1.2.5';
+export const APP_VERSION = '1.3.0';
 export const BUILD_DATE = '2026-12-31';
 
 // --- world geometry ---
@@ -83,6 +83,28 @@ export const SPECIES = {
     portrait: 'portrait_water',
     base: { hp: 1040, dmg: 190, spd: 88 },
   },
+  fire: {
+    key: 'fire',
+    name: 'Ember Dragon',
+    short: 'Ember',
+    sprite: 'dragon_fire',
+    egg: 'egg_fire',
+    element: 'fire',
+    tag: 'fire',
+    portrait: 'portrait_fire',
+    base: { hp: 1020, dmg: 230, spd: 80 },
+  },
+  earth: {
+    key: 'earth',
+    name: 'Stone Dragon',
+    short: 'Stone',
+    sprite: 'dragon_earth',
+    egg: 'egg_earth',
+    element: 'earth',
+    tag: 'earth',
+    portrait: 'portrait_earth',
+    base: { hp: 1180, dmg: 180, spd: 62 },
+  },
 };
 
 export const BUILDINGS = {
@@ -144,6 +166,38 @@ export const BUILDINGS = {
     capacity: 2,
     produce: { res: 'coins', rate: 2.2, cap: 220 },
     desc: 'A spring-fed pool for water dragons. Produces coins.',
+  },
+  habitat_fire: {
+    key: 'habitat_fire',
+    name: 'Ember Habitat',
+    kind: 'habitat',
+    sprite: 'habitat_fire',
+    artScale: 0.963, // fire art fills the full 700px, plant leaves margins
+    cells: 4, // tiles across; a building is 4 x 2 tiles
+    anchorY: 0.53,
+    standY: 0.71,
+    cost: 240,
+    max: 8,
+    element: 'fire',
+    capacity: 2,
+    produce: { res: 'coins', rate: 2.2, cap: 220 },
+    desc: 'A lava-warmed hollow for fire dragons. Produces coins.',
+  },
+  habitat_earth: {
+    key: 'habitat_earth',
+    name: 'Stone Habitat',
+    kind: 'habitat',
+    sprite: 'habitat_earth',
+    artScale: 0.963, // earth art fills the full 700px, plant leaves margins
+    cells: 4, // tiles across; a building is 4 x 2 tiles
+    anchorY: 0.53,
+    standY: 0.71,
+    cost: 240,
+    max: 8,
+    element: 'earth',
+    capacity: 2,
+    produce: { res: 'coins', rate: 2.2, cap: 220 },
+    desc: 'A sandy den for earth dragons. Produces coins.',
   },
 };
 

@@ -200,6 +200,8 @@ html, body {
   margin-bottom: 8px;
 }
 
+.round-btn svg.gear { fill: currentColor; stroke: none; }
+
 .round-btn.primary {
   background: linear-gradient(180deg, #ffc46b, #ef922f 60%, #d97b1c);
   color: #fff8ea;

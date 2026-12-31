@@ -1,4 +1,4 @@
-import { BUILDINGS, SPECIES, ECON } from './config.js';
+import { BUILDINGS, SPECIES, ECON, APP_VERSION, BUILD_DATE } from './config.js';
 import { IMG } from './assets.js';
 import { formatNum, formatTime } from './state.js';
 
@@ -25,6 +25,7 @@ export function initUI(context) {
   el.toastWrap = $('#toastWrap');
 
   $('#btnBuild').addEventListener('click', () => toggleBuildBar());
+  $('#btnSettings').addEventListener('click', () => openSheet('settings'));
   $('#btnDragons').addEventListener('click', () => openSheet('dragons'));
   $('#btnLevel').addEventListener('click', () => openSheet('level'));
 
@@ -35,6 +36,8 @@ export function initUI(context) {
   el.sheet.addEventListener('click', onSheetClick);
 
   syncHUD();
+  // tell the player when the deployed build is newer than the one they are running
+  setTimeout(() => checkForUpdate(true), 2500);
   setInterval(() => {
     syncHUD();
     liveUpdate();
@@ -193,6 +196,7 @@ function renderSheet() {
     case 'breed': html = breedHTML(g); break;
     case 'rush': html = rushHTML(g); break;
     case 'dragon': html = dragonHTML(g, sheetState.id); break;
+    case 'settings': html = settingsHTML(); break;
     case 'level': html = levelHTML(g); break;
     default: html = '';
   }
@@ -426,7 +430,101 @@ function levelHTML(g) {
       <div class="meta">${g.s.stats.collected.toLocaleString()} resources collected</div></div>
     </div>
     <button class="btn wide ghost" data-act="reset">Reset island</button>
-    <p class="sub" style="text-align:center;margin:14px 0 0;font-size:11px;opacity:.6">Dragon Tales · alpha 1.0.0</p>`;
+    <p class="sub" style="text-align:center;margin:14px 0 0;font-size:11px;opacity:.6">Dragon Tales · alpha ${APP_VERSION}</p>`;
+}
+
+// ---------------- settings ----------------
+
+// Files the app is made of. Re-fetching them with cache:'reload' updates the browser's
+// stored copies, so the reload that follows actually picks up the new build.
+const SHELL_FILES = [
+  'index.html', 'version.json', 'css/style.css',
+  'js/main.js', 'js/ui.js', 'js/state.js', 'js/render.js', 'js/grid.js',
+  'js/config.js', 'js/assets.js',
+];
+
+let updateInfo = null; // { latest, checkedAt }
+
+async function fetchVersion() {
+  try {
+    const r = await fetch('version.json?cb=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j.version || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function checkForUpdate(announce) {
+  const latest = await fetchVersion();
+  updateInfo = { latest, checkedAt: Date.now() };
+  if (sheetState && sheetState.kind === 'settings') renderSheet();
+  if (announce && latest && latest !== APP_VERSION) {
+    toast(`Version ${latest} is available — Settings → Reload`);
+  }
+  return latest;
+}
+
+async function reloadLatest(btn) {
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Fetching the latest files…';
+  }
+  try {
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
+    }
+    await Promise.all(SHELL_FILES.map((f) => fetch(f, { cache: 'reload' }).catch(() => null)));
+  } catch (e) {
+    // reload anyway — worst case nothing changed
+  }
+  // a fresh URL guarantees the HTML itself is re-requested rather than reused
+  const url = new URL(location.href);
+  url.searchParams.set('v', Date.now().toString(36));
+  location.replace(url.toString());
+}
+
+function settingsHTML() {
+  const latest = updateInfo && updateInfo.latest;
+  const stale = !!(latest && latest !== APP_VERSION);
+  const status = !latest
+    ? { title: 'Version check', meta: 'Could not reach the server' }
+    : stale
+      ? { title: `Version ${latest} is available`, meta: `You are running ${APP_VERSION}` }
+      : { title: 'Up to date', meta: `Server has ${latest}` };
+
+  return `<h2>Settings</h2>
+    <p class="sub">Dragon Tales alpha ${APP_VERSION} · built ${BUILD_DATE}</p>
+
+    <button class="btn wide" data-act="reload">Reload latest version</button>
+    <p class="sub" style="margin:8px 0 16px">Re-downloads the game and restarts it. Use this if the
+      app still looks like an older version after an update.</p>
+
+    <div class="row">
+      <div class="grow">
+        <div class="name">${status.title}</div>
+        <div class="meta">${status.meta}</div>
+      </div>
+      <button class="btn ghost" data-act="checkupdate">Check</button>
+    </div>
+
+    <div class="row">
+      <div class="grow">
+        <div class="name">Reset island</div>
+        <div class="meta">Erases all progress and starts over.</div>
+      </div>
+      <button class="btn ghost" data-act="reset">Reset</button>
+    </div>
+
+    <p class="sub" style="text-align:center;margin:14px 0 0;font-size:11px;opacity:.6">
+      No ads · no purchases · <a href="https://github.com/Coleslaw510/dragon-tales" style="color:inherit">source</a>
+    </p>`;
 }
 
 // ---------------- sheet interactions ----------------
@@ -442,6 +540,22 @@ function onSheetClick(e) {
     const got = g.collect(b);
     if (got) toast(`+${got.amount} ${got.res}`, got.res === 'coins' ? 'art/icon_coin.webp' : 'art/icon_food.webp');
     renderSheet();
+    return;
+  }
+
+  if (act === 'reload') {
+    reloadLatest(t);
+    return;
+  }
+
+  if (act === 'checkupdate') {
+    t.disabled = true;
+    t.textContent = '…';
+    checkForUpdate(false).then((latest) => {
+      if (!latest) toast('Could not reach the server');
+      else if (latest === APP_VERSION) toast(`You are on the latest version (${APP_VERSION})`);
+      else toast(`Version ${latest} is available — tap Reload latest version`);
+    });
     return;
   }
 

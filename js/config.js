@@ -1,5 +1,10 @@
 // All tunable numbers live here. Nothing else in the codebase hardcodes balance.
 
+// Shown in Settings and compared against version.json to warn about a stale cached copy.
+// Bump APP_VERSION whenever you want existing installs to notice an update.
+export const APP_VERSION = '1.2.0';
+export const BUILD_DATE = '2026-12-31';
+
 // --- world geometry ---
 // The island sprite is drawn at `size` world units. Raising `size` makes the island
 // bigger without changing building size, so it holds more plots: 2x size = 4x area.

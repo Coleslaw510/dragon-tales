@@ -41,6 +41,10 @@ offline after the first load.
 - **Progress.** XP from collecting, feeding and hatching. Level ups pay out gems.
 - **Saves.** Everything persists in `localStorage`, including offline accrual — close the tab and
   your farms keep growing.
+- **Settings → Reload latest version.** Web apps get cached aggressively, especially when added to
+  the home screen. This clears caches and service workers, re-fetches every app file, and restarts
+  on a fresh URL so you actually get the new build. The game also checks `version.json` on launch
+  and tells you when a newer version is live.
 
 ## Design rules this build is held to
 
@@ -88,10 +92,17 @@ js/grid.js              isometric grid math + camera (pan/zoom/clamp)
 js/render.js            canvas renderer, depth sorting, sprites
 js/ui.js                HUD sync, bottom sheets, build bar
 js/main.js              boot, input (tap/pan/pinch), main loop
+version.json            deployed build id, compared against config.APP_VERSION
 art/                    game sprites (webp, alpha)
 icons/                  home-screen icons
 docs/ART-BRIEF.md       the art spec / Gemini prompt sheet
 ```
+
+### Shipping an update
+
+Bump `APP_VERSION` in `js/config.js` and the `version` in `version.json` to the same value. Anyone
+still running the old copy gets a "Version x.y.z is available" toast on next launch and can fix it
+from Settings without deleting the home-screen shortcut.
 
 ### Tuning the game
 

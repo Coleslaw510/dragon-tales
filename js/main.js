@@ -463,5 +463,6 @@ window.__dbg = () => ({
   coins: game.coins, gems: game.gems, food: game.food,
 });
 window.__world = { blockCenter };
+window.__hit = (x, y) => { const h = hitTest(x, y); return h ? (h.kind === 'building' ? 'b:' + h.building.type : 'dragon') : null; };
 
 boot();

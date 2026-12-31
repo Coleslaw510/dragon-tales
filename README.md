@@ -119,7 +119,8 @@ No balance number is hardcoded anywhere else.
 **Next up**
 
 - Shop and menu UI (art in progress)
-- Sell buildings (moving them is done — hold and drag)
+- Sell buildings (moving them is done — hold and drag; selling dragons is in)
+- Habitat levels and upgrades, so habitats have something to spend coins on
 - More species and elements — the cutout sheets are already in `art/` for part-based animation
 - Wing-flap and blink animation from the separated dragon parts
 

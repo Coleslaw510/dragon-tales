@@ -192,9 +192,11 @@ function renderSheet() {
     case 'dragons': html = dragonsHTML(g); break;
     case 'breed': html = breedHTML(g); break;
     case 'rush': html = rushHTML(g); break;
+    case 'dragon': html = dragonHTML(g, sheetState.id); break;
     case 'level': html = levelHTML(g); break;
     default: html = '';
   }
+  el.sheet.classList.toggle('full', sheetState.kind === 'dragon');
   el.sheet.innerHTML = `<div class="grabber"></div>${html}`;
   liveUpdate();
 }
@@ -230,17 +232,79 @@ function buildingHTML(g, id) {
   </div>`;
 
   if (def.kind === 'habitat') {
-    const ds = g.dragonsIn(b.id);
-    body += `<div class="meta" style="margin:14px 0 8px;font-weight:800;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#8a7360">Living here · ${ds.length}/${def.capacity}</div>`;
-    if (!ds.length) {
-      body += `<div class="empty-note">No dragons yet.<br>Hatch a ${def.element} egg at the hatchery.</div>`;
-    } else {
-      for (const d of ds) body += dragonRow(g, d, true);
-    }
+    body += portraitRow(g, b, def);
   }
 
   return `<h2>${def.name} ${tagFor(def)}</h2>
     <p class="sub">${def.desc}</p>${body}`;
+}
+
+// One wooden portrait per slot in the habitat, like the dragon bar in the reference.
+// The level sits in the small empty circle the portrait art leaves top-right.
+function portraitRow(g, b, def) {
+  const ds = g.dragonsIn(b.id);
+  let out = '';
+  for (let i = 0; i < def.capacity; i++) {
+    const d = ds[i];
+    if (!d) {
+      out += `<div class="portrait empty"><span>empty</span></div>`;
+      continue;
+    }
+    const sp = SPECIES[d.species];
+    out += `<button class="portrait" data-act="opendragon" data-id="${d.id}" aria-label="${sp.name}">
+      <img src="art/ui/${sp.portrait}.webp" alt="">
+      <span class="lv">${d.level}</span>
+    </button>`;
+  }
+  return `<div class="portrait-head">Living here · ${ds.length}/${def.capacity}</div>
+    <div class="portrait-row">${out}</div>`;
+}
+
+function dragonHTML(g, id) {
+  const d = g.dragon(id);
+  if (!d) return '';
+  const sp = SPECIES[d.species];
+  const st = g.dragonStats(d);
+  const need = g.dragonXpToNext(d);
+  const home = d.homeId ? g.building(d.homeId) : null;
+  const canFeed = g.food >= ECON.feedCost;
+
+  return `<div class="dragon-screen">
+    <div class="ds-top">
+      <button class="ds-close" data-act="backtohabitat" aria-label="Back">✕</button>
+      <div class="ds-title">${sp.name}</div>
+      <span class="ds-el ${sp.element}">${sp.element}</span>
+    </div>
+
+    <div class="ds-hero">
+      <div class="ds-glow"></div>
+      <img class="ds-sprite" src="art/${sp.sprite}.webp" alt="">
+      <div class="ds-level"><small>LEVEL</small><b>${d.level}</b></div>
+    </div>
+
+    <div class="ds-xp">
+      ${bar((d.xp / need) * 100)}
+      <div class="ds-xp-meta">
+        <span>${Math.floor(d.xp)} / ${need} xp</span>
+        <span>${home ? BUILDINGS[home.type].name : 'No home'}</span>
+      </div>
+    </div>
+
+    <div class="ds-stats">
+      <div class="ds-stats-head">Stats</div>
+      <div class="stat-row"><img src="art/ui/ic_hp.webp" alt=""><span>Health</span><b>${formatNum(st.hp)}</b></div>
+      <div class="stat-row"><img src="art/ui/ic_dmg.webp" alt=""><span>Damage</span><b>${formatNum(st.dmg)}</b></div>
+      <div class="stat-row"><img src="art/ui/ic_spd.webp" alt=""><span>Speed</span><b>${formatNum(st.spd)}</b></div>
+      <p class="ds-note">No battles yet — these grow with level.</p>
+    </div>
+
+    <div class="ds-actions">
+      <button class="btn-art green" data-act="feed" data-id="${d.id}" ${canFeed ? '' : 'disabled'}>
+        Feed <span class="cost"><img src="art/icon_food.webp" alt="">${ECON.feedCost}</span>
+      </button>
+      <button class="btn-art blue" data-act="sell" data-id="${d.id}">Sell</button>
+    </div>
+  </div>`;
 }
 
 function dragonRow(g, d, withFeed) {
@@ -376,6 +440,33 @@ function onSheetClick(e) {
     const b = g.building(sheetState.id);
     const got = g.collect(b);
     if (got) toast(`+${got.amount} ${got.res}`, got.res === 'coins' ? 'art/icon_coin.webp' : 'art/icon_food.webp');
+    renderSheet();
+    return;
+  }
+
+  if (act === 'opendragon') {
+    sheetState = { kind: 'dragon', id: Number(t.dataset.id), from: sheetState.id };
+    renderSheet();
+    return;
+  }
+
+  if (act === 'backtohabitat') {
+    if (sheetState.from) sheetState = { kind: 'building', id: sheetState.from };
+    else { closeSheet(); return; }
+    renderSheet();
+    return;
+  }
+
+  if (act === 'sell') {
+    const d = g.dragon(Number(t.dataset.id));
+    const sp = SPECIES[d.species];
+    if (!confirm(`Sell your ${sp.name} (level ${d.level})? You get coins back.`)) return;
+    const r = g.sellDragon(d);
+    if (!r.ok) { toast('That is your last dragon — keep it', `art/${sp.sprite}.webp`); return; }
+    toast(`+${r.refund} coins`, 'art/icon_coin.webp');
+    syncHUD();
+    if (sheetState.from) sheetState = { kind: 'building', id: sheetState.from };
+    else { closeSheet(); return; }
     renderSheet();
     return;
   }

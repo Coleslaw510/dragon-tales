@@ -1,6 +1,6 @@
 import {
   BUILDINGS, SPECIES, START, ECON, HATCH_MS, BREED_MS,
-  xpForLevel, xpForDragon, START_LAYOUT, SAVE_KEY,
+  xpForLevel, xpForDragon, dragonStats, START_LAYOUT, SAVE_KEY,
 } from './config.js';
 import { blockCenter, blockFits, blocksOverlap } from './grid.js';
 
@@ -236,6 +236,19 @@ export class Game {
   }
 
   dragonXpToNext(d) { return xpForDragon(d.level); }
+
+  dragonStats(d) { return dragonStats(d.species, d.level); }
+
+  // Selling a dragon pays back coins — roughly what it took to level it — and frees its
+  // slot in the habitat. Refuse if it is the only dragon, so nobody can soft-lock.
+  sellDragon(d) {
+    if (this.s.dragons.length <= 1) return { ok: false, reason: 'last' };
+    const refund = Math.round(80 + 45 * (d.level - 1));
+    this.s.dragons = this.s.dragons.filter((x) => x.id !== d.id);
+    this.s.coins += refund;
+    this.emit();
+    return { ok: true, refund };
+  }
 
   feed(d) {
     if (this.s.food < ECON.feedCost) return { ok: false, reason: 'food' };

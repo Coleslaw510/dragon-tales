@@ -42,6 +42,18 @@ export function xpForDragon(level) {
   return Math.round(90 * Math.pow(level, 1.35));
 }
 
+// Flavour stats for the dragon screen. There is no battle system yet, so these are
+// deterministic level-scaled numbers rather than combat values.
+export function dragonStats(species, level) {
+  const b = SPECIES[species].base;
+  const k = level - 1;
+  return {
+    hp: Math.round(b.hp * (1 + 0.14 * k)),
+    dmg: Math.round(b.dmg * (1 + 0.12 * k)),
+    spd: Math.round(b.spd * (1 + 0.035 * k)),
+  };
+}
+
 export const SPECIES = {
   plant: {
     key: 'plant',
@@ -51,6 +63,8 @@ export const SPECIES = {
     egg: 'egg_plant',
     element: 'plant',
     tag: 'plant',
+    portrait: 'portrait_plant',
+    base: { hp: 980, dmg: 205, spd: 74 },
   },
   water: {
     key: 'water',
@@ -60,6 +74,8 @@ export const SPECIES = {
     egg: 'egg_water',
     element: 'water',
     tag: 'water',
+    portrait: 'portrait_water',
+    base: { hp: 1040, dmg: 190, spd: 88 },
   },
 };
 

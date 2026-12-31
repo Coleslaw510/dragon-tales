@@ -10,6 +10,7 @@ const $ = (sel) => document.querySelector(sel);
 const el = {
   vCoins: null, vGems: null, vFood: null, lvlNum: null, xpFill: null,
   sheetWrap: null, sheet: null, buildBar: null, toastWrap: null, hint: null,
+  habDock: null,
 };
 
 export function initUI(context) {
@@ -23,6 +24,7 @@ export function initUI(context) {
   el.sheet = $('#sheet');
   el.buildBar = $('#buildBar');
   el.toastWrap = $('#toastWrap');
+  el.habDock = $('#habDock');
 
   $('#btnBuild').addEventListener('click', () => toggleBuildBar());
   $('#btnSettings').addEventListener('click', () => openSheet('settings'));
@@ -34,6 +36,7 @@ export function initUI(context) {
   });
 
   el.sheet.addEventListener('click', onSheetClick);
+  el.habDock.addEventListener('click', onDockClick);
 
   syncHUD();
   // tell the player when the deployed build is newer than the one they are running
@@ -41,6 +44,7 @@ export function initUI(context) {
   setInterval(() => {
     syncHUD();
     liveUpdate();
+    refreshDock();
   }, 400);
 }
 
@@ -93,6 +97,7 @@ function toggleBuildBar() {
 
 export function openBuildBar() {
   const g = app.game;
+  closeDock();
   const cards = Object.values(BUILDINGS)
     .filter((d) => !d.unique)
     .map((d) => {
@@ -126,7 +131,7 @@ export function openBuildBar() {
 
 export function closeBuildBar() {
   el.buildBar.classList.add('hidden');
-  document.querySelector('.hud-bottom').classList.remove('hidden');
+  if (dockId == null) document.querySelector('.hud-bottom').classList.remove('hidden');
   app.setPlaceType(null);
 }
 
@@ -162,6 +167,10 @@ export function hideHint() {
 
 export function openSheet(kind, id) {
   sheetState = { kind, id };
+  presentSheet();
+}
+
+function presentSheet() {
   renderSheet();
   el.sheetWrap.classList.remove('hidden');
   requestAnimationFrame(() => el.sheetWrap.classList.add('open'));
@@ -170,7 +179,8 @@ export function openSheet(kind, id) {
 
 function closeBuildBarSilent() {
   el.buildBar.classList.add('hidden');
-  document.querySelector('.hud-bottom').classList.remove('hidden');
+  // the habitat dock also owns the bottom of the screen
+  if (dockId == null) document.querySelector('.hud-bottom').classList.remove('hidden');
 }
 
 export function closeSheet() {
@@ -188,6 +198,7 @@ export function sheetOpen() {
 // Return to whichever sheet the dragon card was opened from — a habitat, or the book.
 function goBack() {
   const f = sheetState && sheetState.from;
+  if (f && f.kind === 'dock') { closeSheet(); return; }
   if (f && f.kind === 'dragons') { sheetState = { kind: 'dragons' }; renderSheet(); return; }
   if (f && f.id) { sheetState = { kind: 'building', id: f.id }; renderSheet(); return; }
   closeSheet();
@@ -718,4 +729,100 @@ function liveUpdate() {
 export function openBuildingSheet(b) {
   const def = BUILDINGS[b.type];
   openSheet(def.kind === 'hatchery' ? 'hatchery' : 'building', b.id);
+}
+
+// ---------------- habitat dock ----------------
+// Tapping a habitat does not open a screen. A strip along the bottom shows the dragons
+// living there, the same circular portraits as the reference, plus collect and close, so
+// the island stays visible while you look at it.
+
+let dockId = null;
+
+export function dockOpen() {
+  return dockId != null;
+}
+
+export function openHabitatDock(b) {
+  dockId = b.id;
+  renderDock();
+  el.habDock.classList.remove('hidden');
+  document.querySelector('.hud-bottom').classList.add('hidden');
+  el.buildBar.classList.add('hidden');
+}
+
+export function closeDock() {
+  if (dockId == null) return;
+  dockId = null;
+  el.habDock.classList.add('hidden');
+  el.habDock.innerHTML = '';
+  if (!el.buildBar.classList.contains('hidden')) return;
+  document.querySelector('.hud-bottom').classList.remove('hidden');
+}
+
+function renderDock() {
+  const g = app.game;
+  const b = dockId != null ? g.building(dockId) : null;
+  if (!b) { closeDock(); return; }
+  const def = BUILDINGS[b.type];
+  const ds = g.dragonsIn(b.id);
+  const stored = Math.floor(b.stored);
+  const rate = g.buildingRate(b);
+
+  const slots = [];
+  for (let i = 0; i < def.capacity; i++) {
+    const d = ds[i];
+    if (!d) { slots.push('<span class="dock-slot" aria-hidden="true"></span>'); continue; }
+    const sp = SPECIES[d.species];
+    slots.push(`<button class="portrait dock-p" data-act="opendragon" data-id="${d.id}" aria-label="${sp.name}, level ${d.level}">
+      <img src="art/ui/${sp.portrait}.webp" alt=""><span class="lv">${d.level}</span></button>`);
+  }
+
+  el.habDock.innerHTML = `<div class="dock-row">
+      <div class="dock-info">
+        <div class="dock-name">${def.name}</div>
+        <div class="dock-rate">${rate > 0 ? `${rate.toFixed(1)}/sec · fills to ${Math.round(g.buildingCap(b))}` : 'No dragon living here'}</div>
+      </div>
+      <div class="dock-slots">${slots.join('')}</div>
+      <button class="btn dock-collect" data-act="dockcollect" ${stored < 1 ? 'disabled' : ''}>
+        <img src="art/icon_coin.webp" alt=""><span>${stored}</span>
+      </button>
+      <button class="dock-x" data-act="dockclose" aria-label="Close">✕</button>
+    </div>`;
+}
+
+// coins tick up continuously; update the number in place instead of re-rendering, which
+// would swallow a tap that is in progress
+function refreshDock() {
+  if (dockId == null) return;
+  const b = app.game.building(dockId);
+  if (!b) { closeDock(); return; }
+  const btn = el.habDock.querySelector('.dock-collect');
+  if (!btn) return;
+  const stored = Math.floor(b.stored);
+  const val = btn.querySelector('span');
+  if (val) val.textContent = String(stored);
+  btn.disabled = stored < 1;
+}
+
+function onDockClick(e) {
+  const t = e.target.closest('[data-act]');
+  if (!t) return;
+  const act = t.dataset.act;
+  const g = app.game;
+
+  if (act === 'dockclose') { closeDock(); return; }
+
+  if (act === 'dockcollect') {
+    const b = g.building(dockId);
+    const got = b ? g.collect(b) : null;
+    if (got) toast(`+${got.amount} ${got.res}`, 'art/icon_coin.webp');
+    syncHUD();
+    refreshDock();
+    return;
+  }
+
+  if (act === 'opendragon') {
+    sheetState = { kind: 'dragon', id: Number(t.dataset.id), from: { kind: 'dock' } };
+    presentSheet();
+  }
 }

@@ -49,6 +49,7 @@
 </div>
 
 <div id="buildBar" class="build-bar hidden"></div>
+<div id="habDock" class="hab-dock hidden"></div>
 <div id="sheetWrap" class="sheet-wrap hidden"><div id="sheet" class="sheet"></div></div>
 <div id="toastWrap" class="toast-wrap"></div>
 
@@ -66,7 +67,7 @@
    navigates to a cache-busting URL so the fresh copy is fetched. Guarded so a bad
    version.json cannot trap the player in a reload loop. */
 (function () {
-  var BUILD = '1.2.2';
+  var BUILD = '1.2.3';
   function isNewer(a, b) {
     var pa = String(a).split('.'), pb = String(b).split('.');
     for (var i = 0; i < 3; i++) {

@@ -817,3 +817,91 @@ html, body {
   .ds-level { bottom: 0; }
   .stat-row { padding: 4px 0; }
 }
+
+/* ---------- Habitat dock ----------
+   Tapping a habitat shows this strip instead of a screen, so the island stays visible. */
+
+.hab-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 16;
+  padding: 10px calc(var(--safe-r) + 14px) calc(var(--safe-b) + 12px) calc(var(--safe-l) + 14px);
+  background: linear-gradient(180deg, rgba(38, 26, 16, 0) 0%, rgba(38, 26, 16, 0.5) 38%, rgba(38, 26, 16, 0.76) 100%);
+}
+
+.dock-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.dock-info { flex: 1 1 100%; min-width: 0; }
+.dock-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff6e4;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dock-rate {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 246, 228, 0.72);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dock-slots { display: flex; gap: 8px; flex: 0 0 auto; }
+
+.portrait.dock-p { width: 62px; height: 62px; }
+
+.dock-slot {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 246, 228, 0.32);
+  background: rgba(255, 246, 228, 0.08);
+}
+
+.dock-collect {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px;
+  font-size: 15px;
+}
+.dock-collect img { width: 20px; height: 20px; }
+
+.dock-x {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(253, 246, 232, 0.92);
+  color: #6b4a2c;
+  font-size: 16px;
+  font-weight: 800;
+  font-family: var(--font);
+  cursor: pointer;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+.dock-x:active { transform: scale(0.95); }
+
+/* landscape: one row, because there is no height to spare */
+@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+  .hab-dock { padding: 8px calc(var(--safe-r) + 16px) calc(var(--safe-b) + 10px) calc(var(--safe-l) + 16px); }
+  .dock-row { flex-wrap: nowrap; gap: 12px; }
+  .dock-info { flex: 0 1 auto; max-width: 40%; }
+  .portrait.dock-p, .dock-slot { width: 58px; height: 58px; }
+  .dock-collect { padding: 0 16px; height: 50px; }
+  .dock-x { width: 44px; height: 44px; }
+}

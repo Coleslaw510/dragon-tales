@@ -389,6 +389,7 @@ function handleTap(sx, sy) {
   const hit = hitTest(sx, sy);
   if (!hit) {
     if (UI.sheetOpen()) UI.closeSheet();
+    if (UI.dockOpen()) UI.closeDock();
     return;
   }
 
@@ -399,6 +400,13 @@ function handleTap(sx, sy) {
 
   const b = hit.building;
   const def = BUILDINGS[b.type];
+  // habitats get the bottom bar, not a screen
+  if (def.kind === 'habitat') {
+    if (UI.sheetOpen()) UI.closeSheet();
+    UI.openHabitatDock(b);
+    focusClearOfUI(b, dockHeight(), 0);
+    return;
+  }
   if (def.produce && game.isReady(b)) {
     const got = game.collect(b);
     if (got) {
@@ -409,25 +417,39 @@ function handleTap(sx, sy) {
     return;
   }
   UI.openBuildingSheet(b);
-  focusClearOfSheet(b);
+  const ins = sheetInsets();
+  focusClearOfUI(b, ins.bottom, ins.right);
 }
 
-// In landscape the sheet covers the right half of the screen, so slide the building you
-// just tapped into the middle of the half that is still visible.
-function focusClearOfSheet(b) {
-  if (window.innerWidth <= window.innerHeight) return;
+// Whatever just opened at the bottom or right of the screen would otherwise hide the
+// building you tapped, so ease it into the middle of the part that is still visible.
+function focusClearOfUI(b, bottomInset, rightInset) {
   const def = BUILDINGS[b.type];
   const c = blockCenter(b.u, b.v, def.cells);
-  const sheet = document.getElementById('sheet');
-  const panelW = sheet ? sheet.getBoundingClientRect().width : 0;
-  if (!panelW) return;
-  const targetX = Math.max(90, (window.innerWidth - panelW) / 2);
+  const targetX = Math.max(80, (window.innerWidth - rightInset) / 2);
+  const targetY = Math.max(80, (window.innerHeight - bottomInset) / 2);
   const p = cam.toScreen(c.x, c.y);
+  const dx = (p.x - targetX) / cam.z;
+  const dy = (p.y - targetY) / cam.z;
+  if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
   camTween = {
-    x0: cam.x, y0: cam.y,
-    x1: cam.x + (p.x - targetX) / cam.z, y1: cam.y,
+    x0: cam.x, y0: cam.y, x1: cam.x + dx, y1: cam.y + dy,
     t0: performance.now(), dur: 260,
   };
+}
+
+function dockHeight() {
+  const d = document.getElementById('habDock');
+  return d && !d.classList.contains('hidden') ? d.getBoundingClientRect().height : 0;
+}
+
+// a bottom sheet eats height in portrait, a side panel eats width in landscape
+function sheetInsets() {
+  const s = document.getElementById('sheet');
+  if (!s) return { bottom: 0, right: 0 };
+  const r = s.getBoundingClientRect();
+  if (window.innerWidth > window.innerHeight) return { bottom: 0, right: r.width };
+  return { bottom: r.height, right: 0 };
 }
 
 function hitTest(sx, sy) {

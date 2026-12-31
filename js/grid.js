@@ -15,35 +15,51 @@ export function cellCenter(u, v) {
   };
 }
 
-// centre of an n×n block whose top-left cell is (u, v)
-export function blockCenter(u, v, n = 2) {
-  return cellCenter(u + (n - 1) / 2, v + (n - 1) / 2);
+// A building always covers `n` tiles across and half that many down (4 x 2) — the shape
+// its painted plaza occupies on the island.
+const footH = (n) => n / 2;
+
+// centre of a block whose top-left tile is (u, v)
+export function blockCenter(u, v, n = 4) {
+  return cellCenter(u + (n - 1) / 2, v + (footH(n) - 1) / 2);
 }
 
 // inverse of blockCenter — nearest block origin to a world point
-export function worldToBlock(world, n = 2) {
+export function worldToBlock(world, n = 4) {
   const p = (2 * (world.x - DIAMOND.cx)) / CELL.w;
-  const q = (2 * (world.y - DIAMOND.cy)) / CELL.h - (n - 1);
-  return { u: Math.round((p + q) / 2), v: Math.round((q - p) / 2) };
+  const q = (2 * (world.y - DIAMOND.cy)) / CELL.h;
+  return {
+    u: Math.round((p + q) / 2 - (n - 1) / 2),
+    v: Math.round((q - p) / 2 - (footH(n) - 1) / 2),
+  };
 }
 
-// does an n×n block sit inside the painted buildable diamond?
-export function blockFits(u, v, n = 2) {
+// does a block sit inside the painted buildable diamond?
+export function blockFits(u, v, n = 4) {
   const c = blockCenter(u, v, n);
   const halfW = DIAMOND.halfW - (n * CELL.w) / 2;
-  const halfH = DIAMOND.halfH - (n * CELL.h) / 2;
+  const halfH = DIAMOND.halfH - (footH(n) * CELL.h) / 2;
   const dx = Math.abs(c.x - DIAMOND.cx);
   const dy = Math.abs(c.y - DIAMOND.cy);
   return dx / halfW + dy / halfH <= 0.9;
 }
 
-export function blocksOverlap(a, b, n = 2) {
-  return a.u < b.u + n && b.u < a.u + n && a.v < b.v + n && b.v < a.v + n;
+// a single tile inside the diamond, for drawing the ground grid
+export function cellFits(u, v) {
+  const c = cellCenter(u, v);
+  const halfW = DIAMOND.halfW - CELL.w / 2;
+  const halfH = DIAMOND.halfH - CELL.h / 2;
+  return Math.abs(c.x - DIAMOND.cx) / halfW + Math.abs(c.y - DIAMOND.cy) / halfH <= 0.94;
 }
 
-// Every cell position where an n×n block is inside the diamond. Computed once.
+export function blocksOverlap(a, b, n = 4) {
+  const m = footH(n);
+  return a.u < b.u + n && b.u < a.u + n && a.v < b.v + m && b.v < a.v + m;
+}
+
+// every tile position where a block is legal. Computed once per footprint.
 const SPOT_CACHE = new Map();
-export function allSpots(n = 2) {
+export function allSpots(n = 4) {
   if (SPOT_CACHE.has(n)) return SPOT_CACHE.get(n);
   const out = [];
   const lim = Math.ceil((DIAMOND.halfW / CELL.w + DIAMOND.halfH / CELL.h) * 2) + 6;
@@ -56,14 +72,29 @@ export function allSpots(n = 2) {
   return out;
 }
 
-export function freeSpots(buildings, n = 2, ignoreId = null) {
+// every tile inside the buildable diamond, for the ground grid
+let CELLS = null;
+export function allCells() {
+  if (CELLS) return CELLS;
+  const out = [];
+  const lim = Math.ceil((DIAMOND.halfW / CELL.w + DIAMOND.halfH / CELL.h) * 2) + 6;
+  for (let u = -lim; u <= lim; u++) {
+    for (let v = -lim; v <= lim; v++) {
+      if (cellFits(u, v)) out.push({ u, v });
+    }
+  }
+  CELLS = out;
+  return out;
+}
+
+export function freeSpots(buildings, n = 4, ignoreId = null) {
   return allSpots(n).filter(
     (s) => !buildings.some((b) => b.id !== ignoreId && blocksOverlap(s, b, n))
   );
 }
 
 // nearest legal block to a world point, optionally ignoring one building (for drags)
-export function nearestFreeSpot(world, buildings, n = 2, ignoreId = null) {
+export function nearestFreeSpot(world, buildings, n = 4, ignoreId = null) {
   const spots = freeSpots(buildings, n, ignoreId);
   let best = null;
   let bestD = Infinity;

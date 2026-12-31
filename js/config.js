@@ -9,8 +9,10 @@ export const ISLAND = {
   diamond: { cx: 0, cy: -0.0352, halfW: 0.3164, halfH: 0.2617 },
 };
 
-// isometric cell. ratio matches the 3/4 angle the buildings are painted at
-export const CELL = { w: 88, h: 33 };
+// One painted tile of the island's diamond pattern, measured off art/island.webp
+// (autocorrelation of the grass texture: 46 x 34 px at 1:1). Keeping the cell at the
+// painted tile size makes the grid read as squares lying on the ground.
+export const CELL = { w: 46, h: 34 };
 
 export const BUILD_W = 190; // on-screen width of a building sprite, world units
 
@@ -67,7 +69,7 @@ export const BUILDINGS = {
     name: 'Hatchery',
     kind: 'hatchery',
     sprite: 'building_hatchery',
-    cells: 2,
+    cells: 4, // tiles across; a building is 4 x 2 tiles
     anchorY: 0.76,
     cost: 0,
     unique: true,
@@ -84,7 +86,7 @@ export const BUILDINGS = {
     name: 'Farm',
     kind: 'farm',
     sprite: 'building_farm',
-    cells: 2,
+    cells: 4, // tiles across; a building is 4 x 2 tiles
     anchorY: 0.78,
     cost: 180,
     max: 8,
@@ -96,7 +98,7 @@ export const BUILDINGS = {
     name: 'Grove Habitat',
     kind: 'habitat',
     sprite: 'habitat_plant',
-    cells: 2,
+    cells: 4, // tiles across; a building is 4 x 2 tiles
     anchorY: 0.53,
     standY: 0.62,
     cost: 240,
@@ -111,7 +113,7 @@ export const BUILDINGS = {
     name: 'Tide Habitat',
     kind: 'habitat',
     sprite: 'habitat_water',
-    cells: 2,
+    cells: 4, // tiles across; a building is 4 x 2 tiles
     anchorY: 0.53,
     standY: 0.60,
     cost: 240,
@@ -128,10 +130,10 @@ export const BREED_MS = 20 * 1000;      // how long two dragons are busy
 
 // initial island layout, in grid cells (u, v) — the block's top-left cell
 export const START_LAYOUT = [
-  { type: 'hatchery', u: -1, v: -1 },
-  { type: 'farm', u: 2, v: -1 },
-  { type: 'habitat_plant', u: -3, v: 0 },
-  { type: 'habitat_water', u: 1, v: 2 },
+  { type: 'hatchery', u: -2, v: -1 },
+  { type: 'farm', u: 2, v: -3 },
+  { type: 'habitat_plant', u: -6, v: 1 },
+  { type: 'habitat_water', u: -1, v: 2 },
 ];
 
-export const SAVE_KEY = 'dragontales.save.v2';
+export const SAVE_KEY = 'dragontales.save.v3';

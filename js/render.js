@@ -1,5 +1,5 @@
 import { ISLAND, CELL, BUILD_W, BUILDINGS, SPECIES } from './config.js';
-import { DIAMOND, blockCenter, freeSpots } from './grid.js';
+import { DIAMOND, blockCenter, freeSpots, allCells, cellCenter } from './grid.js';
 import { IMG } from './assets.js';
 
 const SKY_TOP = '#4ea4d3';
@@ -110,11 +110,11 @@ function drawIsland(ctx, cam) {
   ctx.drawImage(IMG.island, p.x - s / 2, p.y - s / 2, s, s);
 }
 
-function diamondPath(ctx, cam, bx, by, n) {
-  const top = cam.toScreen(bx, by - (n * CELL.h) / 2);
-  const right = cam.toScreen(bx + (n * CELL.w) / 2, by);
-  const bottom = cam.toScreen(bx, by + (n * CELL.h) / 2);
-  const left = cam.toScreen(bx - (n * CELL.w) / 2, by);
+function diamondPath(ctx, cam, bx, by, nw, nh) {
+  const top = cam.toScreen(bx, by - (nh * CELL.h) / 2);
+  const right = cam.toScreen(bx + (nw * CELL.w) / 2, by);
+  const bottom = cam.toScreen(bx, by + (nh * CELL.h) / 2);
+  const left = cam.toScreen(bx - (nw * CELL.w) / 2, by);
   ctx.beginPath();
   ctx.moveTo(top.x, top.y);
   ctx.lineTo(right.x, right.y);
@@ -124,8 +124,8 @@ function diamondPath(ctx, cam, bx, by, n) {
   return { top, right, bottom, left };
 }
 
-function strokeDiamond(ctx, cam, bx, by, n, fill, stroke, width = 1.5) {
-  const p = diamondPath(ctx, cam, bx, by, n);
+function strokeDiamond(ctx, cam, bx, by, nw, nh, fill, stroke, width = 1.5) {
+  const p = diamondPath(ctx, cam, bx, by, nw, nh);
   ctx.beginPath();
   ctx.moveTo(p.top.x, p.top.y);
   ctx.lineTo(p.right.x, p.right.y);
@@ -166,10 +166,34 @@ function drawBuildMode(ctx, cam, game, mode) {
   ctx.lineWidth = 2;
   ctx.stroke();
 
+  // the ground grid itself: one diamond per painted tile, batched into a single stroke
+  const tl = cam.toWorld(0, 0);
+  const br = cam.toWorld(cam.vw, cam.vh);
+  const mx = CELL.w;
+  const my = CELL.h;
+  ctx.beginPath();
+  for (const t of allCells()) {
+    const c = cellCenter(t.u, t.v);
+    if (c.x < tl.x - mx || c.x > br.x + mx || c.y < tl.y - my || c.y > br.y + my) continue;
+    const top = cam.toScreen(c.x, c.y - CELL.h / 2);
+    const right = cam.toScreen(c.x + CELL.w / 2, c.y);
+    const bottom = cam.toScreen(c.x, c.y + CELL.h / 2);
+    const left = cam.toScreen(c.x - CELL.w / 2, c.y);
+    ctx.moveTo(top.x, top.y);
+    ctx.lineTo(right.x, right.y);
+    ctx.lineTo(bottom.x, bottom.y);
+    ctx.lineTo(left.x, left.y);
+    ctx.closePath();
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.20)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // where a building of this size can actually go
   const ignoreId = mode.kind === 'move' ? mode.building.id : null;
   for (const s of freeSpots(game.s.buildings, n, ignoreId)) {
     const c = blockCenter(s.u, s.v, n);
-    strokeDiamond(ctx, cam, c.x, c.y, n, 'rgba(150,235,120,0.14)', 'rgba(210,255,190,0.5)');
+    strokeDiamond(ctx, cam, c.x, c.y, n, n / 2, 'rgba(150,235,120,0.16)', 'rgba(210,255,190,0.55)', 2);
   }
 }
 
@@ -292,7 +316,7 @@ export function render(ctx, game, cam, view, t, extras) {
     drawSprite(ctx, IMG[def.sprite], c.x, c.y, BUILD_W, def.anchorY, cam);
     ctx.restore();
     strokeDiamond(
-      ctx, cam, c.x, c.y, def.cells,
+      ctx, cam, c.x, c.y, def.cells, def.cells / 2,
       ok ? 'rgba(120,230,90,0.28)' : 'rgba(230,70,60,0.3)',
       ok ? 'rgba(190,255,170,0.95)' : 'rgba(255,160,150,0.95)', 2.5
     );
@@ -304,7 +328,7 @@ export function render(ctx, game, cam, view, t, extras) {
     const target = blockCenter(drag.target.u, drag.target.v, def.cells);
     // drop target footprint
     strokeDiamond(
-      ctx, cam, target.x, target.y, def.cells,
+      ctx, cam, target.x, target.y, def.cells, def.cells / 2,
       drag.ok ? 'rgba(120,230,90,0.26)' : 'rgba(230,70,60,0.26)',
       drag.ok ? 'rgba(200,255,180,0.95)' : 'rgba(255,150,140,0.95)', 2.5
     );

@@ -57,7 +57,7 @@ async function boot() {
 
   const h = game.hatchery();
   if (h) {
-    const c = blockCenter(h.u, h.v, 2);
+    const c = blockCenter(h.u, h.v, BUILDINGS.hatchery.cells);
     cam.x = c.x;
     cam.y = c.y + 30;
   }
@@ -322,8 +322,6 @@ function finishDrag() {
   const moved = target.u !== building.u || target.v !== building.v;
   if (ok && moved) {
     game.moveBuilding(building, target.u, target.v);
-    const c = blockCenter(target.u, target.v, BUILDINGS[building.type].cells);
-    popup(c.x, c.y - 20, 'Moved', '#cfe8ff');
   } else if (ok) {
     // dropped back where it started — nothing to do
   }
@@ -335,7 +333,7 @@ function finishDrag() {
 // ---------------- taps ----------------
 
 function spotAt(world) {
-  const n = BUILDINGS[app.placeType]?.cells || 2;
+  const n = BUILDINGS[app.placeType]?.cells || 4;
   const spots = freeSpots(game.s.buildings, n);
   let best = null;
   let bestD = Infinity;

@@ -1,10 +1,11 @@
 import { BUILDINGS, SPECIES, ECON, APP_VERSION, BUILD_DATE } from './config.js';
 import { formatNum, formatTime } from './state.js';
 import { openCave } from './cave.js';
-import { openShop, syncShop } from './shop.js';
+import { openShop, syncShop, elementRibbon } from './shop.js';
 
 let app = null;
 let sheetState = null; // { kind, id, ... }
+let bookFilter = null; // element the dragon book is narrowed to, or null for all
 const lastVals = { coins: null, gems: null, food: null };
 
 const $ = (sel) => document.querySelector(sel);
@@ -133,6 +134,7 @@ function presentSheet() {
 export function closeSheet() {
   el.sheetWrap.classList.remove('open');
   sheetState = null;
+  bookFilter = null;
   setTimeout(() => {
     if (!sheetState) el.sheetWrap.classList.add('hidden');
   }, 280);
@@ -320,7 +322,12 @@ function hatcheryHTML(g, id) {
 function dragonsHTML(g) {
   const ds = g.s.dragons;
   if (!ds.length) return `<h2>Dragons</h2><div class="empty-note">No dragons yet.</div>`;
-  const tiles = ds.map((d) => {
+  // a combination dragon shows up under either of its elements, so a fire + plant pair is
+  // never hidden from the plant shelf
+  const shown = bookFilter
+    ? ds.filter((d) => SPECIES[d.species].elements.includes(bookFilter))
+    : ds;
+  const tiles = shown.map((d) => {
     const sp = SPECIES[d.species];
     return `<button class="dragon-tile" data-act="opendragon" data-id="${d.id}" aria-label="${sp.name}, level ${d.level}">
       <span class="dt-pic">
@@ -330,9 +337,13 @@ function dragonsHTML(g) {
       <span class="dt-name">${sp.short}</span>
     </button>`;
   }).join('');
-  return `<h2>Dragons <span class="tag">${ds.length}</span></h2>
+  const empty = bookFilter && !shown.length
+    ? `<div class="empty-note">No ${bookFilter} dragons yet — tap the lit banner again to see them all.</div>`
+    : '';
+  return `<h2>Dragons <span class="tag">${shown.length}${bookFilter ? ` of ${ds.length}` : ''}</span></h2>
+    ${elementRibbon(bookFilter, { act: 'filterbook', cls: 'book' })}
     <p class="sub">Tap a dragon for its card — feed it there to raise its level.</p>
-    <div class="dragon-grid">${tiles}</div>`;
+    <div class="dragon-grid">${tiles}</div>${empty}`;
 }
 
 function rushHTML(g) {
@@ -539,6 +550,13 @@ function onSheetClick(e) {
 
   if (act === 'opendragon') {
     sheetState = { kind: 'dragon', id: Number(t.dataset.id), from: { kind: sheetState.kind, id: sheetState.id } };
+    renderSheet();
+    return;
+  }
+
+  if (act === 'filterbook') {
+    const key = t.dataset.el;
+    bookFilter = bookFilter === key ? null : key;
     renderSheet();
     return;
   }

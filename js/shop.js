@@ -34,6 +34,22 @@ const EMPTY = {
 // eggs and habitats are named after the element they carry, not after the dragon inside
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
+// The eight element banners, as a compact 4 x 2 ribbon: fire, earth, water and plant on the
+// top row, air, metal, ice and electric below. Tapping the lit banner clears the filter, so
+// there is no "All" tab and nothing on the ribbon needs a word.
+const RIBBON = ['fire', 'earth', 'water', 'plant', 'air', 'metal', 'ice', 'electric'];
+const RIBBON_CATS = new Set(['eggs', 'habitats']);
+const RIBBON_H = 76; // two 34px banners plus gaps — the room the strip gives up for it
+
+export function elementRibbon(active, { act = 'filter', cls = '' } = {}) {
+  const tabs = RIBBON.map(
+    (e) => `<button class="el-tab ${active === e ? 'on' : ''}" data-act="${act}" data-el="${e}"
+      aria-pressed="${active === e}" aria-label="${cap(e)}"
+      ><img src="art/ui/element_${e}.webp" alt=""></button>`
+  ).join('');
+  return `<div class="el-ribbon ${cls}" role="group" aria-label="Filter by element">${tabs}</div>`;
+}
+
 let app = null;
 let root = null;
 let win = null;
@@ -42,6 +58,7 @@ let titleEl = null;
 let backEl = null;
 
 let cat = null; // null = the category hub
+let filter = null; // one element, or null for the whole shelf
 let isOpen = false;
 let lastCoins = -1;
 
@@ -68,6 +85,7 @@ export function initShop(context) {
 export function openShop(category) {
   if (!root) return;
   cat = category || null;
+  filter = null;
   isOpen = true;
   lastCoins = app.game.coins;
   render();
@@ -80,6 +98,7 @@ export function closeShop() {
   if (!isOpen) return;
   isOpen = false;
   cat = null;
+  filter = null;
   root.classList.remove('open');
   root.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('shopping');
@@ -119,7 +138,10 @@ function layout() {
   // item cards: the frame art plus the buy pill hanging under it. The card is
   // 1.328 * width tall, the pill adds 0.88/1.963 of a width and pulls itself up
   // by 0.08, so the whole unit is ~1.70 * card width: size from that, not the card.
-  const cardW = Math.max(70, Math.min((innerH - 10) / 1.72, innerW * 0.62));
+  // Eggs and habitats also carry the element ribbon above the strip, so the cards give up
+  // exactly that much height and nothing else moves.
+  const ribbonH = RIBBON_CATS.has(cat) ? RIBBON_H : 0;
+  const cardW = Math.max(70, Math.min((innerH - ribbonH - 10) / 1.72, innerW * 0.62));
   win.style.setProperty('--card-w', cardW.toFixed(1) + 'px');
 }
 
@@ -153,7 +175,14 @@ function renderHub() {
 
 function renderCategory() {
   const items = itemsFor(cat);
+  const ribbon = RIBBON_CATS.has(cat) ? elementRibbon(filter) : '';
   if (!items.length) {
+    if (ribbon) {
+      // only reachable if an element ever ships without stock — say so rather than lie
+      bodyEl.className = 'shop-body strip';
+      bodyEl.innerHTML = `${ribbon}<div class="shop-none">No ${cap(filter)} stock on this shelf yet</div>`;
+      return;
+    }
     const [head, copy] = EMPTY[cat] || ['Nothing here yet', 'Check back soon.'];
     bodyEl.className = 'shop-body';
     bodyEl.innerHTML = `<div class="shop-empty">
@@ -164,17 +193,22 @@ function renderCategory() {
     return;
   }
   bodyEl.className = 'shop-body strip';
-  bodyEl.innerHTML = `<div class="shop-strip">${items.map(cardHTML).join('')}</div>`;
+  bodyEl.innerHTML = `${ribbon}<div class="shop-strip">${items.map(cardHTML).join('')}</div>`;
 }
 
 // ---------------- the stock ----------------
 
 function itemsFor(kind) {
   const g = app.game;
-  if (kind === 'eggs') return eggItems(g);
-  if (kind === 'habitats') return habitatItems(g);
+  if (kind === 'eggs') return narrow(eggItems(g));
+  if (kind === 'habitats') return narrow(habitatItems(g));
   if (kind === 'buildings') return buildingItems(g);
   return [];
+}
+
+// the ribbon only narrows the two shelves whose stock is elemental; the tag is the element
+function narrow(items) {
+  return filter ? items.filter((it) => it.tag === filter) : items;
 }
 
 // Every base dragon is for sale as an egg. A dragon needs a habitat that shares one of
@@ -298,12 +332,22 @@ function onClick(e) {
   }
   if (e.target.closest('.shop-back')) {
     cat = null;
+    filter = null;
     render();
     return;
   }
   const tile = e.target.closest('[data-cat]');
   if (tile) {
     cat = tile.dataset.cat;
+    filter = null;
+    render();
+    return;
+  }
+  // tapping the lit banner clears the filter, so "All" needs no tab of its own
+  const tab = e.target.closest('[data-el]');
+  if (tab) {
+    const el = tab.dataset.el;
+    filter = filter === el ? null : el;
     render();
     return;
   }

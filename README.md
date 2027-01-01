@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.11.0** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.12.0** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -51,6 +51,10 @@ offline after the first load.
   button; the back arrow returns to the categories, the painted red X closes the shop. There is
   nothing on the island that sells you anything, and nothing opens on its own. Decorations,
   Resources and Specials are honestly empty for now rather than hidden — they say so when opened.
+  Eggs and Habitats carry an element ribbon above the shelf: the eight painted banners, four
+  across and two down, no words on them. Tap one and the shelf narrows to that element; tap the
+  lit banner again and it is back to everything, so there is no "All" tab to hunt for. The dragon
+  book wears the same ribbon, and a combination dragon answers to either of its elements.
 - **Nineteen dragons, all animated.** Eight base dragons — Sprout (plant), Tide (water), Ember
   (fire), Stone (earth), Volt (electric), Frost (ice), Steel (metal), Gale (air) — plus eleven
   combinations you can only breed: Campfire (fire + plant), Cactus (earth + plant), Toaster (metal

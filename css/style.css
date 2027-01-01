@@ -302,6 +302,9 @@ html, body {
   transform: translateX(-50%);
   bottom: calc(var(--safe-b) + 150px);
   z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   background: rgba(38, 26, 16, 0.78);
   color: #fff5e2;
   font-size: 13px;
@@ -314,6 +317,20 @@ html, body {
   white-space: nowrap;
 }
 .place-hint.show { opacity: 1; }
+/* only the cancel button takes a tap; the pill itself never blocks the island */
+.place-hint.cancellable { pointer-events: none; padding-right: 7px; }
+.hint-cancel {
+  pointer-events: auto;
+  width: 24px; height: 24px;
+  flex: 0 0 auto;
+  border: 0; border-radius: 50%;
+  background: linear-gradient(180deg, #e8674f, #c53f2c);
+  box-shadow: 0 2px 0 #8d2a1c;
+  color: #fff; font-size: 12px; font-weight: 800; line-height: 1;
+  font-family: var(--font);
+  cursor: pointer;
+}
+.hint-cancel:active { transform: translateY(1px); box-shadow: 0 1px 0 #8d2a1c; }
 
 /* ---------- Sheet ---------- */
 

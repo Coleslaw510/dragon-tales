@@ -1,9 +1,9 @@
 import {
   BUILDINGS, SPECIES, START, ECON, HATCH_MS,
-  xpForLevel, xpForDragon, dragonStats, START_LAYOUT, SAVE_KEY,
+  xpForLevel, xpForDragon, dragonStats, START_LAYOUT, SAVE_KEY, LEGACY_SAVE_KEYS,
   BASE_SPECIES, combineSpeciesList,
 } from './config.js';
-import { blockCenter, blockFits, blocksOverlap } from './grid.js';
+import { blockFits, blockRect, blocksOverlap, footprintOf } from './grid.js';
 
 const now = () => Date.now();
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -51,17 +51,28 @@ export class Game {
   // older saves predate the Breeding Mountain; drop one in the first free spot
   ensureBreedingMountain() {
     if (this.s.buildings.some((b) => b.type === 'breeding')) return false;
-    const spots = [[5, -1], [5, -3], [-6, -3], [6, 1], [0, -5], [-3, 4], [3, 3], [-8, -1]];
-    for (const [u, v] of spots) {
-      if (!this.canPlace('breeding', u, v)) continue;
-      const b = this.addBuilding('breeding', u, v);
-      if (b) {
-        b.lastTick = now();
-        this.save();
-        return true;
-      }
+    const spot = this.nearestFit({ type: 'breeding', id: -1 }, 0, 0);
+    if (!spot) return false;
+    const b = this.addBuilding('breeding', spot.u, spot.v);
+    if (!b) return false;
+    b.lastTick = now();
+    this.save();
+    return true;
+  }
+
+  // A save from the old 4 x 2 plot grid can hold buildings that no longer fit on the square
+  // 3 x 3 tiles. Slide each one to the nearest legal footprint instead of dropping it.
+  refitBuildings() {
+    let moved = 0;
+    for (const b of this.s.buildings) {
+      if (this.canMoveAt(b, b.u, b.v)) continue;
+      const spot = this.nearestFit(b, b.u, b.v);
+      if (!spot) continue;
+      b.u = spot.u;
+      b.v = spot.v;
+      moved++;
     }
-    return false;
+    return moved;
   }
 
   // ---------- persistence ----------
@@ -69,13 +80,19 @@ export class Game {
   static load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return null;
-      const s = JSON.parse(raw);
+      const legacy = raw ? null : LEGACY_SAVE_KEYS.find((k) => localStorage.getItem(k));
+      if (!raw && !legacy) return null;
+      const s = JSON.parse(raw || localStorage.getItem(legacy));
       if (!s || s.v !== 1 || !Array.isArray(s.buildings)) return null;
       if (!s.flags) s.flags = {};
       const g = new Game(s);
+      if (legacy) {
+        // the ground changed shape under these buildings: fit them, then write the new save
+        g.refitBuildings();
+      }
       // saves from before the Breeding Mountain existed get one for free
       g.ensureBreedingMountain();
+      if (legacy) g.save();
       return g;
     } catch (e) {
       console.warn('save unreadable, starting fresh', e);
@@ -117,11 +134,19 @@ export class Game {
 
   // ---------- buildings ----------
 
+  // does a footprint at (u, v) share a tile with any building other than `ignoreId`?
+  overlapsOther(u, v, def, ignoreId = null) {
+    const mine = blockRect(u, v, def.footprint);
+    return this.s.buildings.some(
+      (o) => o.id !== ignoreId && blocksOverlap(mine, blockRect(o.u, o.v, footprintOf(o)))
+    );
+  }
+
   addBuilding(type, u, v) {
     const def = BUILDINGS[type];
     if (!def) return null;
-    if (!blockFits(u, v, def.cells)) return null;
-    if (this.s.buildings.some((b) => blocksOverlap({ u, v }, b, def.cells))) return null;
+    if (!blockFits(u, v, def.footprint)) return null;
+    if (this.overlapsOther(u, v, def)) return null;
     const b = {
       id: this.s.nextId++,
       type, u, v,
@@ -138,8 +163,8 @@ export class Game {
     if (!def) return false;
     if (def.unique && this.s.buildings.some((b) => b.type === type)) return false;
     if (this.s.buildings.filter((b) => b.type === type).length >= (def.max || 99)) return false;
-    if (!blockFits(u, v, def.cells)) return false;
-    return !this.s.buildings.some((b) => blocksOverlap({ u, v }, b, def.cells));
+    if (!blockFits(u, v, def.footprint)) return false;
+    return !this.overlapsOther(u, v, def);
   }
 
   placeBuilding(type, u, v) {
@@ -156,10 +181,27 @@ export class Game {
   // can this building legally sit at (u,v)? ignores its own current footprint
   canMoveAt(b, u, v) {
     const def = BUILDINGS[b.type];
-    if (!blockFits(u, v, def.cells)) return false;
-    return !this.s.buildings.some(
-      (o) => o.id !== b.id && blocksOverlap({ u, v }, o, def.cells)
-    );
+    if (!def) return false;
+    if (!blockFits(u, v, def.footprint)) return false;
+    return !this.overlapsOther(u, v, def, b.id);
+  }
+
+  // the legal footprint origin nearest (u0, v0), for sliding a building that no longer fits
+  nearestFit(b, u0, v0, lim = 16) {
+    let best = null;
+    let bestD = Infinity;
+    for (let du = -lim; du <= lim; du++) {
+      for (let dv = -lim; dv <= lim; dv++) {
+        const u = u0 + du;
+        const v = v0 + dv;
+        const d = du * du + dv * dv;
+        if (d >= bestD) continue;
+        if (!this.canMoveAt(b, u, v)) continue;
+        bestD = d;
+        best = { u, v };
+      }
+    }
+    return best;
   }
 
   moveBuilding(b, u, v) {

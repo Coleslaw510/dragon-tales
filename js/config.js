@@ -2,7 +2,7 @@
 
 // Shown in Settings and compared against version.json to warn about a stale cached copy.
 // Bump APP_VERSION whenever you want existing installs to notice an update.
-export const APP_VERSION = '1.10.2';
+export const APP_VERSION = '1.11.0';
 export const BUILD_DATE = '2027-01-01';
 
 // --- world geometry ---
@@ -19,7 +19,9 @@ export const ISLAND = {
 // painted tile size makes the grid read as squares lying on the ground.
 export const CELL = { w: 46, h: 34 };
 
-export const BUILD_W = 190; // on-screen width of a building sprite, world units
+// on-screen width of a building sprite, world units. A 3 x 3 plot is 138 wide, so the art
+// overhangs its tiles by a hair and neighbours never collide.
+export const BUILD_W = 162;
 
 // Landscape has much less height, so it starts pulled back to keep the island readable.
 export const CAMERA = { minZ: 0.19, maxZ: 1.1, startZ: 0.82, landscapeZ: 0.7 };
@@ -314,7 +316,7 @@ export const BUILDINGS = {
     name: 'Hatchery',
     kind: 'hatchery',
     sprite: 'building_hatchery',
-    cells: 4, // tiles across; a building is 4 x 2 tiles
+    footprint: { w: 3, h: 3 }, // tiles on the ground, a square plot
     anchorY: 0.76,
     cost: 0,
     unique: true,
@@ -332,7 +334,7 @@ export const BUILDINGS = {
     name: 'Farm',
     kind: 'farm',
     sprite: 'building_farm',
-    cells: 4, // tiles across; a building is 4 x 2 tiles
+    footprint: { w: 2, h: 2 }, // tiles on the ground, a square plot
     anchorY: 0.78,
     cost: 180,
     max: 8,
@@ -346,7 +348,7 @@ export const BUILDINGS = {
     sprite: 'building_breeding',
     artScale: 1.22, // a landmark, so it reads bigger than a habitat
     flip: false, // this art already faces down-right, so it is not mirrored
-    cells: 4, // tiles across; a building is 4 x 2 tiles
+    footprint: { w: 3, h: 3 }, // tiles on the ground, a square plot
     anchorY: 0.85,
     cost: 0,
     unique: true,
@@ -358,7 +360,7 @@ export const BUILDINGS = {
     name: 'Plant Habitat',
     kind: 'habitat',
     sprite: 'habitat_plant',
-    cells: 4, // tiles across; a building is 4 x 2 tiles
+    footprint: { w: 3, h: 3 }, // tiles on the ground, a square plot
     anchorY: 0.53,
     standY: 0.675,
     cost: 240,
@@ -373,7 +375,7 @@ export const BUILDINGS = {
     name: 'Water Habitat',
     kind: 'habitat',
     sprite: 'habitat_water',
-    cells: 4, // tiles across; a building is 4 x 2 tiles
+    footprint: { w: 3, h: 3 }, // tiles on the ground, a square plot
     anchorY: 0.53,
     standY: 0.665,
     cost: 240,
@@ -389,7 +391,7 @@ export const BUILDINGS = {
     kind: 'habitat',
     sprite: 'habitat_fire',
     artScale: 0.963, // fire art fills the full 700px, plant leaves margins
-    cells: 4, // tiles across; a building is 4 x 2 tiles
+    footprint: { w: 3, h: 3 }, // tiles on the ground, a square plot
     anchorY: 0.53,
     standY: 0.675,
     cost: 240,
@@ -405,7 +407,7 @@ export const BUILDINGS = {
     kind: 'habitat',
     sprite: 'habitat_earth',
     artScale: 0.963, // earth art fills the full 700px, plant leaves margins
-    cells: 4, // tiles across; a building is 4 x 2 tiles
+    footprint: { w: 3, h: 3 }, // tiles on the ground, a square plot
     anchorY: 0.53,
     standY: 0.675,
     cost: 240,
@@ -420,10 +422,11 @@ export const BUILDINGS = {
     name: 'Electric Habitat',
     kind: 'habitat',
     sprite: 'habitat_electric',
+    flip: false, // painted facing down-right, so it is not mirrored
     // The four new habitats were painted taller than the first batch, so each one gets an
     // anchorY that keeps the front edge of its base ring on the same line as the others,
     // and a standY 0.145 below that, where the dragons' feet belong.
-    cells: 4, // tiles across; a building is 4 x 2 tiles
+    footprint: { w: 3, h: 3 }, // tiles on the ground, a square plot
     anchorY: 0.578,
     standY: 0.723,
     cost: 240,
@@ -438,7 +441,8 @@ export const BUILDINGS = {
     name: 'Ice Habitat',
     kind: 'habitat',
     sprite: 'habitat_ice',
-    cells: 4, // tiles across; a building is 4 x 2 tiles
+    flip: false, // painted facing down-right, so it is not mirrored
+    footprint: { w: 3, h: 3 }, // tiles on the ground, a square plot
     anchorY: 0.533,
     standY: 0.678,
     cost: 240,
@@ -453,7 +457,8 @@ export const BUILDINGS = {
     name: 'Metal Habitat',
     kind: 'habitat',
     sprite: 'habitat_metal',
-    cells: 4, // tiles across; a building is 4 x 2 tiles
+    flip: false, // painted facing down-right, so it is not mirrored
+    footprint: { w: 3, h: 3 }, // tiles on the ground, a square plot
     anchorY: 0.622,
     standY: 0.767,
     cost: 240,
@@ -468,7 +473,8 @@ export const BUILDINGS = {
     name: 'Air Habitat',
     kind: 'habitat',
     sprite: 'habitat_air',
-    cells: 4, // tiles across; a building is 4 x 2 tiles
+    flip: false, // painted facing down-right, so it is not mirrored
+    footprint: { w: 3, h: 3 }, // tiles on the ground, a square plot
     anchorY: 0.621,
     standY: 0.766,
     cost: 240,
@@ -482,14 +488,18 @@ export const BUILDINGS = {
 
 export const HATCH_MS = 45 * 1000;      // egg incubation
 
-// initial island layout, in grid cells (u, v) — the block's top-left cell
+// initial island layout, in tiles (u, v) — the block's top-left tile. Two rows of two, one
+// row of two, with exactly one empty tile between every pair of neighbours.
 export const START_LAYOUT = [
-  { type: 'hatchery', u: -2, v: -1 },
-  { type: 'breeding', u: 5, v: -1 },
-  { type: 'farm', u: 2, v: -3 },
-  { type: 'habitat_plant', u: -6, v: 1 },
-  { type: 'habitat_water', u: -1, v: 2 },
-  { type: 'habitat_fire', u: 3, v: 2 },
+  { type: 'hatchery', u: -2, v: -4 },
+  { type: 'breeding', u: 2, v: -4 },
+  { type: 'habitat_plant', u: -2, v: 0 },
+  { type: 'habitat_water', u: 2, v: 0 },
+  { type: 'habitat_fire', u: -2, v: 4 },
+  { type: 'farm', u: 2, v: 4 },
 ];
 
-export const SAVE_KEY = 'dragontales.save.v3';
+// v4: the island moved from 4 x 2 plots on a diamond lattice to square 3 x 3 tiles, so old
+// saves are re-fitted on load instead of being read as-is (see Game.load).
+export const SAVE_KEY = 'dragontales.save.v4';
+export const LEGACY_SAVE_KEYS = ['dragontales.save.v3'];

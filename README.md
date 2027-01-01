@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.10.2** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.11.0** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -24,15 +24,21 @@ offline after the first load.
 ## What's in this build
 
 - **A big scrollable island.** Four times the buildable land of the first alpha, in one painted
-  scene. Drag to pan, pinch to zoom; buildings sit on a diamond grid that matches its perspective.
+  scene. Drag to pan, pinch to zoom; buildings sit on the island's own isometric tile grid.
 - **Move anything, anytime.** Press and hold a building and it lifts under your finger — drag it
   anywhere legal and let go to drop it. Drag to the screen edge and the island scrolls with you.
-  No "move" menu, no confirmation, no cost.
+  The plot under your finger is the plot you get: an exact block highlight sits under the sprite,
+  green where it fits and red where it doesn't, with no magnetic snapping to somewhere nearby. The
+  map itself stops panning while you hold a building, so the ground stays still under your hand.
+  No "move" menu, no confirmation, no cost. Placing a new building from the Shop works the same
+  way, and the pill at the bottom carries a small ✕ to back out.
 - **Eleven buildings.** Hatchery, Breeding Mountain, Farm, and one habitat per element — Plant,
   Water, Fire, Earth, Electric, Ice, Metal and Air. Habitats and eggs are named after the element
   they carry, not after the dragon inside, so the shop reads as a plain list of the eight bases.
-  Every habitat covers the same 4 x 2 tiles and is drawn at the same plot size, so
-  the grid reads evenly however you lay the island out. Tapping
+  Every habitat covers the same 3 x 3 square plot (the Hatchery and Breeding Mountain match it,
+  the Farm is 2 x 2), so the grid reads evenly however you lay the island out — Clash of Clans
+  rather than Dragon City's overlapping diamonds: one building per block, exact corners, no
+  interleaving. Tapping
   a habitat opens a bar along the bottom with the dragons living there and a collect button — the
   island stays in view, no full-screen panel. Tap a portrait for the dragon's card; the dragons
   walking around the island are decoration and never swallow a tap meant for the habitat behind
@@ -170,16 +176,20 @@ Everything you'd want to tweak lives in `js/config.js`:
   keep their size, so the island holds far more plots
 - `CELL` — one tile of the island's painted diamond pattern (46 x 34). Change it and the ground
   grid stops matching the art, so it's really only for a repainted island
-- `cells` on a building — tiles it occupies; 4 x 2 is the shape of its painted plaza
-- `BUILD_W` — how big buildings look relative to the island
+- `footprint` on a building — `{ w, h }` in whole tiles; 3 x 3 for every habitat, the Hatchery and
+  the Breeding Mountain, 2 x 2 for the Farm. Placement, dragging and the green/red highlight all
+  read this, so a new shape needs nothing else
+- `BUILD_W` — how big buildings look relative to the island. It went 190 → 162 when the plots
+  became 3 x 3, so a sprite still fills its own block instead of hanging over the neighbours
 - `ISLAND.diamond` — the buildable area, measured off the painted island
 - `ECON` — feed cost, egg price, xp rates, gems per level
 - `BUILDINGS` — costs, production rates, capacities, nest positions, `artScale` and `flip`
-- `START_LAYOUT` — the plots a fresh save starts with; old saves get a missing Breeding Mountain
-  added on load
+- `START_LAYOUT` — the plots a fresh save starts with: six buildings in a 2 x 3 village with one
+  empty tile between every plot. Old saves are re-fitted onto the first free plots on load, and a
+  missing Breeding Mountain is added
 - `HATCH_MS` — incubation time (currently 45s, deliberately short for testing)
-- `SAVE_KEY` — bump this to reset everyone's save after a layout change (v2 wiped the alpha 1.0.0
-  saves, since the island grew)
+- `SAVE_KEY` — bump this to reset everyone's save after a layout change. v4 is the square-grid
+  save; v3 saves are still read once, re-fitted to legal plots, and written back as v4
 
 No balance number is hardcoded anywhere else.
 

@@ -1,5 +1,5 @@
 import { ISLAND, CELL, BUILD_W, BUILDINGS, SPECIES } from './config.js';
-import { DIAMOND, blockCenter, freeSpots, allCells, cellCenter } from './grid.js';
+import { DIAMOND, blockCenter, blockCorners, allCells, cellCenter } from './grid.js';
 import { IMG } from './assets.js';
 import { drawDragon, drawDragonShadow, dragonUnit, resetDragonHits } from './dragonanim.js';
 
@@ -28,7 +28,7 @@ export function buildingWidth(def) {
 
 export function buildingSpriteRect(b, def) {
   const img = IMG[def.sprite];
-  const c = blockCenter(b.u, b.v, def.cells);
+  const c = blockCenter(b.u, b.v, def.footprint);
   const size = spriteSize(img, buildingWidth(def));
   return {
     x: c.x - size.w / 2,
@@ -195,46 +195,36 @@ function drawIsland(ctx, cam) {
   ctx.drawImage(IMG.island, p.x - s / 2, p.y - s / 2, s, s);
 }
 
-function diamondPath(ctx, cam, bx, by, nw, nh) {
-  const top = cam.toScreen(bx, by - (nh * CELL.h) / 2);
-  const right = cam.toScreen(bx + (nw * CELL.w) / 2, by);
-  const bottom = cam.toScreen(bx, by + (nh * CELL.h) / 2);
-  const left = cam.toScreen(bx - (nw * CELL.w) / 2, by);
+// the exact outline of a footprint, from its four tile corners
+function footprintPath(ctx, cam, u, v, f) {
+  const pts = blockCorners(u, v, f.w, f.h).map((c) => cam.toScreen(c.x, c.y));
   ctx.beginPath();
-  ctx.moveTo(top.x, top.y);
-  ctx.lineTo(right.x, right.y);
-  ctx.lineTo(bottom.x, bottom.y);
-  ctx.lineTo(left.x, left.y);
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
   ctx.closePath();
-  return { top, right, bottom, left };
+  return pts;
 }
 
-function strokeDiamond(ctx, cam, bx, by, nw, nh, fill, stroke, width = 1.5) {
-  const p = diamondPath(ctx, cam, bx, by, nw, nh);
-  ctx.beginPath();
-  ctx.moveTo(p.top.x, p.top.y);
-  ctx.lineTo(p.right.x, p.right.y);
-  ctx.lineTo(p.bottom.x, p.bottom.y);
-  ctx.lineTo(p.left.x, p.left.y);
-  ctx.closePath();
-  if (fill) {
-    ctx.fillStyle = fill;
-    ctx.fill();
-  }
-  if (stroke) {
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = width;
-    ctx.stroke();
-  }
+// one footprint highlight: green when the drop is legal, red when it is not
+function fillFootprint(ctx, cam, u, v, f, ok) {
+  footprintPath(ctx, cam, u, v, f);
+  ctx.fillStyle = ok ? 'rgba(120,230,90,0.26)' : 'rgba(230,70,60,0.28)';
+  ctx.fill();
+}
+
+// the same outline, drawn again over the sprite: the painted plaza under a habitat hides the
+// tint, so the block edge is what actually tells the player where the drop lands
+function strokeFootprint(ctx, cam, u, v, f, ok) {
+  footprintPath(ctx, cam, u, v, f);
+  ctx.strokeStyle = ok ? 'rgba(205,255,180,0.95)' : 'rgba(255,160,150,0.95)';
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
 }
 
 // mode: { kind:'place', type } | { kind:'move', building }
-function drawBuildMode(ctx, cam, game, mode) {
-  const type = mode.kind === 'place' ? mode.type : mode.building.type;
-  const def = BUILDINGS[type];
-  const n = def.cells;
-
-  // tint the buildable diamond
+function drawBuildMode(ctx, cam) {
+  // the edge of the buildable ground, so the player can see where the grass stops
   const top = cam.toScreen(DIAMOND.cx, DIAMOND.cy - DIAMOND.halfH);
   const right = cam.toScreen(DIAMOND.cx + DIAMOND.halfW, DIAMOND.cy);
   const bottom = cam.toScreen(DIAMOND.cx, DIAMOND.cy + DIAMOND.halfH);
@@ -245,13 +235,11 @@ function drawBuildMode(ctx, cam, game, mode) {
   ctx.lineTo(bottom.x, bottom.y);
   ctx.lineTo(left.x, left.y);
   ctx.closePath();
-  ctx.fillStyle = 'rgba(255,255,255,0.06)';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.32)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // the ground grid itself: one diamond per painted tile, batched into a single stroke
+  // the tile grid: one diamond per tile inside the diamond, batched into a single stroke
   const tl = cam.toWorld(0, 0);
   const br = cam.toWorld(cam.vw, cam.vh);
   const mx = CELL.w;
@@ -270,16 +258,9 @@ function drawBuildMode(ctx, cam, game, mode) {
     ctx.lineTo(left.x, left.y);
     ctx.closePath();
   }
-  ctx.strokeStyle = 'rgba(255,255,255,0.20)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
   ctx.lineWidth = 1;
   ctx.stroke();
-
-  // where a building of this size can actually go
-  const ignoreId = mode.kind === 'move' ? mode.building.id : null;
-  for (const s of freeSpots(game.s.buildings, n, ignoreId)) {
-    const c = blockCenter(s.u, s.v, n);
-    strokeDiamond(ctx, cam, c.x, c.y, n, n / 2, 'rgba(150,235,120,0.16)', 'rgba(210,255,190,0.55)', 2);
-  }
 }
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -330,7 +311,7 @@ export function render(ctx, game, cam, view, t, extras) {
   drawSky(ctx, cam, vw, vh, t);
   drawIsland(ctx, cam);
 
-  if (mode) drawBuildMode(ctx, cam, game, mode);
+  if (mode) drawBuildMode(ctx, cam);
 
   const draggingId = drag ? drag.building.id : null;
   const items = [];
@@ -393,39 +374,34 @@ export function render(ctx, game, cam, view, t, extras) {
   // ---- placement ghost ----
   if (mode && mode.kind === 'place' && ghost) {
     const def = BUILDINGS[mode.type];
-    const c = blockCenter(ghost.u, ghost.v, def.cells);
+    const c = blockCenter(ghost.u, ghost.v, def.footprint);
     const ok = game.canPlace(mode.type, ghost.u, ghost.v);
+    fillFootprint(ctx, cam, ghost.u, ghost.v, def.footprint, ok);
     ctx.save();
-    ctx.globalAlpha = 0.62;
+    ctx.globalAlpha = 0.66;
     drawBuildingSprite(ctx, def, c.x, c.y, cam);
     ctx.restore();
-    strokeDiamond(
-      ctx, cam, c.x, c.y, def.cells, def.cells / 2,
-      ok ? 'rgba(120,230,90,0.28)' : 'rgba(230,70,60,0.3)',
-      ok ? 'rgba(190,255,170,0.95)' : 'rgba(255,160,150,0.95)', 2.5
-    );
+    strokeFootprint(ctx, cam, ghost.u, ghost.v, def.footprint, ok);
   }
 
   // ---- building being dragged: drawn last so it floats above everything ----
   if (drag) {
     const def = BUILDINGS[drag.building.type];
-    const target = blockCenter(drag.target.u, drag.target.v, def.cells);
-    // drop target footprint
-    strokeDiamond(
-      ctx, cam, target.x, target.y, def.cells, def.cells / 2,
-      drag.ok ? 'rgba(120,230,90,0.26)' : 'rgba(230,70,60,0.26)',
-      drag.ok ? 'rgba(200,255,180,0.95)' : 'rgba(255,150,140,0.95)', 2.5
-    );
+    const target = blockCenter(drag.target.u, drag.target.v, def.footprint);
+    // the exact tiles it will land on, green or red
+    fillFootprint(ctx, cam, drag.target.u, drag.target.v, def.footprint, drag.ok);
     // shadow on the ground where it would land
     drawGroundShadow(ctx, cam, target.x, target.y, buildingWidth(def) * 0.7);
-    // the building itself, lifted, following the finger
-    const lift = 30 / cam.z; // keeps the footprint it will land on visible under the sprite
+    // the building itself, barely lifted, so it reads as locked to the tile under the finger
+    const lift = 8 / cam.z;
     ctx.save();
     ctx.shadowColor = 'rgba(30,18,6,0.35)';
     ctx.shadowBlur = 18;
     ctx.shadowOffsetY = 10;
     drawBuildingSprite(ctx, def, drag.x, drag.y - lift, cam);
     ctx.restore();
+    // the block edge stays legible over the sprite, wherever the finger has it
+    strokeFootprint(ctx, cam, drag.target.u, drag.target.v, def.footprint, drag.ok);
   }
 
   // ---- floating popups ----

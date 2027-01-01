@@ -1,7 +1,7 @@
 import { BUILDINGS, CELL, CAMERA } from './config.js';
 import { loadAll, IMG } from './assets.js';
 import { Game } from './state.js';
-import { Camera, blockCenter, worldToBlock, freeSpots, nearestFreeSpot } from './grid.js';
+import { Camera, blockCenter, blockCorners, worldToBlock, footprintOf, freeSpots } from './grid.js';
 import { render, buildingSpriteRect, buildingWidth } from './render.js';
 import { dragonAtPoint, pokeDragon } from './dragonanim.js';
 import * as UI from './ui.js';
@@ -38,7 +38,7 @@ const app = {
     ghost = null;
     if (type) {
       const def = BUILDINGS[type];
-      UI.showHint(`Tap a glowing spot · ${def.cost} coins`);
+      UI.showHint(`Tap a spot on the grass · ${def.cost} coins`, { cancel: true });
     } else {
       UI.hideHint();
     }
@@ -64,7 +64,7 @@ async function boot() {
 
   const h = game.hatchery();
   if (h) {
-    const c = blockCenter(h.u, h.v, BUILDINGS.hatchery.cells);
+    const c = blockCenter(h.u, h.v, BUILDINGS.hatchery.footprint);
     cam.x = c.x;
     cam.y = c.y + 30;
   }
@@ -188,8 +188,10 @@ function bindInput() {
   canvas.addEventListener('pointermove', (e) => {
     const p = pointers.get(e.pointerId);
     if (!p) {
+      // hovering with a mouse shows the same tile the finger would snap to
       if (app.placeType && e.pointerType === 'mouse') {
-        ghost = spotAt(cam.toWorld(e.clientX, e.clientY));
+        const f = BUILDINGS[app.placeType].footprint;
+        ghost = worldToBlock(cam.toWorld(e.clientX, e.clientY), f);
       }
       return;
     }
@@ -204,6 +206,8 @@ function bindInput() {
       cancelHold();
     }
 
+    // a building in the air owns the finger: the map never pans under it. Only the edge-pan
+    // in the frame loop scrolls the island, so the drop stays exactly where the finger is.
     if (drag) {
       drag.point = { x: e.clientX, y: e.clientY };
       updateDrag();
@@ -272,17 +276,18 @@ function beginDrag() {
   if (!b || !p) return;
 
   const def = BUILDINGS[b.type];
-  const c = blockCenter(b.u, b.v, def.cells);
+  const c = blockCenter(b.u, b.v, def.footprint);
   const w = cam.toWorld(p.x, p.y);
   drag = {
     building: b,
+    footprint: def.footprint,
     offX: c.x - w.x,
     offY: c.y - w.y,
     point: { x: p.x, y: p.y },
     x: c.x,
     y: c.y,
     target: { u: b.u, v: b.v },
-    ok: true,
+    ok: game.canMoveAt(b, b.u, b.v),
   };
   dragging = true;
   ghost = null;
@@ -297,29 +302,10 @@ function updateDrag() {
   drag.x = w.x + drag.offX;
   drag.y = w.y + drag.offY;
 
-  const def = BUILDINGS[drag.building.type];
-  const snapped = worldToBlock({ x: drag.x, y: drag.y }, def.cells);
-  if (game.canMoveAt(drag.building, snapped.u, snapped.v)) {
-    drag.target = snapped;
-    drag.ok = true;
-  } else {
-    // magnet to a nearby legal cell so the drop lands somewhere sensible
-    const near = nearestFreeSpot(
-      { x: drag.x, y: drag.y },
-      game.s.buildings,
-      def.cells,
-      drag.building.id
-    );
-    const c = near && blockCenter(near.u, near.v, def.cells);
-    const d = c ? Math.hypot(c.x - drag.x, c.y - drag.y) : Infinity;
-    if (near && d < 45) {
-      drag.target = near;
-      drag.ok = true;
-    } else {
-      drag.target = snapped;
-      drag.ok = false;
-    }
-  }
+  // the tile under the finger, exactly — no magnet, so a blocked tile stays red where it is
+  const snapped = worldToBlock({ x: drag.x, y: drag.y }, drag.footprint);
+  drag.target = snapped;
+  drag.ok = game.canMoveAt(drag.building, snapped.u, snapped.v);
   const text = drag.ok ? 'Drop to move · drag to the edge to scroll' : 'No room here — release to cancel';
   if (text !== drag.hintText) {
     drag.hintText = text;
@@ -333,8 +319,10 @@ function finishDrag() {
   const moved = target.u !== building.u || target.v !== building.v;
   if (ok && moved) {
     game.moveBuilding(building, target.u, target.v);
-  } else if (ok) {
-    // dropped back where it started — nothing to do
+  } else if (!ok) {
+    // dropped on a blocked or out-of-bounds tile: the building never left its own tiles, so
+    // it is already back where it started
+    UI.toast('No room there — building put back');
   }
   drag = null;
   UI.hideHint();
@@ -342,22 +330,6 @@ function finishDrag() {
 }
 
 // ---------------- taps ----------------
-
-function spotAt(world) {
-  const n = BUILDINGS[app.placeType]?.cells || 4;
-  const spots = freeSpots(game.s.buildings, n);
-  let best = null;
-  let bestD = Infinity;
-  for (const s of spots) {
-    const c = blockCenter(s.u, s.v, n);
-    const dx = Math.abs(world.x - c.x) / ((n * CELL.w) / 2);
-    const dy = Math.abs(world.y - c.y) / ((n * CELL.h) / 2);
-    if (dx + dy <= 1) return s;
-    const d = dx + dy;
-    if (d < bestD) { bestD = d; best = s; }
-  }
-  return bestD < 1.6 ? best : null;
-}
 
 function handleTap(sx, sy) {
   const world = cam.toWorld(sx, sy);
@@ -371,12 +343,9 @@ function handleTap(sx, sy) {
   }
 
   if (app.placeType) {
-    const spot = spotAt(world);
-    if (!spot) {
-      UI.showHint('Move closer to the grass');
-      return;
-    }
     const def = BUILDINGS[app.placeType];
+    // the tile under the finger, exactly — the same snap the drag uses
+    const spot = worldToBlock(world, def.footprint);
     const r = game.placeBuilding(app.placeType, spot.u, spot.v);
     if (!r.ok) {
       UI.toast(r.reason === 'coins' ? 'Not enough coins' : 'Can\'t build there', 'art/icon_coin.webp');
@@ -463,6 +432,8 @@ window.__dbg = () => ({
   buildings: game.s.buildings.map((b) => ({ t: b.type, u: b.u, v: b.v, stored: Math.round(b.stored) })),
   eggs: game.hatchery() ? game.hatchery().eggs.length : 0,
   dragging: !!drag,
+  ghost,
+  drag: drag ? { t: drag.building.type, target: drag.target, ok: drag.ok } : null,
   poked: lastPoke,
   coins: game.coins, gems: game.gems, food: game.food,
 });
@@ -470,7 +441,19 @@ window.__game = game;
 window.__ui = UI;
 window.__cave = { open: openCave, close: closeCave, isOpen: caveOpen, debug: caveDebug };
 window.__shop = { open: openShop, close: closeShop, isOpen: shopOpen };
-window.__world = { blockCenter };
+window.__world = {
+  // scripts pass either a footprint or a plain tile count, which means a square plot
+  blockCenter: (u, v, f) => blockCenter(u, v, typeof f === 'number' ? { w: f, h: f } : f),
+  blockCorners,
+  footprintOf,
+  // the middle of a building's own plot, for scripts that need to point the camera at one
+  // (works on real buildings and on __dbg().buildings records, which call the type `t`)
+  centerOf: (b) => blockCenter(b.u, b.v, footprintOf(b.type || b.t)),
+  // plots a given building type could go on right now, and the world -> screen projection
+  freeSpots: (type) => freeSpots(game.s.buildings, footprintOf(type)),
+  toScreen: (wx, wy) => cam.toScreen(wx, wy),
+};
+window.__place = { cancel: () => app.setPlaceType(null), type: () => app.placeType };
 window.__hit = (x, y) => { const h = hitTest(x, y); return h ? 'b:' + h.building.type : null; };
 
 boot();

@@ -95,14 +95,20 @@ export function cancelPlacement() {
   app.setPlaceType(null);
 }
 
-export function showHint(text) {
+export function showHint(text, opts = {}) {
   let h = document.querySelector('.place-hint');
   if (!h) {
     h = document.createElement('div');
     h.className = 'place-hint';
     document.body.appendChild(h);
+    h.addEventListener('click', (e) => {
+      if (e.target.closest('.hint-cancel')) cancelPlacement();
+    });
   }
-  h.textContent = text;
+  h.innerHTML = `<span class="hint-text">${text}</span>${
+    opts.cancel ? '<button class="hint-cancel" aria-label="Cancel">✕</button>' : ''
+  }`;
+  h.classList.toggle('cancellable', !!opts.cancel);
   h.classList.add('show');
 }
 

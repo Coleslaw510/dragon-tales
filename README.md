@@ -37,27 +37,36 @@ offline after the first load.
   walking around the island are decoration and never swallow a tap meant for the habitat behind
   them. Build more from the Build button. Every building faces down and to the right; buildings
   are drawn mirrored in code (`def.flip`), so the painted art is untouched and no side is invented.
-- **Eight species, all animated.** Sprout (plant), Tide (water), Ember (fire), Stone (earth), Volt
-  (electric), Frost (ice), Steel (metal) and Gale (air), each drawn from one painted sprite and
-  brought to life with transforms only: a breathing idle
+- **Thirteen dragons, all animated.** Eight base dragons — Sprout (plant), Tide (water), Ember
+  (fire), Stone (earth), Volt (electric), Frost (ice), Steel (metal), Gale (air) — plus five
+  combinations you can only breed: Campfire (fire + plant), Cactus (earth + plant), Toaster (metal
+  + fire), Ice Cube (ice + water) and Snowman (ice + earth). Each is drawn from one painted sprite
+  and brought to life with transforms only: a breathing idle
   with a slow sway, a hopping waddle across the plot with squash on take-off and landing, a lean
   into the direction of travel, and a soft shadow that stays on the floor and shrinks as the
   dragon leaves it. Tap a dragon and it does a happy little jump — the tap still goes through to
   the habitat behind it. Two dragons in one habitat take a near lane and a far one so they never
   walk through each other. They make the habitat produce coins faster as they level up.
+- **Elements are sets, not labels.** A dragon belongs to one or two elements. Combinations have no
+  habitat of their own — they live in any habitat that shares one of their elements, so the Ice
+  Cube Dragon is at home in either a Tide or a Frost habitat.
 - **Feeding.** Spend food to level a dragon. Higher level = more coins per second.
 - **Breeding at the mountain, as a scene.** Tapping the Breeding Mountain opens the cave itself:
   your two parents stand on the stone circles, a heart fills as you pick them, and **Breed** sends
   the egg to a hatchery nest. No separate menu, no locked slots.
-- **Possible outcomes, before you commit.** The blue button lists every egg the pair can lay — both
-  of the pair's elements, with the one you will actually get marked *Your egg* — and tapping any
-  card opens that dragon's stats. Same species breed true; different species give the stronger
-  dragon's element. The pair decides it, nothing is rolled, and there is nothing to buy to improve
-  the odds.
+- **Breeding combines, it never rolls.** The egg is the union of both parents' elements, so a fire
+  dragon and a metal dragon always lay a Toaster Dragon. The pair decides it, nothing is rolled,
+  and breeding never produces a base dragon — those come from eggs. A pair whose elements no
+  dragon joins yet simply says so, and waits: the cave names the missing combination instead of
+  offering a bad bet.
+- **Possible outcomes, before you commit.** The blue button shows the exact egg the pair will lay,
+  with both of its elements on the card, and tapping it opens that dragon's stats. The Breed
+  button carries the result too, so you never have to open a panel to know.
 - **Eggs and hatching.** One timer per egg, not two: breeding drops the egg straight into a hatchery
   nest, and the cave shows that same countdown in its mouth so you can follow it from either place.
-  Three nests, each with its own timer. Tap a wiggling egg to welcome the dragon. The hatchery also sells eggs by element — one button per habitat you own, so
-  you always know exactly what hatches.
+  Three nests, each with its own timer. Tap a wiggling egg to welcome the dragon. The hatchery sells
+  every base dragon as an egg; the ones your island cannot house yet are shown greyed with the
+  habitat they need, so nothing hatches homeless and you always know exactly what you are buying.
 - **Progress.** XP from collecting, feeding and hatching. Level ups pay out gems.
 - **Plays in landscape or portrait.** Turn the phone and the layout re-flows: in landscape the
   bottom sheet becomes a right-hand panel, the HUD buttons move to the bottom left, and the
@@ -80,7 +89,7 @@ offline after the first load.
 | --- | --- |
 | Dozens of buttons, most of them selling something | One top bar, two buttons, and panels that only open when you tap a building |
 | Timers measured in hours, skippable with cash | Short timers, visible at a glance, no "watch an ad to skip" |
-| Breeding is a random pull | The egg's species is shown before you commit |
+| Breeding is a random pull | Breeding is arithmetic: the egg is both parents' elements combined |
 | Gems are bought | Gems are only ever earned — there is no store in this build |
 | Popups on launch | Nothing opens unless you ask |
 

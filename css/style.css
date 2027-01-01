@@ -687,6 +687,13 @@ html, body {
 .ds-el.water { background: #3d9ad0; }
 .ds-el.fire { background: #e2622f; }
 .ds-el.earth { background: #9c6b3f; }
+.ds-el.electric { background: #e8b62c; }
+.ds-el.ice { background: #46a8d8; }
+.ds-el.metal { background: #8d95a3; }
+.ds-el.air { background: #4fae9d; }
+
+/* a combination dragon belongs to two elements at once */
+.ds-els { display: inline-flex; gap: 4px; }
 
 .ds-hero { position: relative; height: 190px; display: grid; place-items: center; }
 .ds-glow {
@@ -959,6 +966,8 @@ html, body {
   box-shadow: inset 0 0 0 2px #e6d8bf, 0 3px 0 #d9c8ac;
 }
 .egg-buy img { width: 32px; height: 42px; object-fit: contain; }
+.egg-buy.locked { opacity: 0.42; filter: grayscale(0.6); }
+.egg-buy.locked .egg-buy-cost i { font-style: normal; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.3px; }
 .egg-buy-name { font-size: 12px; font-weight: 800; letter-spacing: 0.3px; }
 .egg-buy-cost {
   display: inline-flex;
@@ -1333,6 +1342,9 @@ html, body {
 .row-tag.metal { background: #8d95a3; }
 .row-tag.air { background: #4fae9d; }
 
+.row-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; flex: 0 0 auto; }
+.cave-row .row-tags { justify-content: flex-end; }
+
 .cave-outcomes { display: flex; flex-direction: column; gap: 8px; }
 .cave-outcome {
   position: relative;
@@ -1370,6 +1382,8 @@ html, body {
 
 .cave-note { margin: 10px 2px 0; font-size: 11.5px; line-height: 1.45; color: var(--ink-soft); }
 .cave-empty { padding: 22px 12px; text-align: center; font-size: 13px; color: var(--ink-soft); }
+.cave-empty b { display: block; margin-bottom: 6px; font-size: 15px; color: #4a3526; }
+.cave-empty span { display: block; line-height: 1.45; }
 
 .cave-detail { display: flex; gap: 12px; align-items: center; padding-top: 4px; }
 .cave-detail .cd-pic { width: 40%; max-width: 170px; object-fit: contain; }

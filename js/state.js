@@ -1,10 +1,12 @@
 import {
   BUILDINGS, SPECIES, START, ECON, HATCH_MS,
   xpForLevel, xpForDragon, dragonStats, START_LAYOUT, SAVE_KEY,
+  BASE_SPECIES, combineSpecies,
 } from './config.js';
 import { blockCenter, blockFits, blocksOverlap } from './grid.js';
 
 const now = () => Date.now();
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export class Game {
   constructor(s) {
@@ -32,11 +34,14 @@ export class Game {
       const b = g.addBuilding(p.type, p.u, p.v);
       if (b) b.lastTick = now();
     }
-    // two starter dragons, one in each habitat
+    // three starter dragons — plant, water and fire — so the very first pairing has a
+    // combination to make (plant + fire is the Campfire Dragon)
     const plantHome = s.buildings.find((b) => b.type === 'habitat_plant');
     const waterHome = s.buildings.find((b) => b.type === 'habitat_water');
+    const fireHome = s.buildings.find((b) => b.type === 'habitat_fire');
     if (plantHome) g.addDragon('plant', plantHome.id);
     if (waterHome) g.addDragon('water', waterHome.id);
+    if (fireHome) g.addDragon('fire', fireHome.id);
     // one egg already incubating so the hatchery has something to do
     const hatch = s.buildings.find((b) => b.type === 'hatchery');
     if (hatch) g.placeEgg(hatch.id, 'plant', Math.round(HATCH_MS * 0.6));
@@ -170,7 +175,8 @@ export class Game {
   reassignHomes() {
     for (const d of this.s.dragons) {
       const home = this.building(d.homeId);
-      if (home && BUILDINGS[home.type].element === d.species) continue;
+      // a dragon may live in any habitat that shares one of its elements
+      if (home && SPECIES[d.species].elements.includes(BUILDINGS[home.type].element)) continue;
       d.homeId = this.findHome(d.species);
     }
   }
@@ -247,10 +253,15 @@ export class Game {
   }
 
   findHome(species) {
-    const want = 'habitat_' + species;
-    const options = this.s.buildings.filter(
-      (b) => b.type === want && this.dragonsIn(b.id).length < BUILDINGS[b.type].capacity
-    );
+    const els = SPECIES[species].elements;
+    const options = this.s.buildings.filter((b) => {
+      const def = BUILDINGS[b.type];
+      return (
+        def.kind === 'habitat' &&
+        els.includes(def.element) &&
+        this.dragonsIn(b.id).length < def.capacity
+      );
+    });
     return options.length ? options[0].id : null;
   }
 
@@ -341,53 +352,30 @@ export class Game {
     return true;
   }
 
-  // elements the island can currently house, in build order
-  ownedElements() {
-    const out = [];
-    for (const b of this.s.buildings) {
-      const def = BUILDINGS[b.type];
-      if (def.kind === 'habitat' && !out.includes(def.element)) out.push(def.element);
-    }
-    return out;
-  }
-
-  // eggs are bought by element: the player always knows which dragon they are getting
+  // every base dragon is for sale as an egg: the player always knows which dragon they get
   buyEgg(hatchId, species = null) {
     if (this.s.coins < ECON.buyEggCost) return { ok: false, reason: 'coins' };
     const hatch = this.building(hatchId);
     if (!hatch || !this.freeNests(hatch).length) return { ok: false, reason: 'full' };
-    const owned = this.ownedElements();
-    if (!species || !owned.includes(species)) species = owned[0] || 'plant';
+    if (!species || !BASE_SPECIES.includes(species)) species = BASE_SPECIES[0];
     this.s.coins -= ECON.buyEggCost;
     const egg = this.placeEgg(hatchId, species);
     return { ok: true, egg, species };
   }
 
-  // the stronger dragon's element wins — shown to the player before they commit
+  // the combination the pair breeds into, or null when no dragon joins those elements yet
   breedResult(a, b) {
-    if (a.species === b.species) return a.species;
-    if (a.level !== b.level) return a.level > b.level ? a.species : b.species;
-    return a.bornAt <= b.bornAt ? a.species : b.species;
+    return combineSpecies(a.species, b.species);
   }
 
-  // Every egg a pair can lay, in the order the game will pick them. The pair decides the
-  // result — nothing is rolled — so this is the whole truth before you commit, and it is
-  // where a pair's pool of species will come from once there are many dragons.
+  // What a pair lays. The pair decides it — nothing is rolled — so this is the whole truth
+  // before you commit. Breeding never returns a base dragon: the egg is always the
+  // combination of both parents' elements, and a pair with no combination lays nothing.
   breedingOutcomes(a, b) {
     const win = this.breedResult(a, b);
-    const same = a.species === b.species;
-    let note = 'Same element breeds true';
-    if (!same) {
-      note = a.level !== b.level
-        ? `Level ${Math.max(a.level, b.level)} beats level ${Math.min(a.level, b.level)}`
-        : 'Same level — the older dragon wins';
-    }
-    const out = [{ species: win, yours: true, note }];
-    if (!same) {
-      const other = a.species === win ? b.species : a.species;
-      out.push({ species: other, yours: false, note: 'The other way round' });
-    }
-    return out;
+    if (!win) return [];
+    const els = SPECIES[win].elements;
+    return [{ species: win, yours: true, note: els.map(cap).join(' + ') }];
   }
 
   breed(aId, bId) {
@@ -399,6 +387,7 @@ export class Game {
     if (!hatch) return { ok: false, reason: 'no-hatchery' };
     if (!this.freeNests(hatch).length) return { ok: false, reason: 'full' };
     const species = this.breedResult(a, b);
+    if (!species) return { ok: false, reason: 'no-combo' };
     const egg = this.placeEgg(hatch.id, species, HATCH_MS);
     this.s.lastEgg = egg.id;
     this.emit();

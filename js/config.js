@@ -2,7 +2,7 @@
 
 // Shown in Settings and compared against version.json to warn about a stale cached copy.
 // Bump APP_VERSION whenever you want existing installs to notice an update.
-export const APP_VERSION = '1.7.0';
+export const APP_VERSION = '1.8.0';
 export const BUILD_DATE = '2026-12-31';
 
 // --- world geometry ---
@@ -60,6 +60,10 @@ export function dragonStats(species, level) {
   };
 }
 
+// Every dragon is a set of elements. A base dragon has exactly one element and is the only
+// kind sold in the hatchery; anything with two elements is a combination and can only be
+// obtained by breeding. `element` (singular) is gone on purpose: a dragon can now belong to
+// more than one habitat type.
 export const SPECIES = {
   plant: {
     key: 'plant',
@@ -67,8 +71,7 @@ export const SPECIES = {
     short: 'Sprout',
     sprite: 'dragon_plant',
     egg: 'egg_plant',
-    element: 'plant',
-    tag: 'plant',
+    elements: ['plant'],
     portrait: 'portrait_plant',
     base: { hp: 980, dmg: 205, spd: 74 },
   },
@@ -78,8 +81,7 @@ export const SPECIES = {
     short: 'Tide',
     sprite: 'dragon_water',
     egg: 'egg_water',
-    element: 'water',
-    tag: 'water',
+    elements: ['water'],
     portrait: 'portrait_water',
     base: { hp: 1040, dmg: 190, spd: 88 },
   },
@@ -89,8 +91,7 @@ export const SPECIES = {
     short: 'Ember',
     sprite: 'dragon_fire',
     egg: 'egg_fire',
-    element: 'fire',
-    tag: 'fire',
+    elements: ['fire'],
     portrait: 'portrait_fire',
     base: { hp: 1020, dmg: 230, spd: 80 },
   },
@@ -100,8 +101,7 @@ export const SPECIES = {
     short: 'Stone',
     sprite: 'dragon_earth',
     egg: 'egg_earth',
-    element: 'earth',
-    tag: 'earth',
+    elements: ['earth'],
     portrait: 'portrait_earth',
     base: { hp: 1180, dmg: 180, spd: 62 },
   },
@@ -111,8 +111,7 @@ export const SPECIES = {
     short: 'Volt',
     sprite: 'dragon_electric',
     egg: 'egg_electric',
-    element: 'electric',
-    tag: 'electric',
+    elements: ['electric'],
     portrait: 'portrait_electric',
     base: { hp: 940, dmg: 225, spd: 92 },
   },
@@ -122,8 +121,7 @@ export const SPECIES = {
     short: 'Frost',
     sprite: 'dragon_ice',
     egg: 'egg_ice',
-    element: 'ice',
-    tag: 'ice',
+    elements: ['ice'],
     portrait: 'portrait_ice',
     base: { hp: 1120, dmg: 195, spd: 70 },
   },
@@ -133,8 +131,7 @@ export const SPECIES = {
     short: 'Steel',
     sprite: 'dragon_metal',
     egg: 'egg_metal',
-    element: 'metal',
-    tag: 'metal',
+    elements: ['metal'],
     portrait: 'portrait_metal',
     base: { hp: 1240, dmg: 210, spd: 56 },
   },
@@ -144,12 +141,96 @@ export const SPECIES = {
     short: 'Gale',
     sprite: 'dragon_air',
     egg: 'egg_air',
-    element: 'air',
-    tag: 'air',
+    elements: ['air'],
     portrait: 'portrait_air',
     base: { hp: 900, dmg: 200, spd: 100 },
   },
+
+  // ---- combinations: breeding only, no habitat of their own ----
+  campfire: {
+    key: 'campfire',
+    name: 'Campfire Dragon',
+    short: 'Campfire',
+    sprite: 'dragon_campfire',
+    egg: 'egg_campfire',
+    elements: ['fire', 'plant'],
+    portrait: 'portrait_campfire',
+    hybrid: true,
+    base: { hp: 1090, dmg: 240, spd: 76 },
+  },
+  cactus: {
+    key: 'cactus',
+    name: 'Cactus Dragon',
+    short: 'Cactus',
+    sprite: 'dragon_cactus',
+    egg: 'egg_cactus',
+    elements: ['earth', 'plant'],
+    portrait: 'portrait_cactus',
+    hybrid: true,
+    base: { hp: 1180, dmg: 200, spd: 64 },
+  },
+  toaster: {
+    key: 'toaster',
+    name: 'Toaster Dragon',
+    short: 'Toaster',
+    sprite: 'dragon_toaster',
+    egg: 'egg_toaster',
+    elements: ['metal', 'fire'],
+    portrait: 'portrait_toaster',
+    hybrid: true,
+    base: { hp: 1230, dmg: 235, spd: 62 },
+  },
+  icecube: {
+    key: 'icecube',
+    name: 'Ice Cube Dragon',
+    short: 'Ice Cube',
+    sprite: 'dragon_icecube',
+    egg: 'egg_icecube',
+    elements: ['ice', 'water'],
+    portrait: 'portrait_icecube',
+    hybrid: true,
+    base: { hp: 1130, dmg: 200, spd: 76 },
+  },
+  snowman: {
+    key: 'snowman',
+    name: 'Snowman Dragon',
+    short: 'Snowman',
+    sprite: 'dragon_snowman',
+    egg: 'egg_snowman',
+    elements: ['ice', 'earth'],
+    portrait: 'portrait_snowman',
+    hybrid: true,
+    base: { hp: 1240, dmg: 190, spd: 60 },
+  },
 };
+
+// the eight sold in the hatchery, in the order they are listed
+export const BASE_SPECIES = Object.keys(SPECIES).filter((k) => !SPECIES[k].hybrid);
+
+// the species whose elements are exactly this set, if one exists
+export function speciesForElements(els) {
+  const want = [...els].sort().join('+');
+  for (const k of Object.keys(SPECIES)) {
+    if ([...SPECIES[k].elements].sort().join('+') === want) return k;
+  }
+  return null;
+}
+
+// the combination a pair of species breeds into: the union of their elements, never a base
+export function combineSpecies(a, b) {
+  const union = [...new Set([...SPECIES[a].elements, ...SPECIES[b].elements])];
+  if (union.length < 2) return null; // a single element would be a base dragon
+  const exact = speciesForElements(union);
+  if (exact) return exact;
+  // once dragons carry three or more elements, fall back to the first combination that
+  // fits inside the union, so a wide pair still produces something real
+  for (const k of Object.keys(SPECIES)) {
+    const sp = SPECIES[k];
+    if (!sp.hybrid || sp.elements.length !== 2) continue;
+    if (sp.elements.every((e) => union.includes(e))) return k;
+  }
+  return null;
+}
 
 export const BUILDINGS = {
   hatchery: {
@@ -332,6 +413,7 @@ export const START_LAYOUT = [
   { type: 'farm', u: 2, v: -3 },
   { type: 'habitat_plant', u: -6, v: 1 },
   { type: 'habitat_water', u: -1, v: 2 },
+  { type: 'habitat_fire', u: 3, v: 2 },
 ];
 
 export const SAVE_KEY = 'dragontales.save.v3';

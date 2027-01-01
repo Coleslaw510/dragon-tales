@@ -1,4 +1,4 @@
-import { BUILDINGS, SPECIES, ECON, APP_VERSION, BUILD_DATE } from './config.js';
+import { BUILDINGS, SPECIES, BASE_SPECIES, ECON, APP_VERSION, BUILD_DATE } from './config.js';
 import { IMG } from './assets.js';
 import { formatNum, formatTime } from './state.js';
 import { openCave } from './cave.js';
@@ -225,6 +225,11 @@ function renderSheet() {
   liveUpdate();
 }
 
+// one chip per element, so a combination dragon shows both of its halves
+export function elChips(sp, cls = 'row-tag') {
+  return sp.elements.map((e) => `<span class="${cls} ${e}">${e}</span>`).join('');
+}
+
 function tagFor(def) {
   if (def.kind === 'habitat') return `<span class="tag ${def.element}">${def.element}</span>`;
   if (def.kind === 'hatchery') return `<span class="tag hatch">eggs</span>`;
@@ -297,7 +302,7 @@ function dragonHTML(g, id) {
     <div class="ds-top">
       <button class="ds-close" data-act="backtohabitat" aria-label="Back">✕</button>
       <div class="ds-title">${sp.name}</div>
-      <span class="ds-el ${sp.element}">${sp.element}</span>
+      <span class="ds-els">${elChips(sp, 'ds-el')}</span>
     </div>
 
     <div class="ds-hero">
@@ -351,24 +356,33 @@ function hatcheryHTML(g, id) {
   return `<h2>Hatchery ${tagFor(def)}</h2>
     <p class="sub">Three nests. Eggs hatch on their own — tap one when it starts to wiggle.</p>
     <div class="nest-grid">${nests}</div>
-    <p class="sub" style="margin-bottom:8px">Breed two dragons at the Breeding Mountain, or buy an egg for any habitat you own — you always know what hatches.</p>
+    <p class="sub" style="margin-bottom:8px">Every base dragon is for sale as an egg; combinations can only be bred at the Mountain. You always know what hatches.</p>
     <div class="egg-shop">${eggShopHTML(g)}</div>`;
 }
 
-// one button per element the island can house, so eggs are never a mystery box
+// Every base dragon is for sale — the shop is the only place they come from. A dragon needs
+// a habitat that shares one of its elements, so the ones the island cannot house yet stay
+// visible but held back, which also keeps any dragon from hatching homeless.
 function eggShopHTML(g) {
-  const els = g.ownedElements();
   const poor = g.coins < ECON.buyEggCost;
-  return els
-    .map((el) => {
-      const sp = SPECIES[el];
-      return `<button class="egg-buy" data-act="buyegg" data-species="${el}" ${poor ? 'disabled' : ''}>
+  const housed = new Set(
+    g.s.buildings.filter((b) => BUILDINGS[b.type].kind === 'habitat').map((b) => BUILDINGS[b.type].element)
+  );
+  return BASE_SPECIES.map((key) => {
+    const sp = SPECIES[key];
+    const home = housed.has(sp.elements[0]);
+    const off = poor || !home;
+    return `<button class="egg-buy ${home ? '' : 'locked'}" data-act="buyegg"
+        data-species="${key}" ${off ? 'disabled' : ''}>
         <img src="art/${sp.egg}.webp" alt="">
         <span class="egg-buy-name">${sp.short}</span>
-        <span class="egg-buy-cost"><img src="art/icon_coin.webp" alt="">${ECON.buyEggCost}</span>
+        <span class="egg-buy-cost">${
+          home
+            ? `<img src="art/icon_coin.webp" alt="">${ECON.buyEggCost}`
+            : `<i>${sp.elements[0]} habitat</i>`
+        }</span>
       </button>`;
-    })
-    .join('');
+  }).join('');
 }
 
 function dragonsHTML(g) {

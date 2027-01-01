@@ -8,7 +8,8 @@
 // Art is the set supplied for this screen: art/ui/cave_bg, plate, row_plain, row_gold,
 // btn_gold/blue/green/purple, pill, heart_empty/half/full, heart_medal, heart_swap.
 
-import { SPECIES } from './config.js';
+import { SPECIES, combineSpecies } from './config.js';
+import { elChips } from './ui.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -179,10 +180,25 @@ function render() {
   const nestFree = hatchery ? g.freeNests(hatchery).length > 0 : false;
   const p = pair();
   const breedBtn = root.querySelector('.cave-btn.gold');
-  const canBreed = !!p && nestFree;
-  breedBtn.disabled = !canBreed;
-  breedBtn.querySelector('span').textContent = !hatchery ? 'No hatchery' : !nestFree ? 'Nests full' : 'Breed';
+  const combo = p ? combineSpecies(p[0].species, p[1].species) : null;
+  breedBtn.disabled = !p || !nestFree || !combo;
+  breedBtn.querySelector('span').textContent = !hatchery
+    ? 'No hatchery'
+    : !nestFree
+      ? 'Nests full'
+      : !p
+        ? 'Breed'
+        : !combo
+          ? 'No match'
+          : `Breed · ${SPECIES[combo].short}`;
   root.querySelector('.cave-btn.blue').disabled = !p;
+  // the hint under the dragons doubles as the explanation of a pair that cannot breed
+  const hint = root.querySelector('.cave-hint');
+  hint.textContent = !p
+    ? 'Pick two dragons — the pair decides the egg.'
+    : combo
+      ? `These two lay a ${SPECIES[combo].name}.`
+      : 'No dragon combines these elements yet.';
 
   tick();
 }
@@ -231,7 +247,7 @@ function pickHTML() {
         data-act="choose" data-id="${d.id}" ${taken ? 'disabled' : ''}>
         <span class="row-pic"><img src="art/ui/${s.portrait}.webp" alt="" /></span>
         <span class="row-txt"><b>${s.name}</b><i>Level ${d.level}${taken ? ' · other parent' : ''}</i></span>
-        <span class="row-tag ${d.species}">${s.tag}</span>
+        <span class="row-tags">${elChips(s)}</span>
       </button>`;
   }).join('');
   return `<div class="cave-rows">${rows}</div>`;
@@ -244,7 +260,7 @@ function outcomeCard(o) {
       <span class="oc-txt">
         <b>${s.name}</b>
         <i>${o.note}</i>
-        <span class="row-tag ${o.species}">${s.tag}</span>
+        <span class="row-tags">${elChips(s)}</span>
       </span>
       <span class="oc-flag">${o.yours ? 'Your egg' : 'Possible'}</span>
     </button>`;
@@ -254,9 +270,21 @@ function outcomesHTML() {
   const p = pair();
   if (!p) return `<div class="cave-empty">Pick both parents to see what they lay.</div>`;
   const list = game().breedingOutcomes(p[0], p[1]);
+  if (!list.length) return noComboHTML(p[0], p[1]);
   return `<div class="cave-outcomes">${list.map(outcomeCard).join('')}</div>
-    <p class="cave-note">Same element breeds true. Different elements give the stronger
-    dragon's element — the pair decides it, nothing is rolled.</p>`;
+    <p class="cave-note">The egg is both parents' elements combined — the pair decides it,
+    nothing is rolled, and breeding never lays a base dragon.</p>`;
+}
+
+// the honest answer when no dragon joins these two elements yet
+function noComboHTML(a, b) {
+  const els = [...new Set([...SPECIES[a.species].elements, ...SPECIES[b.species].elements])];
+  const name = els.map((e) => e[0].toUpperCase() + e.slice(1)).join(' + ');
+  return `<div class="cave-empty">
+      <b>No ${name} dragon yet</b>
+      <span>Breeding always lays the combination of both parents' elements, and nothing in
+      the book joins ${name}. This pair waits until one is added — nothing is lost.</span>
+    </div>`;
 }
 
 function detailHTML() {
@@ -267,7 +295,7 @@ function detailHTML() {
       <img class="cd-pic" src="art/dragon_${s.key}.webp" alt="" />
       <div class="cd-txt">
         <h3>${s.name}</h3>
-        <span class="row-tag ${s.key}">${s.tag}</span>
+        <span class="row-tags">${elChips(s)}</span>
         <div class="cd-stats">
           <span><b>${lvl1.hp}</b>HP</span><span><b>${lvl1.dmg}</b>DMG</span><span><b>${lvl1.spd}</b>SPD</span>
         </div>
@@ -345,6 +373,8 @@ function onClick(e) {
       app.toast?.('Every nest is full');
     } else if (r.reason === 'same') {
       app.toast?.('Pick two different dragons');
+    } else if (r.reason === 'no-combo') {
+      app.toast?.('No dragon combines those elements yet');
     }
     return;
   }

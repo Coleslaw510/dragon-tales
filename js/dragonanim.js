@@ -23,6 +23,11 @@ const HERO = {
   ice: { img: 'dragon_ice', w: 500, h: 533, cx: 250, bottom: 533 },
   metal: { img: 'dragon_metal', w: 500, h: 505, cx: 250, bottom: 505 },
   air: { img: 'dragon_air', w: 500, h: 526, cx: 250, bottom: 526 },
+  campfire: { img: 'dragon_campfire', w: 500, h: 515, cx: 250, bottom: 515 },
+  cactus: { img: 'dragon_cactus', w: 500, h: 578, cx: 250, bottom: 578 },
+  toaster: { img: 'dragon_toaster', w: 500, h: 473, cx: 250, bottom: 473 },
+  icecube: { img: 'dragon_icecube', w: 500, h: 439, cx: 250, bottom: 439 },
+  snowman: { img: 'dragon_snowman', w: 500, h: 494, cx: 250, bottom: 494 },
 };
 
 const DEG = Math.PI / 180;

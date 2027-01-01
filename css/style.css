@@ -253,7 +253,18 @@ html, body {
 .build-card:active { transform: scale(0.95); }
 .build-card.sel { background: #ffe6b8; box-shadow: 0 0 0 3px #f0a13a, 0 4px 12px rgba(0,0,0,0.3); }
 .build-card img { width: 52px; height: 42px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.18)); transform: scaleX(-1); }
-.build-card b { font-size: 9.5px; color: var(--ink); line-height: 1.1; text-align: center; }
+/* names wrap to two lines now that there are eight habitats, so reserve the space and
+   keep every price row on the same baseline */
+.build-card b {
+  font-size: 9.5px;
+  color: var(--ink);
+  line-height: 1.1;
+  text-align: center;
+  min-height: 2.2em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .build-card .price { display: flex; align-items: center; gap: 2px; font-size: 10px; font-weight: 800; color: #8a5a1a; }
 .build-card .price img { width: 11px; height: 11px; }
 .build-card.locked { opacity: 0.45; }
@@ -350,6 +361,10 @@ html, body {
 .sheet h2 .tag.water { background: #3d9ad0; }
 .sheet h2 .tag.fire { background: #e2622f; }
 .sheet h2 .tag.earth { background: #9c6b3f; }
+.sheet h2 .tag.electric { background: #e8b62c; }
+.sheet h2 .tag.ice { background: #46a8d8; }
+.sheet h2 .tag.metal { background: #8d95a3; }
+.sheet h2 .tag.air { background: #4fae9d; }
 .sheet h2 .tag.hatch { background: var(--accent); }
 
 .sheet p.sub {
@@ -1313,6 +1328,10 @@ html, body {
 .row-tag.water { background: #3d9ad0; }
 .row-tag.fire { background: #e2622f; }
 .row-tag.earth { background: #9c6b3f; }
+.row-tag.electric { background: #e8b62c; }
+.row-tag.ice { background: #46a8d8; }
+.row-tag.metal { background: #8d95a3; }
+.row-tag.air { background: #4fae9d; }
 
 .cave-outcomes { display: flex; flex-direction: column; gap: 8px; }
 .cave-outcome {
@@ -1370,6 +1389,15 @@ html, body {
 /* The scene is a 16:9 painting, so on a tall screen it becomes a band across the top and
    the two parents drop into a stacked pair of cards underneath it. */
 @media (orientation: portrait) {
+  /* nine habitat cards no longer fit across a phone, so the list scrolls: fade the right
+     edge to show there is more to the right */
+  .build-list {
+    /* leave room to scroll the last card clear of the floating close button */
+    padding-right: 46px;
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent 100%);
+  }
+
   .cave-stage { width: 158%; left: -29%; top: calc(4px + var(--safe-t)); transform: none; }
   .cave-title { width: min(74%, 300px); }
   .cave-tag { transform: translateX(-50%); width: min(64%, 300px); justify-content: flex-start; }

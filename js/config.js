@@ -2,7 +2,7 @@
 
 // Shown in Settings and compared against version.json to warn about a stale cached copy.
 // Bump APP_VERSION whenever you want existing installs to notice an update.
-export const APP_VERSION = '1.6.0';
+export const APP_VERSION = '1.7.0';
 export const BUILD_DATE = '2026-12-31';
 
 // --- world geometry ---
@@ -104,6 +104,50 @@ export const SPECIES = {
     tag: 'earth',
     portrait: 'portrait_earth',
     base: { hp: 1180, dmg: 180, spd: 62 },
+  },
+  electric: {
+    key: 'electric',
+    name: 'Volt Dragon',
+    short: 'Volt',
+    sprite: 'dragon_electric',
+    egg: 'egg_electric',
+    element: 'electric',
+    tag: 'electric',
+    portrait: 'portrait_electric',
+    base: { hp: 940, dmg: 225, spd: 92 },
+  },
+  ice: {
+    key: 'ice',
+    name: 'Frost Dragon',
+    short: 'Frost',
+    sprite: 'dragon_ice',
+    egg: 'egg_ice',
+    element: 'ice',
+    tag: 'ice',
+    portrait: 'portrait_ice',
+    base: { hp: 1120, dmg: 195, spd: 70 },
+  },
+  metal: {
+    key: 'metal',
+    name: 'Steel Dragon',
+    short: 'Steel',
+    sprite: 'dragon_metal',
+    egg: 'egg_metal',
+    element: 'metal',
+    tag: 'metal',
+    portrait: 'portrait_metal',
+    base: { hp: 1240, dmg: 210, spd: 56 },
+  },
+  air: {
+    key: 'air',
+    name: 'Gale Dragon',
+    short: 'Gale',
+    sprite: 'dragon_air',
+    egg: 'egg_air',
+    element: 'air',
+    tag: 'air',
+    portrait: 'portrait_air',
+    base: { hp: 900, dmg: 200, spd: 100 },
   },
 };
 
@@ -213,6 +257,69 @@ export const BUILDINGS = {
     capacity: 2,
     produce: { res: 'coins', rate: 2.2, cap: 220 },
     desc: 'A sandy den for earth dragons. Produces coins.',
+  },
+  habitat_electric: {
+    key: 'habitat_electric',
+    name: 'Volt Habitat',
+    kind: 'habitat',
+    sprite: 'habitat_electric',
+    // The four new habitats were painted taller than the first batch, so each one gets an
+    // anchorY that keeps the front edge of its base ring on the same line as the others,
+    // and a standY 0.145 below that, where the dragons' feet belong.
+    cells: 4, // tiles across; a building is 4 x 2 tiles
+    anchorY: 0.578,
+    standY: 0.723,
+    cost: 240,
+    max: 8,
+    element: 'electric',
+    capacity: 2,
+    produce: { res: 'coins', rate: 2.2, cap: 220 },
+    desc: 'A lightning-wired ruin for electric dragons. Produces coins.',
+  },
+  habitat_ice: {
+    key: 'habitat_ice',
+    name: 'Frost Habitat',
+    kind: 'habitat',
+    sprite: 'habitat_ice',
+    cells: 4, // tiles across; a building is 4 x 2 tiles
+    anchorY: 0.533,
+    standY: 0.678,
+    cost: 240,
+    max: 8,
+    element: 'ice',
+    capacity: 2,
+    produce: { res: 'coins', rate: 2.2, cap: 220 },
+    desc: 'A frozen hollow for ice dragons. Produces coins.',
+  },
+  habitat_metal: {
+    key: 'habitat_metal',
+    name: 'Steel Habitat',
+    kind: 'habitat',
+    sprite: 'habitat_metal',
+    cells: 4, // tiles across; a building is 4 x 2 tiles
+    anchorY: 0.622,
+    standY: 0.767,
+    cost: 240,
+    max: 8,
+    element: 'metal',
+    capacity: 2,
+    produce: { res: 'coins', rate: 2.2, cap: 220 },
+    desc: 'A riveted forge yard for metal dragons. Produces coins.',
+  },
+  habitat_air: {
+    key: 'habitat_air',
+    name: 'Gale Habitat',
+    kind: 'habitat',
+    sprite: 'habitat_air',
+    cells: 4, // tiles across; a building is 4 x 2 tiles
+    anchorY: 0.621,
+    standY: 0.766,
+    cost: 240,
+    max: 8,
+    element: 'air',
+    capacity: 2,
+    produce: { res: 'coins', rate: 2.2, cap: 220 },
+    desc: 'A windmill courtyard for air dragons. Produces coins.',
   },
 };
 

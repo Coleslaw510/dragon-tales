@@ -19,6 +19,10 @@ const HERO = {
   water: { img: 'dragon_water', w: 479, h: 539, cx: 249, bottom: 549 },
   fire: { img: 'dragon_fire', w: 500, h: 524, cx: 250, bottom: 524 },
   earth: { img: 'dragon_earth', w: 500, h: 508, cx: 250, bottom: 508 },
+  electric: { img: 'dragon_electric', w: 500, h: 531, cx: 250, bottom: 531 },
+  ice: { img: 'dragon_ice', w: 500, h: 533, cx: 250, bottom: 533 },
+  metal: { img: 'dragon_metal', w: 500, h: 505, cx: 250, bottom: 505 },
+  air: { img: 'dragon_air', w: 500, h: 526, cx: 250, bottom: 526 },
 };
 
 const DEG = Math.PI / 180;

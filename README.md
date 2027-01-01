@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.6.0** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.7.0** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -28,16 +28,18 @@ offline after the first load.
 - **Move anything, anytime.** Press and hold a building and it lifts under your finger — drag it
   anywhere legal and let go to drop it. Drag to the screen edge and the island scrolls with you.
   No "move" menu, no confirmation, no cost.
-- **Seven buildings.** Hatchery, Breeding Mountain, Farm, and one habitat per element — Grove
-  (plant), Tide (water), Ember (fire), Stone (earth). Every habitat covers the same 4 x 2 tiles and
-  is drawn at the same plot size, so the grid reads evenly however you lay the island out. Tapping
+- **Eleven buildings.** Hatchery, Breeding Mountain, Farm, and one habitat per element — Grove
+  (plant), Tide (water), Ember (fire), Stone (earth), Volt (electric), Frost (ice), Steel (metal)
+  and Gale (air). Every habitat covers the same 4 x 2 tiles and is drawn at the same plot size, so
+  the grid reads evenly however you lay the island out. Tapping
   a habitat opens a bar along the bottom with the dragons living there and a collect button — the
   island stays in view, no full-screen panel. Tap a portrait for the dragon's card; the dragons
   walking around the island are decoration and never swallow a tap meant for the habitat behind
   them. Build more from the Build button. Every building faces down and to the right; buildings
   are drawn mirrored in code (`def.flip`), so the painted art is untouched and no side is invented.
-- **Four species, all animated.** Sprout (plant), Tide (water), Ember (fire) and Stone (earth),
-  each drawn from one painted sprite and brought to life with transforms only: a breathing idle
+- **Eight species, all animated.** Sprout (plant), Tide (water), Ember (fire), Stone (earth), Volt
+  (electric), Frost (ice), Steel (metal) and Gale (air), each drawn from one painted sprite and
+  brought to life with transforms only: a breathing idle
   with a slow sway, a hopping waddle across the plot with squash on take-off and landing, a lean
   into the direction of travel, and a soft shadow that stays on the floor and shrinks as the
   dragon leaves it. Tap a dragon and it does a happy little jump — the tap still goes through to

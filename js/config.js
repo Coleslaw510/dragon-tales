@@ -217,7 +217,6 @@ export const BUILDINGS = {
 };
 
 export const HATCH_MS = 45 * 1000;      // egg incubation
-export const BREED_MS = 20 * 1000;      // how long two dragons are busy
 
 // initial island layout, in grid cells (u, v) — the block's top-left cell
 export const START_LAYOUT = [

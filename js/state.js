@@ -1,5 +1,5 @@
 import {
-  BUILDINGS, SPECIES, START, ECON, HATCH_MS, BREED_MS,
+  BUILDINGS, SPECIES, START, ECON, HATCH_MS,
   xpForLevel, xpForDragon, dragonStats, START_LAYOUT, SAVE_KEY,
 } from './config.js';
 import { blockCenter, blockFits, blocksOverlap } from './grid.js';

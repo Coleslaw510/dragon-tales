@@ -52,8 +52,9 @@ offline after the first load.
   card opens that dragon's stats. Same species breed true; different species give the stronger
   dragon's element. The pair decides it, nothing is rolled, and there is nothing to buy to improve
   the odds.
-- **Eggs and hatching.** Three nests in the hatchery, each with its own timer. Tap a wiggling egg to
-  welcome the dragon. The hatchery also sells eggs by element — one button per habitat you own, so
+- **Eggs and hatching.** One timer per egg, not two: breeding drops the egg straight into a hatchery
+  nest, and the cave shows that same countdown in its mouth so you can follow it from either place.
+  Three nests, each with its own timer. Tap a wiggling egg to welcome the dragon. The hatchery also sells eggs by element — one button per habitat you own, so
   you always know exactly what hatches.
 - **Progress.** XP from collecting, feeding and hatching. Level ups pay out gems.
 - **Plays in landscape or portrait.** Turn the phone and the layout re-flows: in landscape the
@@ -147,7 +148,6 @@ Everything you'd want to tweak lives in `js/config.js`:
 - `START_LAYOUT` — the plots a fresh save starts with; old saves get a missing Breeding Mountain
   added on load
 - `HATCH_MS` — incubation time (currently 45s, deliberately short for testing)
-- `BREED_MS` — how long a pair takes to lay an egg (20s)
 - `SAVE_KEY` — bump this to reset everyone's save after a layout change (v2 wiped the alpha 1.0.0
   saves, since the island grew)
 

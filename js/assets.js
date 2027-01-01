@@ -56,6 +56,20 @@ const MANIFEST = {
   heart_full: 'art/ui/heart_full.webp',
   heart_medal: 'art/ui/heart_medal.webp',
   heart_swap: 'art/ui/heart_swap.webp',
+
+  // the shop: its window is a border-image, the rest is drawn in the DOM
+  shop_btn: 'art/ui/shop_btn.webp',
+  shop_frame: 'art/ui/shop_frame.webp',
+  shop_card: 'art/ui/shop_card.webp',
+  shop_buy: 'art/ui/shop_buy.webp',
+  shop_back: 'art/ui/shop_back.webp',
+  shop_close: 'art/ui/shop_close.webp',
+  cat_eggs: 'art/ui/cat_eggs.webp',
+  cat_habitats: 'art/ui/cat_habitats.webp',
+  cat_buildings: 'art/ui/cat_buildings.webp',
+  cat_decor: 'art/ui/cat_decor.webp',
+  cat_resources: 'art/ui/cat_resources.webp',
+  cat_specials: 'art/ui/cat_specials.webp',
 };
 
 export const IMG = {};

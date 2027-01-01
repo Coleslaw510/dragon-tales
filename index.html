@@ -25,6 +25,9 @@
       <span class="lvl-badge"><b id="lvlNum">1</b></span>
       <span class="lvl-xp"><i id="xpFill"></i></span>
     </button>
+    <button class="book-btn" id="btnBook" aria-label="Dragon book">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.6c2.2-1 5-1 8 0 3-1 5.8-1 8 0v12.8c-2.2-1-5-1-8 0-3-1-5.8-1-8 0z" /><path d="M12 5.6v12.8" /></svg>
+    </button>
     <div class="res-group">
       <div class="res" id="resCoins"><img src="art/icon_coin.webp" alt="" /><span id="vCoins">0</span></div>
       <div class="res" id="resGems"><img src="art/icon_gem.webp" alt="" /><span id="vGems">0</span></div>
@@ -33,22 +36,32 @@
   </div>
 
   <div class="hud-bottom">
-    <button class="round-btn" id="btnDragons" aria-label="Dragons">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.6c2.2-1 5-1 8 0 3-1 5.8-1 8 0v12.8c-2.2-1-5-1-8 0-3-1-5.8-1-8 0z" /><path d="M12 5.6v12.8" /></svg>
-      <span>Dragons</span>
-    </button>
-    <button class="round-btn primary" id="btnBuild" aria-label="Build">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13" /></svg>
-      <span>Build</span>
-    </button>
-    <button class="round-btn" id="btnSettings" aria-label="Settings">
-      <svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" /></svg>
-      <span>Settings</span>
-    </button>
+    <div class="hud-right">
+      <button class="round-btn small" id="btnSettings" aria-label="Settings">
+        <svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" /></svg>
+      </button>
+      <button class="shop-btn" id="btnShop" aria-label="Shop">
+        <img src="art/ui/shop_btn.webp" alt="" />
+        <span>Shop</span>
+      </button>
+    </div>
   </div>
 </div>
 
-<div id="buildBar" class="build-bar hidden"></div>
+<div id="shop" class="shop" aria-hidden="true">
+  <div class="shop-scrim"></div>
+  <div class="shop-window">
+    <div class="shop-chrome">
+      <div class="shop-title">Shop</div>
+      <button class="shop-back hidden" aria-label="Back">
+        <img src="art/ui/shop_back.webp" alt="" />
+      </button>
+      <button class="shop-close" aria-label="Close shop"></button>
+    </div>
+    <div class="shop-body hub"></div>
+  </div>
+</div>
+
 <div id="habDock" class="hab-dock hidden"></div>
 <div id="sheetWrap" class="sheet-wrap hidden"><div id="sheet" class="sheet"></div></div>
 <div id="cave" class="cave hidden"></div>
@@ -68,7 +81,7 @@
    navigates to a cache-busting URL so the fresh copy is fetched. Guarded so a bad
    version.json cannot trap the player in a reload loop. */
 (function () {
-  var BUILD = '1.8.0';
+  var BUILD = '1.9.0';
   function isNewer(a, b) {
     var pa = String(a).split('.'), pb = String(b).split('.');
     for (var i = 0; i < 3; i++) {

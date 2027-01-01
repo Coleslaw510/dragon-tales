@@ -157,9 +157,48 @@ html, body {
 .hud-bottom {
   display: flex;
   align-items: flex-end;
-  justify-content: space-between;
+  justify-content: flex-end;
   padding: 0 calc(var(--safe-r) + 16px) calc(var(--safe-b) + 18px) calc(var(--safe-l) + 16px);
 }
+
+/* settings sits above the shop, both in the bottom right corner */
+.hud-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+.hud-right > * { pointer-events: auto; }
+
+/* the dragon book: small, top left, next to the level badge */
+.book-btn {
+  pointer-events: auto;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1.5px var(--glass-line), 0 3px 8px rgba(20, 12, 4, 0.18);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fff8ea;
+  transition: transform 0.12s ease;
+}
+.book-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.book-btn:active { transform: scale(0.93); }
 
 .round-btn {
   pointer-events: auto;
@@ -210,79 +249,48 @@ html, body {
 
 .round-btn.primary span { text-shadow: 0 1px 2px rgba(120, 60, 0, 0.5); }
 
-/* ---------- Build bar ---------- */
-
-.build-bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 14;
-  padding: 14px calc(var(--safe-r) + 12px) calc(var(--safe-b) + 16px) calc(var(--safe-l) + 12px);
-  background: linear-gradient(180deg, rgba(38, 26, 16, 0) 0%, rgba(38, 26, 16, 0.55) 45%, rgba(38, 26, 16, 0.72) 100%);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.build-list {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 4px 2px 6px;
-  flex: 1 1 auto;
-  scrollbar-width: none;
-}
-.build-list::-webkit-scrollbar { display: none; }
-
-.build-card {
-  flex: 0 0 auto;
-  width: 78px;
-  border-radius: 14px;
-  border: 0;
-  padding: 6px 4px 7px;
-  background: var(--cream);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 4px 10px rgba(0, 0, 0, 0.28);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  cursor: pointer;
-  transition: transform 0.12s ease;
-}
-.build-card:active { transform: scale(0.95); }
-.build-card.sel { background: #ffe6b8; box-shadow: 0 0 0 3px #f0a13a, 0 4px 12px rgba(0,0,0,0.3); }
-.build-card img { width: 52px; height: 42px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.18)); transform: scaleX(-1); }
-/* names wrap to two lines now that there are eight habitats, so reserve the space and
-   keep every price row on the same baseline */
-.build-card b {
-  font-size: 9.5px;
-  color: var(--ink);
-  line-height: 1.1;
-  text-align: center;
-  min-height: 2.2em;
-  display: flex;
-  align-items: center;
+.round-btn.small {
+  width: 52px;
+  height: 52px;
   justify-content: center;
 }
-.build-card .price { display: flex; align-items: center; gap: 2px; font-size: 10px; font-weight: 800; color: #8a5a1a; }
-.build-card .price img { width: 11px; height: 11px; }
-.build-card.locked { opacity: 0.45; }
-
-.build-cancel {
-  flex: 0 0 auto;
-  width: 42px;
-  height: 42px;
-  margin-bottom: 22px;
-  border-radius: 50%;
-  border: 0;
-  background: rgba(253, 246, 232, 0.92);
-  color: #6b4a2c;
-  font-size: 17px;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: 0 0 0 2px rgba(255,255,255,0.4), 0 4px 10px rgba(0,0,0,0.3);
+.round-btn.small svg {
+  width: 23px;
+  height: 23px;
+  margin: 0;
 }
+
+/* the shop: the painted stall, with its blank plank carrying the word */
+.shop-btn {
+  pointer-events: auto;
+  position: relative;
+  --sb: 96px;
+  width: var(--sb);
+  height: var(--sb);
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 12px rgba(30, 18, 5, 0.34));
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.shop-btn img { width: 100%; height: 100%; display: block; }
+.shop-btn span {
+  position: absolute;
+  left: 21%;
+  right: 21%;
+  /* the blank plank sits in the bottom 5%..24% of the art: centre the word on it */
+  bottom: 8%;
+  text-align: center;
+  font-size: calc(var(--sb) * 0.115);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #5b3a1c;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.7);
+}
+.shop-btn:active { transform: scale(0.94); filter: drop-shadow(0 3px 6px rgba(30, 18, 5, 0.34)); }
 
 .place-hint {
   position: fixed;
@@ -788,17 +796,16 @@ html, body {
   .round-btn span { font-size: 8px; margin-bottom: 6px; }
 
   .hud-bottom {
-    justify-content: flex-start;
-    gap: 8px;
+    justify-content: flex-end;
     padding: 0 calc(var(--safe-r) + 16px) calc(var(--safe-b) + 12px) calc(var(--safe-l) + 16px);
   }
 
-  /* shorter build strip so it does not eat the view */
-  .build-bar { padding: 10px calc(var(--safe-r) + 12px) calc(var(--safe-b) + 10px) calc(var(--safe-l) + 12px); }
-  .build-card { width: 66px; padding: 5px 3px 6px; }
-  .build-card img { width: 44px; height: 34px; }
-  .build-card b { font-size: 9px; }
-  .build-cancel { width: 38px; height: 38px; margin-bottom: 14px; }
+  .round-btn.small { width: 44px; height: 44px; }
+  .round-btn.small svg { width: 20px; height: 20px; }
+  .hud-right { gap: 8px; }
+  .shop-btn { --sb: 78px; }
+  .book-btn { width: 36px; height: 36px; }
+  .book-btn svg { width: 19px; height: 19px; }
   .place-hint { bottom: calc(var(--safe-b) + 118px); }
 
   /* sheets slide in from the right instead of the bottom */
@@ -850,11 +857,6 @@ html, body {
   .nest { min-height: 88px; padding: 4px 3px 6px; border-radius: 12px; }
   .nest img { width: 38px; height: 46px; }
   .sheet .btn.wide { height: 42px; margin: 0 0 6px; font-size: 15px; }
-  .egg-shop { gap: 6px; }
-  .egg-buy { padding: 6px 4px 5px; border-radius: 13px; gap: 2px; }
-  .egg-buy img { width: 26px; height: 34px; }
-  .egg-buy-name { font-size: 11px; }
-  .egg-buy-cost { font-size: 10px; }
 }
 
 /* ---------- Habitat dock ----------
@@ -946,40 +948,312 @@ html, body {
 }
 
 /* ---- egg shop: one button per element the island can house ---- */
-.egg-shop {
+/* ---------- Shop ----------
+   The painted window is a CSS border-image: the slices hold each ornate corner at the
+   window's own scale (set from JS), so the frame, its banner and the painted X stay in
+   proportion at any size while the straight edges take up the slack. */
+
+.shop {
+  position: fixed;
+  inset: 0;
+  z-index: 22;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(82px, 1fr));
-  gap: 8px;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
 }
-.egg-buy {
+.shop.open { opacity: 1; pointer-events: auto; }
+
+.shop-scrim { position: absolute; inset: 0; background: rgba(20, 12, 4, 0.44); }
+
+/* the shop and settings buttons have nothing to do while the shop is up */
+.hud-bottom { transition: opacity 0.2s ease; }
+body.shopping .hud-bottom { opacity: 0; pointer-events: none; }
+body.shopping .lvl,
+body.shopping .book-btn { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+
+.shop-window {
+  position: relative;
+  box-sizing: border-box;
+  width: min(94vw, 1080px);
+  /* in portrait the frame is width-limited, so cap the height against the width too:
+     a tall empty panel is worse than a well-proportioned dialog */
+  height: min(92vh, 640px, 78vw);
+  display: flex;
+  border-style: solid;
+  border-color: transparent;
+  border-width: var(--bw-t, 0) var(--bw-r, 0) var(--bw-b, 0) var(--bw-l, 0);
+  border-image-source: url(../art/ui/shop_frame.webp);
+  border-image-slice: 180 140 170 140 fill;
+  border-image-repeat: stretch;
+  transform: scale(0.965);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.shop.open .shop-window { transform: scale(1); }
+
+/* Absolutely positioned children are measured from the padding box, so this layer steps
+   back out over the border to make 0,0 the top-left of the painted art. */
+.shop-chrome {
+  position: absolute;
+  inset: calc(var(--bw-t, 0) * -1) calc(var(--bw-r, 0) * -1) calc(var(--bw-b, 0) * -1)
+    calc(var(--bw-l, 0) * -1);
+  pointer-events: none;
+}
+.shop-chrome > * { pointer-events: auto; }
+
+/* the banner's blank plank carries the title */
+.shop-title {
+  position: absolute;
+  left: 21%;
+  right: 25%;
+  top: calc(var(--bw-t) * 0.06);
+  height: calc(var(--bw-t) * 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--bw-t) * 0.27);
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #ffedc2;
+  text-shadow: 0 2px 3px rgba(70, 34, 6, 0.75);
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* the close target sits exactly on the X the artist painted */
+.shop-close {
+  position: absolute;
+  right: calc(var(--bw-r) * 0.03);
+  top: calc(var(--bw-t) * 0.21);
+  width: calc(var(--bw-r) * 0.98);
+  height: calc(var(--bw-t) * 0.72);
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.shop-back {
+  position: absolute;
+  left: calc(var(--bw-l) * 0.18);
+  top: calc(var(--bw-t) * 0.26);
+  width: max(36px, calc(var(--bw-l) * 0.64));
+  height: max(36px, calc(var(--bw-l) * 0.64));
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 5px rgba(40, 22, 6, 0.4));
+  transition: transform 0.1s ease;
+}
+.shop-back img { width: 100%; height: 100%; display: block; }
+.shop-back:active { transform: scale(0.93); }
+
+.shop-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.shop-body.hub { display: grid; place-items: center; }
+.shop-body.strip { display: flex; }
+
+/* ---- the six categories ---- */
+.shop-hub {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: min-content;
+  align-content: center;
+  justify-items: center;
+  row-gap: clamp(8px, 5%, 26px);
+  width: 100%;
+  height: 100%;
+}
+
+.cat-tile {
+  position: relative;
+  width: var(--tile, 90px);
+  height: var(--tile, 90px);
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+.cat-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 3px 5px rgba(60, 35, 10, 0.24));
+  transition: transform 0.12s ease;
+}
+.cat-tile span {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: 9.5%;
+  height: 14%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--tile, 90px) * 0.095);
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: #5b3a1c;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.7);
+}
+.cat-tile:active img { transform: scale(0.95); }
+
+/* ---- one category: a row of cards you scroll left and right ---- */
+.shop-strip {
+  display: flex;
+  align-items: center;
+  gap: 3%;
+  width: 100%;
+  height: 100%;
+  padding: 0 3%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.shop-strip::-webkit-scrollbar { display: none; }
+
+.shop-item {
+  flex: 0 0 auto;
+  width: var(--card-w, 110px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 10px 6px 8px;
-  border: 0;
-  border-radius: 16px;
-  cursor: pointer;
-  font-family: inherit;
-  color: #6b3f11;
-  background: #fffdf6;
-  box-shadow: inset 0 0 0 2px #e6d8bf, 0 3px 0 #d9c8ac;
+  scroll-snap-align: center;
 }
-.egg-buy img { width: 32px; height: 42px; object-fit: contain; }
-.egg-buy.locked { opacity: 0.42; filter: grayscale(0.6); }
-.egg-buy.locked .egg-buy-cost i { font-style: normal; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.3px; }
-.egg-buy-name { font-size: 12px; font-weight: 800; letter-spacing: 0.3px; }
-.egg-buy-cost {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 11px;
+
+.shop-card { position: relative; width: 100%; aspect-ratio: 320 / 425; }
+.card-frame { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.card-sprite {
+  position: absolute;
+  left: 50%;
+  top: 33%;
+  transform: translate(-50%, -50%);
+  max-width: 76%;
+  max-height: 42%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 5px rgba(30, 60, 90, 0.28));
+}
+
+.card-name {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 57%;
+  text-align: center;
+  font-size: calc(var(--card-w, 110px) * 0.105);
   font-weight: 800;
+  line-height: 1.15;
+  color: #5a3a1a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-price {
+  position: absolute;
+  left: 17%;
+  right: 17%;
+  top: 74.5%;
+  height: 9.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: calc(var(--card-w, 110px) * 0.115);
+  font-weight: 800;
+  line-height: 1;
+  /* the recessed bar is dark wood, so the price is painted light */
+  color: #ffeec6;
+  text-shadow: 0 1px 2px rgba(48, 24, 4, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+.card-price img { width: calc(var(--card-w, 110px) * 0.115); height: auto; }
+.card-price i {
+  font-style: normal;
+  font-size: calc(var(--card-w, 110px) * 0.078);
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  color: #ffe2b4;
+}
+
+.card-buy {
+  position: relative;
+  width: 88%;
+  margin-top: -8%;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 5px rgba(60, 35, 10, 0.26));
+  transition: transform 0.1s ease;
+}
+.card-buy img { width: 100%; display: block; }
+.card-buy span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 6%;
+  bottom: 24%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--card-w, 110px) * 0.11);
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: #f6ffe8;
+  text-shadow: 0 2px 2px rgba(20, 70, 10, 0.55);
+}
+.card-buy:active { transform: translateY(1px) scale(0.98); }
+/* can't afford it yet: still tappable, it just says so */
+.card-buy.poor { opacity: 0.88; filter: grayscale(0.5) brightness(0.94) drop-shadow(0 3px 5px rgba(60, 35, 10, 0.2)); }
+/* not for sale: built, maxed out, or no home for it */
+.card-buy.max,
+.card-buy.owned,
+.card-buy.locked {
+  opacity: 0.72;
+  filter: grayscale(0.9) brightness(0.88) drop-shadow(0 3px 5px rgba(60, 35, 10, 0.2));
+}
+.card-buy:disabled { cursor: default; }
+
+/* ---- a category with nothing in it yet ---- */
+.shop-empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 8%;
+  text-align: center;
+}
+.shop-empty img {
+  width: min(74px, 18%);
+  opacity: 0.45;
+  filter: grayscale(0.5);
+  margin-bottom: 2px;
+}
+.shop-empty b { font-size: clamp(11px, 2.3vh, 16px); color: #5a3a1a; }
+.shop-empty p {
+  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(9.5px, 1.75vh, 12.5px);
+  line-height: 1.4;
   color: #8a6a44;
 }
-.egg-buy-cost img { width: 14px; height: 14px; }
-.egg-buy:disabled { opacity: 0.42; }
-.egg-buy:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 0 0 2px #e6d8bf; }
 
 /* ---------- breeding cave ---------- */
 /* A scene, not a form: the supplied cave art is the stage, the two stone circles are

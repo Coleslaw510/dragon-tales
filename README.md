@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.7.0** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.9.0** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -35,8 +35,15 @@ offline after the first load.
   a habitat opens a bar along the bottom with the dragons living there and a collect button — the
   island stays in view, no full-screen panel. Tap a portrait for the dragon's card; the dragons
   walking around the island are decoration and never swallow a tap meant for the habitat behind
-  them. Build more from the Build button. Every building faces down and to the right; buildings
+  them. Build more from the Shop. Every building faces down and to the right; buildings
   are drawn mirrored in code (`def.flip`), so the painted art is untouched and no side is invented.
+- **One shop, and it stays shut.** Every purchase in the game happens in one place: the Shop
+  button in the bottom-right corner. Six categories, three across and two down — Eggs, Habitats
+  and Buildings on top, Decorations, Resources and Specials underneath. Open a category and its
+  items are a row you scroll left to right, each on its own card with the price and a green Buy
+  button; the back arrow returns to the categories, the painted red X closes the shop. There is
+  nothing on the island that sells you anything, and nothing opens on its own. Decorations,
+  Resources and Specials are honestly empty for now rather than hidden — they say so when opened.
 - **Thirteen dragons, all animated.** Eight base dragons — Sprout (plant), Tide (water), Ember
   (fire), Stone (earth), Volt (electric), Frost (ice), Steel (metal), Gale (air) — plus five
   combinations you can only breed: Campfire (fire + plant), Cactus (earth + plant), Toaster (metal
@@ -64,14 +71,14 @@ offline after the first load.
   button carries the result too, so you never have to open a panel to know.
 - **Eggs and hatching.** One timer per egg, not two: breeding drops the egg straight into a hatchery
   nest, and the cave shows that same countdown in its mouth so you can follow it from either place.
-  Three nests, each with its own timer. Tap a wiggling egg to welcome the dragon. The hatchery sells
-  every base dragon as an egg; the ones your island cannot house yet are shown greyed with the
-  habitat they need, so nothing hatches homeless and you always know exactly what you are buying.
+  Three nests, each with its own timer. Tap a wiggling egg to welcome the dragon. Every base dragon
+  is sold as an egg in the Shop's Eggs category; the ones your island cannot house yet are locked
+  and name the habitat they need, so nothing hatches homeless and you always know what you are buying.
 - **Progress.** XP from collecting, feeding and hatching. Level ups pay out gems.
 - **Plays in landscape or portrait.** Turn the phone and the layout re-flows: in landscape the
-  bottom sheet becomes a right-hand panel, the HUD buttons move to the bottom left, and the
-  dragon card splits into portrait-on-the-left, stats-on-the-right. Tapping anything never moves
-  the camera — the island stays exactly where you left it.
+  bottom sheet becomes a right-hand panel, the shop and settings buttons stay in the bottom right,
+  and the dragon card splits into portrait-on-the-left, stats-on-the-right. Tapping anything never
+  moves the camera — the island stays exactly where you left it.
 - **Saves.** Everything persists in `localStorage`, including offline accrual — close the tab and
   your farms keep growing.
 - **Settings → Reload latest version.** Web apps get cached aggressively, especially when added to
@@ -87,7 +94,7 @@ offline after the first load.
 
 | Dragon City does | Dragon Tales does |
 | --- | --- |
-| Dozens of buttons, most of them selling something | One top bar, two buttons, and panels that only open when you tap a building |
+| Dozens of buttons, most of them selling something | Two corner buttons, one shop, and panels that only open when you tap something |
 | Timers measured in hours, skippable with cash | Short timers, visible at a glance, no "watch an ad to skip" |
 | Breeding is a random pull | Breeding is arithmetic: the egg is both parents' elements combined |
 | Gems are bought | Gems are only ever earned — there is no store in this build |

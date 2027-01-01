@@ -1,7 +1,7 @@
-import { BUILDINGS, SPECIES, BASE_SPECIES, ECON, APP_VERSION, BUILD_DATE } from './config.js';
-import { IMG } from './assets.js';
+import { BUILDINGS, SPECIES, ECON, APP_VERSION, BUILD_DATE } from './config.js';
 import { formatNum, formatTime } from './state.js';
 import { openCave } from './cave.js';
+import { openShop, syncShop } from './shop.js';
 
 let app = null;
 let sheetState = null; // { kind, id, ... }
@@ -10,7 +10,7 @@ const lastVals = { coins: null, gems: null, food: null };
 const $ = (sel) => document.querySelector(sel);
 const el = {
   vCoins: null, vGems: null, vFood: null, lvlNum: null, xpFill: null,
-  sheetWrap: null, sheet: null, buildBar: null, toastWrap: null, hint: null,
+  sheetWrap: null, sheet: null, toastWrap: null, hint: null,
   habDock: null,
 };
 
@@ -23,13 +23,12 @@ export function initUI(context) {
   el.xpFill = $('#xpFill');
   el.sheetWrap = $('#sheetWrap');
   el.sheet = $('#sheet');
-  el.buildBar = $('#buildBar');
   el.toastWrap = $('#toastWrap');
   el.habDock = $('#habDock');
 
-  $('#btnBuild').addEventListener('click', () => toggleBuildBar());
   $('#btnSettings').addEventListener('click', () => openSheet('settings'));
-  $('#btnDragons').addEventListener('click', () => openSheet('dragons'));
+  $('#btnBook').addEventListener('click', () => openSheet('dragons'));
+  $('#btnShop').addEventListener('click', () => openShop());
   $('#btnLevel').addEventListener('click', () => openSheet('level'));
 
   el.sheetWrap.addEventListener('click', (e) => {
@@ -46,6 +45,7 @@ export function initUI(context) {
     syncHUD();
     liveUpdate();
     refreshDock();
+    syncShop();
   }, 400);
 }
 
@@ -89,60 +89,7 @@ export function toast(text, icon) {
 }
 
 // ---------------- build bar ----------------
-
-function toggleBuildBar() {
-  if (app.placeType) { cancelPlacement(); return; }
-  if (el.buildBar.classList.contains('hidden')) openBuildBar();
-  else closeBuildBar();
-}
-
-export function openBuildBar() {
-  const g = app.game;
-  closeDock();
-  const cards = Object.values(BUILDINGS)
-    .filter((d) => !d.unique)
-    .map((d) => {
-      const afford = g.coins >= d.cost;
-      const count = g.s.buildings.filter((b) => b.type === d.key).length;
-      const maxed = count >= (d.max || 99);
-      return `<button class="build-card ${afford && !maxed ? '' : 'locked'}" data-build="${d.key}">
-        <img src="art/${d.sprite}.webp" alt="">
-        <b>${d.name}</b>
-        <span class="price"><img src="art/icon_coin.webp" alt="">${d.cost}</span>
-      </button>`;
-    })
-    .join('');
-
-  el.buildBar.innerHTML = `
-    <div class="build-list">${cards}</div>
-    <button class="build-cancel" id="buildCancel" aria-label="Close">✕</button>`;
-  el.buildBar.classList.remove('hidden');
-  document.querySelector('.hud-bottom').classList.add('hidden');
-  el.buildBar.querySelector('#buildCancel').addEventListener('click', closeBuildBar);
-  el.buildBar.querySelectorAll('[data-build]').forEach((n) => {
-    n.addEventListener('click', () => {
-      const type = n.dataset.build;
-      const def = BUILDINGS[type];
-      if (app.game.coins < def.cost) { toast('Not enough coins yet', 'art/icon_coin.webp'); return; }
-      app.setPlaceType(type);
-      closeSheet();
-    });
-  });
-}
-
-export function closeBuildBar() {
-  el.buildBar.classList.add('hidden');
-  if (dockId == null) document.querySelector('.hud-bottom').classList.remove('hidden');
-  app.setPlaceType(null);
-}
-
-export function refreshBuildBar() {
-  const bar = el.buildBar;
-  if (!bar || bar.classList.contains('hidden')) return;
-  bar.querySelectorAll('[data-build]').forEach((n) => {
-    n.classList.toggle('sel', n.dataset.build === app.placeType);
-  });
-}
+// ---------------- placement ----------------
 
 export function cancelPlacement() {
   app.setPlaceType(null);
@@ -175,13 +122,6 @@ function presentSheet() {
   renderSheet();
   el.sheetWrap.classList.remove('hidden');
   requestAnimationFrame(() => el.sheetWrap.classList.add('open'));
-  closeBuildBarSilent();
-}
-
-function closeBuildBarSilent() {
-  el.buildBar.classList.add('hidden');
-  // the habitat dock also owns the bottom of the screen
-  if (dockId == null) document.querySelector('.hud-bottom').classList.remove('hidden');
 }
 
 export function closeSheet() {
@@ -356,33 +296,7 @@ function hatcheryHTML(g, id) {
   return `<h2>Hatchery ${tagFor(def)}</h2>
     <p class="sub">Three nests. Eggs hatch on their own — tap one when it starts to wiggle.</p>
     <div class="nest-grid">${nests}</div>
-    <p class="sub" style="margin-bottom:8px">Every base dragon is for sale as an egg; combinations can only be bred at the Mountain. You always know what hatches.</p>
-    <div class="egg-shop">${eggShopHTML(g)}</div>`;
-}
-
-// Every base dragon is for sale — the shop is the only place they come from. A dragon needs
-// a habitat that shares one of its elements, so the ones the island cannot house yet stay
-// visible but held back, which also keeps any dragon from hatching homeless.
-function eggShopHTML(g) {
-  const poor = g.coins < ECON.buyEggCost;
-  const housed = new Set(
-    g.s.buildings.filter((b) => BUILDINGS[b.type].kind === 'habitat').map((b) => BUILDINGS[b.type].element)
-  );
-  return BASE_SPECIES.map((key) => {
-    const sp = SPECIES[key];
-    const home = housed.has(sp.elements[0]);
-    const off = poor || !home;
-    return `<button class="egg-buy ${home ? '' : 'locked'}" data-act="buyegg"
-        data-species="${key}" ${off ? 'disabled' : ''}>
-        <img src="art/${sp.egg}.webp" alt="">
-        <span class="egg-buy-name">${sp.short}</span>
-        <span class="egg-buy-cost">${
-          home
-            ? `<img src="art/icon_coin.webp" alt="">${ECON.buyEggCost}`
-            : `<i>${sp.elements[0]} habitat</i>`
-        }</span>
-      </button>`;
-  }).join('');
+    <button class="btn wide ghost" data-act="openshop">Eggs are in the Shop</button>`;
 }
 
 function dragonsHTML(g) {
@@ -663,12 +577,9 @@ function onSheetClick(e) {
     return;
   }
 
-  if (act === 'buyegg' || act === 'buyegg2') {
-    const hatch = g.hatchery();
-    const r = g.buyEgg(hatch.id, el.dataset.species || null);
-    if (!r.ok) toast(r.reason === 'coins' ? 'Not enough coins' : 'All nests are full', 'art/icon_coin.webp');
-    else toast(`${SPECIES[r.species].name} egg`, `art/${SPECIES[r.species].egg}.webp`);
-    renderSheet();
+  if (act === 'openshop') {
+    closeSheet();
+    openShop('eggs');
     return;
   }
 
@@ -718,7 +629,6 @@ export function openHabitatDock(b) {
   renderDock();
   el.habDock.classList.remove('hidden');
   document.querySelector('.hud-bottom').classList.add('hidden');
-  el.buildBar.classList.add('hidden');
 }
 
 export function closeDock() {
@@ -726,7 +636,6 @@ export function closeDock() {
   dockId = null;
   el.habDock.classList.add('hidden');
   el.habDock.innerHTML = '';
-  if (!el.buildBar.classList.contains('hidden')) return;
   document.querySelector('.hud-bottom').classList.remove('hidden');
 }
 

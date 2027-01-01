@@ -1,0 +1,367 @@
+import { BUILDINGS, SPECIES, BASE_SPECIES, ECON } from './config.js';
+import { formatNum } from './state.js';
+
+// The painted window, cropped to its own edges in tools/prep_shop.py. The slices reach in
+// far enough to hold each ornate corner, so the frame can be any size without smearing
+// them — the straight edges take up the difference. Border widths are set from `s`, the
+// scale the whole window is drawn at, which keeps the banner and the painted X crisp.
+const FRAME = { w: 1219, h: 679, slice: [180, 140, 170, 140] }; // top, right, bottom, left
+
+const CATS = [
+  { key: 'eggs', label: 'Eggs', art: 'cat_eggs' },
+  { key: 'habitats', label: 'Habitats', art: 'cat_habitats' },
+  { key: 'buildings', label: 'Buildings', art: 'cat_buildings' },
+  { key: 'decor', label: 'Decorations', art: 'cat_decor' },
+  { key: 'resources', label: 'Resources', art: 'cat_resources' },
+  { key: 'specials', label: 'Specials', art: 'cat_specials' },
+];
+
+const EMPTY = {
+  decor: [
+    'Nothing to decorate with yet',
+    'Statues, lanterns and paths are queued up for a later alpha. Your island is all grass for now.',
+  ],
+  resources: [
+    'Everything here is earned',
+    'Coins come from habitats, food from farms. Nothing in this shop is ever sold for real money.',
+  ],
+  specials: [
+    'The special shelf is empty',
+    'This is where the odd and the wonderful will live. Nothing to show yet.',
+  ],
+};
+
+let app = null;
+let root = null;
+let win = null;
+let bodyEl = null;
+let titleEl = null;
+let backEl = null;
+
+let cat = null; // null = the category hub
+let isOpen = false;
+let lastCoins = -1;
+
+export function initShop(context) {
+  app = context;
+  root = document.getElementById('shop');
+  if (!root) return;
+  win = root.querySelector('.shop-window');
+  bodyEl = root.querySelector('.shop-body');
+  titleEl = root.querySelector('.shop-title');
+  backEl = root.querySelector('.shop-back');
+
+  root.addEventListener('click', onClick);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isOpen) closeShop();
+  });
+  window.addEventListener('resize', layout);
+  window.addEventListener('orientationchange', () => setTimeout(layout, 200));
+  layout();
+}
+
+// ---------------- open / close ----------------
+
+export function openShop(category) {
+  if (!root) return;
+  cat = category || null;
+  isOpen = true;
+  lastCoins = app.game.coins;
+  render();
+  root.classList.add('open');
+  root.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('shopping');
+}
+
+export function closeShop() {
+  if (!isOpen) return;
+  isOpen = false;
+  cat = null;
+  root.classList.remove('open');
+  root.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('shopping');
+}
+
+export function shopOpen() {
+  return isOpen;
+}
+
+// ---------------- sizing ----------------
+// One scale for the whole frame: borders, banner and X all shrink together, and the
+// category tiles and item cards are sized from the room that leaves inside.
+
+function layout() {
+  if (!win) return;
+  const r = win.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const [t, rt, b, l] = FRAME.slice;
+  const s = Math.min(r.width / FRAME.w, r.height / FRAME.h);
+  win.style.setProperty('--bw-t', t * s + 'px');
+  win.style.setProperty('--bw-r', rt * s + 'px');
+  win.style.setProperty('--bw-b', b * s + 'px');
+  win.style.setProperty('--bw-l', l * s + 'px');
+
+  const innerW = r.width - (l + rt) * s;
+  const innerH = r.height - (t + b) * s;
+
+  // six category tiles, three across and two down
+  const gap = Math.max(6, innerH * 0.04);
+  const tile = Math.max(46, Math.min((innerW * 0.96) / 3 - 6, (innerH - gap) / 2));
+  win.style.setProperty('--tile', tile.toFixed(1) + 'px');
+
+  // item cards: the frame art plus the buy pill hanging under it. The card is
+  // 1.328 * width tall, the pill adds 0.88/1.963 of a width and pulls itself up
+  // by 0.08, so the whole unit is ~1.70 * card width: size from that, not the card.
+  const cardW = Math.max(70, Math.min((innerH - 12) / 1.72, innerW * 0.62));
+  win.style.setProperty('--card-w', cardW.toFixed(1) + 'px');
+}
+
+// ---------------- rendering ----------------
+
+function render() {
+  if (!isOpen) return;
+  if (cat) {
+    titleEl.textContent = CATS.find((c) => c.key === cat)?.label || 'Shop';
+    backEl.classList.remove('hidden');
+    renderCategory();
+  } else {
+    titleEl.textContent = 'Shop';
+    backEl.classList.add('hidden');
+    renderHub();
+  }
+  bodyEl.scrollTop = 0;
+  bodyEl.scrollLeft = 0;
+  layout();
+}
+
+function renderHub() {
+  bodyEl.className = 'shop-body hub';
+  bodyEl.innerHTML = `<div class="shop-hub">${CATS.map(
+    (c) => `<button class="cat-tile" data-cat="${c.key}" aria-label="${c.label}">
+      <img src="art/ui/${c.art}.webp" alt="">
+      <span>${c.label}</span>
+    </button>`
+  ).join('')}</div>`;
+}
+
+function renderCategory() {
+  const items = itemsFor(cat);
+  if (!items.length) {
+    const [head, copy] = EMPTY[cat] || ['Nothing here yet', 'Check back soon.'];
+    bodyEl.className = 'shop-body';
+    bodyEl.innerHTML = `<div class="shop-empty">
+      <img src="art/ui/${CATS.find((c) => c.key === cat).art}.webp" alt="">
+      <b>${head}</b>
+      <p>${copy}</p>
+    </div>`;
+    return;
+  }
+  bodyEl.className = 'shop-body strip';
+  bodyEl.innerHTML = `<div class="shop-strip">${items.map(cardHTML).join('')}</div>`;
+}
+
+// ---------------- the stock ----------------
+
+function itemsFor(kind) {
+  const g = app.game;
+  if (kind === 'eggs') return eggItems(g);
+  if (kind === 'habitats') return habitatItems(g);
+  if (kind === 'buildings') return buildingItems(g);
+  return [];
+}
+
+// Every base dragon is for sale as an egg. A dragon needs a habitat that shares one of
+// its elements, so a species the island cannot house yet stays visible but held back —
+// which also means nothing ever hatches homeless.
+function eggItems(g) {
+  const hatch = g.hatchery();
+  const nests = hatch ? g.freeNests(hatch).length : 0;
+  const housed = new Set(
+    g.s.buildings
+      .filter((b) => BUILDINGS[b.type].kind === 'habitat')
+      .map((b) => BUILDINGS[b.type].element)
+  );
+  return BASE_SPECIES.map((key) => {
+    const sp = SPECIES[key];
+    const home = housed.has(sp.elements[0]);
+    let state = 'ok';
+    if (!home) state = 'locked';
+    else if (g.coins < ECON.buyEggCost) state = 'poor';
+    else if (!nests) state = 'full';
+    return {
+      action: `egg:${key}`,
+      sprite: sp.egg,
+      name: sp.short,
+      tag: sp.elements[0],
+      price: ECON.buyEggCost,
+      state,
+      note: home ? '' : `${sp.elements[0]} habitat needed`,
+    };
+  });
+}
+
+function habitatItems(g) {
+  return Object.values(BUILDINGS)
+    .filter((d) => d.kind === 'habitat')
+    .map((d) => {
+      const built = g.s.buildings.filter((b) => b.type === d.key).length;
+      let state = 'ok';
+      if (built >= (d.max || 99)) state = 'max';
+      else if (g.coins < d.cost) state = 'poor';
+      return {
+        action: `place:${d.key}`,
+        sprite: d.sprite,
+        name: d.name.replace(' Habitat', ''),
+        tag: d.element,
+        price: d.cost,
+        state,
+        note: built ? `${built} of ${d.max} built` : '',
+      };
+    });
+}
+
+// Farm is the only repeatable building; the hatchery and the mountain are one-offs, so
+// they show up as already built rather than pretending to be for sale.
+function buildingItems(g) {
+  const order = ['farm', 'hatchery', 'breeding'];
+  return order.map((key) => {
+    const d = BUILDINGS[key];
+    if (d.unique) {
+      const built = g.s.buildings.some((b) => b.type === key);
+      return {
+        action: null,
+        sprite: d.sprite,
+        name: d.name,
+        tag: null,
+        price: null,
+        state: built ? 'owned' : 'locked',
+        note: built ? 'on the island' : 'not built yet',
+      };
+    }
+    const built = g.s.buildings.filter((b) => b.type === key).length;
+    let state = 'ok';
+    if (built >= (d.max || 99)) state = 'max';
+    else if (g.coins < d.cost) state = 'poor';
+    return {
+      action: `place:${key}`,
+      sprite: d.sprite,
+      name: d.name,
+      tag: null,
+      price: d.cost,
+      state,
+      note: built ? `${built} of ${d.max}` : '',
+    };
+  });
+}
+
+const PILL = { ok: 'Buy', poor: 'Buy', max: 'Max', owned: 'Built', locked: 'Locked', full: 'No nest' };
+
+function cardHTML(it) {
+  // the recessed bar holds the price, or the reason there isn't one to pay
+  const showPrice = it.price != null && !['max', 'owned'].includes(it.state);
+  const price = showPrice
+    ? `<img src="art/icon_coin.webp" alt="">${formatNum(it.price)}`
+    : `<i>${it.note || (it.price != null ? formatNum(it.price) : '—')}</i>`;
+  return `<div class="shop-item">
+    <div class="shop-card">
+      <img class="card-frame" src="art/ui/shop_card.webp" alt="">
+      <img class="card-sprite" src="art/${it.sprite}.webp" alt="">
+      <div class="card-name">${it.name}</div>
+      <div class="card-price">${price}</div>
+    </div>
+    <button class="card-buy ${it.state}" data-buy="${it.action || ''}" ${
+    it.action ? '' : 'disabled'
+  }>
+      <img src="art/ui/shop_buy.webp" alt="">
+      <span>${PILL[it.state] || 'Buy'}</span>
+    </button>
+  </div>`;
+}
+
+// ---------------- interaction ----------------
+
+function onClick(e) {
+  if (e.target.closest('.shop-scrim')) {
+    closeShop();
+    return;
+  }
+  if (e.target.closest('.shop-close')) {
+    closeShop();
+    return;
+  }
+  if (e.target.closest('.shop-back')) {
+    cat = null;
+    render();
+    return;
+  }
+  const tile = e.target.closest('[data-cat]');
+  if (tile) {
+    cat = tile.dataset.cat;
+    render();
+    return;
+  }
+  const buy = e.target.closest('[data-buy]');
+  if (buy && !buy.disabled) {
+    buySomething(buy.dataset.buy);
+  }
+}
+
+function buySomething(action) {
+  const [kind, id] = action.split(':');
+  const g = app.game;
+
+  if (kind === 'egg') {
+    const hatch = g.hatchery();
+    if (!hatch) return;
+    const sp = SPECIES[id];
+    const home = g.s.buildings.some(
+      (b) => BUILDINGS[b.type].kind === 'habitat' && BUILDINGS[b.type].element === sp.elements[0]
+    );
+    if (!home) {
+      // never sell a dragon an island cannot house — it would hatch with nowhere to live
+      app.toast(`Build a ${sp.elements[0]} habitat first`, `art/${BUILDINGS['habitat_' + sp.elements[0]].sprite}.webp`);
+      return;
+    }
+    const r = g.buyEgg(hatch.id, id);
+    if (!r.ok) {
+      app.toast(
+        r.reason === 'coins' ? 'Not enough coins' : 'All nests are full',
+        r.reason === 'coins' ? 'art/icon_coin.webp' : null
+      );
+      return;
+    }
+    app.toast(`${SPECIES[id].name} egg is in the hatchery`, `art/${SPECIES[id].egg}.webp`);
+    lastCoins = g.coins;
+    render();
+    return;
+  }
+
+  if (kind === 'place') {
+    const def = BUILDINGS[id];
+    if (g.coins < def.cost) {
+      app.toast('Not enough coins yet', 'art/icon_coin.webp');
+      return;
+    }
+    // the shop gets out of the way and the island takes the tap that picks the spot
+    closeShop();
+    app.setPlaceType(id);
+  }
+}
+
+// Coins tick up while the shop is open, so the buy pills have to keep up. Re-rendering on
+// every coin would swallow a tap, so only the states are repainted.
+export function syncShop() {
+  if (!isOpen || !app) return;
+  const coins = app.game.coins;
+  if (coins === lastCoins) return;
+  lastCoins = coins;
+  if (!cat) return;
+  const items = itemsFor(cat);
+  const buttons = [...bodyEl.querySelectorAll('.card-buy')];
+  if (buttons.length !== items.length) return;
+  items.forEach((it, i) => {
+    const b = buttons[i];
+    b.classList.toggle('poor', it.state === 'poor');
+    b.classList.toggle('ok', it.state === 'ok' || it.state === 'full');
+  });
+}

@@ -6,6 +6,7 @@ import { render, buildingSpriteRect, buildingWidth } from './render.js';
 import { dragonAtPoint, pokeDragon } from './dragonanim.js';
 import * as UI from './ui.js';
 import { initCave, openCave, closeCave, caveOpen, caveDebug } from './cave.js';
+import { initShop, openShop, closeShop, shopOpen } from './shop.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d', { alpha: false });
@@ -41,7 +42,6 @@ const app = {
     } else {
       UI.hideHint();
     }
-    UI.refreshBuildBar();
   },
 };
 
@@ -58,6 +58,7 @@ async function boot() {
   window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 
   UI.initUI(app);
+  initShop(app);
   initCave(app);
   bindInput();
 
@@ -386,7 +387,6 @@ function handleTap(sx, sy) {
     UI.toast(`${def.name} built`, `art/${def.sprite}.webp`);
     if (game.coins < def.cost) {
       app.setPlaceType(null);
-      UI.closeBuildBar();
     }
     return;
   }
@@ -395,6 +395,7 @@ function handleTap(sx, sy) {
   if (!hit) {
     if (UI.sheetOpen()) UI.closeSheet();
     if (UI.dockOpen()) UI.closeDock();
+    if (shopOpen()) closeShop();
     return;
   }
 
@@ -468,6 +469,7 @@ window.__dbg = () => ({
 window.__game = game;
 window.__ui = UI;
 window.__cave = { open: openCave, close: closeCave, isOpen: caveOpen, debug: caveDebug };
+window.__shop = { open: openShop, close: closeShop, isOpen: shopOpen };
 window.__world = { blockCenter };
 window.__hit = (x, y) => { const h = hitTest(x, y); return h ? 'b:' + h.building.type : null; };
 

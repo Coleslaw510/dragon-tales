@@ -171,7 +171,8 @@ export function elChips(sp, cls = 'row-tag') {
 }
 
 function tagFor(def) {
-  if (def.kind === 'habitat') return `<span class="tag ${def.element}">${def.element}</span>`;
+  // habitats are named after their element now ("Fire Habitat"), so the chip would repeat it
+  if (def.kind === 'habitat') return '';
   if (def.kind === 'hatchery') return `<span class="tag hatch">eggs</span>`;
   return `<span class="tag">food</span>`;
 }
@@ -324,7 +325,7 @@ function rushHTML(g) {
   const sp = SPECIES[egg.species];
   const cost = g.rushCost(egg);
   return `<h2>Still incubating</h2>
-    <p class="sub">This ${sp.short} egg needs a little more time. Gems are only ever earned in this game — you can't buy them.</p>
+    <p class="sub">This ${sp.elements[0]} egg needs a little more time. Gems are only ever earned in this game — you can't buy them.</p>
     <div class="row">
       <img src="art/${sp.egg}.webp" style="width:40px;height:50px">
       <div class="grow"><div class="name">${sp.name}</div>

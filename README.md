@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.9.0** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.9.1** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -28,9 +28,10 @@ offline after the first load.
 - **Move anything, anytime.** Press and hold a building and it lifts under your finger — drag it
   anywhere legal and let go to drop it. Drag to the screen edge and the island scrolls with you.
   No "move" menu, no confirmation, no cost.
-- **Eleven buildings.** Hatchery, Breeding Mountain, Farm, and one habitat per element — Grove
-  (plant), Tide (water), Ember (fire), Stone (earth), Volt (electric), Frost (ice), Steel (metal)
-  and Gale (air). Every habitat covers the same 4 x 2 tiles and is drawn at the same plot size, so
+- **Eleven buildings.** Hatchery, Breeding Mountain, Farm, and one habitat per element — Plant,
+  Water, Fire, Earth, Electric, Ice, Metal and Air. Habitats and eggs are named after the element
+  they carry, not after the dragon inside, so the shop reads as a plain list of the eight bases.
+  Every habitat covers the same 4 x 2 tiles and is drawn at the same plot size, so
   the grid reads evenly however you lay the island out. Tapping
   a habitat opens a bar along the bottom with the dragons living there and a collect button — the
   island stays in view, no full-screen panel. Tap a portrait for the dragon's card; the dragons
@@ -56,7 +57,7 @@ offline after the first load.
   walk through each other. They make the habitat produce coins faster as they level up.
 - **Elements are sets, not labels.** A dragon belongs to one or two elements. Combinations have no
   habitat of their own — they live in any habitat that shares one of their elements, so the Ice
-  Cube Dragon is at home in either a Tide or a Frost habitat.
+  Cube Dragon is at home in either a Water or an Ice habitat.
 - **Feeding.** Spend food to level a dragon. Higher level = more coins per second.
 - **Breeding at the mountain, as a scene.** Tapping the Breeding Mountain opens the cave itself:
   your two parents stand on the stone circles, a heart fills as you pick them, and **Breed** sends

@@ -31,6 +31,9 @@ const EMPTY = {
   ],
 };
 
+// eggs and habitats are named after the element they carry, not after the dragon inside
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
 let app = null;
 let root = null;
 let win = null;
@@ -191,11 +194,11 @@ function eggItems(g) {
     return {
       action: `egg:${key}`,
       sprite: sp.egg,
-      name: sp.short,
+      name: cap(sp.elements[0]),
       tag: sp.elements[0],
       price: ECON.buyEggCost,
       state,
-      note: home ? '' : `${sp.elements[0]} habitat needed`,
+      note: home ? '' : `Needs ${cap(sp.elements[0])}`,
     };
   });
 }
@@ -258,7 +261,7 @@ const PILL = { ok: 'Buy', poor: 'Buy', max: 'Max', owned: 'Built', locked: 'Lock
 
 function cardHTML(it) {
   // the recessed bar holds the price, or the reason there isn't one to pay
-  const showPrice = it.price != null && !['max', 'owned'].includes(it.state);
+  const showPrice = it.price != null && !['max', 'owned', 'locked'].includes(it.state);
   const price = showPrice
     ? `<img src="art/icon_coin.webp" alt="">${formatNum(it.price)}`
     : `<i>${it.note || (it.price != null ? formatNum(it.price) : '—')}</i>`;
@@ -319,7 +322,10 @@ function buySomething(action) {
     );
     if (!home) {
       // never sell a dragon an island cannot house — it would hatch with nowhere to live
-      app.toast(`Build a ${sp.elements[0]} habitat first`, `art/${BUILDINGS['habitat_' + sp.elements[0]].sprite}.webp`);
+      app.toast(
+        `Build a ${cap(sp.elements[0])} Habitat first`,
+        `art/${BUILDINGS['habitat_' + sp.elements[0]].sprite}.webp`
+      );
       return;
     }
     const r = g.buyEgg(hatch.id, id);
@@ -330,7 +336,7 @@ function buySomething(action) {
       );
       return;
     }
-    app.toast(`${SPECIES[id].name} egg is in the hatchery`, `art/${SPECIES[id].egg}.webp`);
+    app.toast(`${cap(sp.elements[0])} egg is in the hatchery`, `art/${SPECIES[id].egg}.webp`);
     lastCoins = g.coins;
     render();
     return;

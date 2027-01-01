@@ -2,7 +2,7 @@
 
 // Shown in Settings and compared against version.json to warn about a stale cached copy.
 // Bump APP_VERSION whenever you want existing installs to notice an update.
-export const APP_VERSION = '1.9.0';
+export const APP_VERSION = '1.9.1';
 export const BUILD_DATE = '2026-12-31';
 
 // --- world geometry ---
@@ -279,7 +279,7 @@ export const BUILDINGS = {
   },
   habitat_plant: {
     key: 'habitat_plant',
-    name: 'Grove Habitat',
+    name: 'Plant Habitat',
     kind: 'habitat',
     sprite: 'habitat_plant',
     cells: 4, // tiles across; a building is 4 x 2 tiles
@@ -294,7 +294,7 @@ export const BUILDINGS = {
   },
   habitat_water: {
     key: 'habitat_water',
-    name: 'Tide Habitat',
+    name: 'Water Habitat',
     kind: 'habitat',
     sprite: 'habitat_water',
     cells: 4, // tiles across; a building is 4 x 2 tiles
@@ -309,7 +309,7 @@ export const BUILDINGS = {
   },
   habitat_fire: {
     key: 'habitat_fire',
-    name: 'Ember Habitat',
+    name: 'Fire Habitat',
     kind: 'habitat',
     sprite: 'habitat_fire',
     artScale: 0.963, // fire art fills the full 700px, plant leaves margins
@@ -325,7 +325,7 @@ export const BUILDINGS = {
   },
   habitat_earth: {
     key: 'habitat_earth',
-    name: 'Stone Habitat',
+    name: 'Earth Habitat',
     kind: 'habitat',
     sprite: 'habitat_earth',
     artScale: 0.963, // earth art fills the full 700px, plant leaves margins
@@ -341,7 +341,7 @@ export const BUILDINGS = {
   },
   habitat_electric: {
     key: 'habitat_electric',
-    name: 'Volt Habitat',
+    name: 'Electric Habitat',
     kind: 'habitat',
     sprite: 'habitat_electric',
     // The four new habitats were painted taller than the first batch, so each one gets an
@@ -359,7 +359,7 @@ export const BUILDINGS = {
   },
   habitat_ice: {
     key: 'habitat_ice',
-    name: 'Frost Habitat',
+    name: 'Ice Habitat',
     kind: 'habitat',
     sprite: 'habitat_ice',
     cells: 4, // tiles across; a building is 4 x 2 tiles
@@ -374,7 +374,7 @@ export const BUILDINGS = {
   },
   habitat_metal: {
     key: 'habitat_metal',
-    name: 'Steel Habitat',
+    name: 'Metal Habitat',
     kind: 'habitat',
     sprite: 'habitat_metal',
     cells: 4, // tiles across; a building is 4 x 2 tiles
@@ -389,7 +389,7 @@ export const BUILDINGS = {
   },
   habitat_air: {
     key: 'habitat_air',
-    name: 'Gale Habitat',
+    name: 'Air Habitat',
     kind: 'habitat',
     sprite: 'habitat_air',
     cells: 4, // tiles across; a building is 4 x 2 tiles

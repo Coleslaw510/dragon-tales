@@ -1183,7 +1183,9 @@ body.shopping .book-btn { opacity: 0; pointer-events: none; transition: opacity 
 .card-price img { width: calc(var(--card-w, 110px) * 0.115); height: auto; }
 .card-price i {
   font-style: normal;
-  font-size: calc(var(--card-w, 110px) * 0.078);
+  /* a note like "Needs Electric" has to sit inside the painted bar */
+  font-size: calc(var(--card-w, 110px) * 0.068);
+  white-space: nowrap;
   font-weight: 700;
   line-height: 1.05;
   text-align: center;

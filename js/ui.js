@@ -3,6 +3,7 @@ import { formatNum, formatTime } from './state.js';
 import { portraitURL } from './assets.js';
 import { openCave } from './cave.js';
 import { openShop, syncShop, elementRibbon } from './shop.js';
+import { initBook, openBook } from './book.js';
 
 let app = null;
 let sheetState = null; // { kind, id, ... }
@@ -29,7 +30,8 @@ export function initUI(context) {
   el.habDock = $('#habDock');
 
   $('#btnSettings').addEventListener('click', () => openSheet('settings'));
-  $('#btnBook').addEventListener('click', () => openSheet('dragons'));
+  $('#btnBook').addEventListener('click', () => openBook());
+  initBook(context, { openDragonCard: (id) => openSheet('dragon', id) });
   $('#btnShop').addEventListener('click', () => openShop());
   $('#btnLevel').addEventListener('click', () => openSheet('level'));
 
@@ -393,9 +395,10 @@ function levelHTML(g) {
 // stored copies, so the reload that follows actually picks up the new build.
 const SHELL_FILES = [
   'index.html', 'version.json',
-  'css/base.css', 'css/hud.css', 'css/shop.css', 'css/cave.css',
+  'css/base.css', 'css/hud.css', 'css/shop.css', 'css/cave.css', 'css/book.css',
   'js/main.js', 'js/ui.js', 'js/state.js', 'js/render.js', 'js/grid.js',
   'js/config.js', 'js/assets.js', 'js/dragonanim.js', 'js/shop.js', 'js/cave.js',
+  'js/book.js',
 ];
 
 let updateInfo = null; // { latest, checkedAt }

@@ -28,6 +28,14 @@ const STATIC_ART = {
   element_metal: 'art/ui/element_metal.webp',
   element_air: 'art/ui/element_air.webp',
 
+  // the dragon book: a painted window, two card faces, a recessed progress track and a badge
+  book_button: 'art/ui/book_button.webp',
+  book_window: 'art/ui/book_window.webp',
+  book_card_unlocked: 'art/ui/book_card_unlocked.webp',
+  book_card_locked: 'art/ui/book_card_locked.webp',
+  book_progress_track: 'art/ui/book_progress_track.webp',
+  book_check: 'art/ui/book_check.webp',
+
   // breeding cave
   cave_bg: 'art/ui/cave_bg.webp',
   plate: 'art/ui/plate.webp',

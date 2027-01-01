@@ -26,6 +26,8 @@ export class Game {
       nextId: 1,
       buildings: [],
       dragons: [],
+      // every species the player has ever had: a dragon on the island, or an egg in a nest
+      discovered: [],
       stats: { hatched: 0, collected: 0 },
       flags: {},
     };
@@ -92,6 +94,8 @@ export class Game {
       }
       // saves from before the Breeding Mountain existed get one for free
       g.ensureBreedingMountain();
+      // the book shipped later than the saves it opens: seed it from what is already here
+      g.seedDiscovered();
       if (legacy) g.save();
       return g;
     } catch (e) {
@@ -291,6 +295,7 @@ export class Game {
       bornAt: now(),
     };
     this.s.dragons.push(d);
+    this.discover(species);
     return d;
   }
 
@@ -355,6 +360,7 @@ export class Game {
     const t = now();
     const egg = { id: this.s.nextId++, species, slot, startAt: t, readyAt: t + incubateMs };
     hatch.eggs.push(egg);
+    this.discover(species);
     this.emit();
     return egg;
   }
@@ -423,6 +429,28 @@ export class Game {
     const out = new Set(this.s.dragons.map((d) => d.species));
     for (const b of this.s.buildings) for (const e of b.eggs || []) out.add(e.species);
     return out;
+  }
+
+  // The Dragon Book counts a species as unlocked once it has ever been here — a dragon that
+  // hatched, a dragon that was sold later, or an egg still incubating all count. Selling the
+  // last one does not take the page back out of the book.
+  discover(species) {
+    if (!Array.isArray(this.s.discovered)) this.s.discovered = [];
+    if (!SPECIES[species] || this.s.discovered.includes(species)) return false;
+    this.s.discovered.push(species);
+    return true;
+  }
+
+  // A save written before the book existed has no `discovered` list: fill it from what is
+  // already standing on the island and incubating in the hatchery.
+  seedDiscovered() {
+    let added = 0;
+    for (const k of this.ownedSpecies()) if (this.discover(k)) added++;
+    return added;
+  }
+
+  isDiscovered(species) {
+    return Array.isArray(this.s.discovered) && this.s.discovered.includes(species);
   }
 
   // What a pair lays. The pair decides it — nothing is rolled — so this is the whole truth

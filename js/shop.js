@@ -38,6 +38,9 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // top row, air, metal, ice and electric below. Tapping the lit banner clears the filter, so
 // there is no "All" tab and nothing on the ribbon needs a word.
 const RIBBON = ['fire', 'earth', 'water', 'plant', 'air', 'metal', 'ice', 'electric'];
+
+// the same order, for anything else that lists the eight elements (the Dragon Book does)
+export const ELEMENT_ORDER = RIBBON;
 const RIBBON_CATS = new Set(['eggs', 'habitats']);
 const RIBBON_H = 76; // two 34px banners plus gaps — the room the strip gives up for it
 

@@ -133,34 +133,39 @@
 }
 .hud-right > * { pointer-events: auto; }
 
-/* the dragon book: small, top left, next to the level badge */
+/* the dragon book: a painted tile between settings and the shop, label on its blank strip */
 .book-btn {
   pointer-events: auto;
   flex: 0 0 auto;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
+  position: relative;
+  width: var(--bb, 74px);
+  height: var(--bb, 74px);
   border: 0;
+  background: none;
+  padding: 0;
   cursor: pointer;
-  display: grid;
-  place-items: center;
-  background: var(--glass);
-  box-shadow: inset 0 0 0 1.5px var(--glass-line), 0 3px 8px rgba(20, 12, 4, 0.18);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  color: #fff8ea;
-  transition: transform 0.12s ease;
+  filter: drop-shadow(0 3px 6px rgba(30, 18, 5, 0.34));
+  transition: transform 0.12s ease, filter 0.12s ease;
 }
-.book-btn svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.book-btn img { width: 100%; height: 100%; display: block; }
+.book-btn span {
+  position: absolute;
+  left: 11%;
+  right: 11%;
+  bottom: 10.5%;
+  height: 13.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--bb, 74px) * 0.135);
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+  color: #5b3a1c;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.65);
+  pointer-events: none;
 }
-.book-btn:active { transform: scale(0.93); }
+.book-btn:active { transform: scale(0.94); filter: drop-shadow(0 2px 4px rgba(30, 18, 5, 0.3)); }
 
 .round-btn {
   pointer-events: auto;
@@ -762,8 +767,7 @@
   .round-btn.small svg { width: 20px; height: 20px; }
   .hud-right { gap: 8px; }
   .shop-btn { --sb: 104px; }
-  .book-btn { width: 36px; height: 36px; }
-  .book-btn svg { width: 19px; height: 19px; }
+  .book-btn { --bb: 58px; }
   .place-hint { bottom: calc(var(--safe-b) + 118px); }
 
   /* sheets slide in from the right instead of the bottom */

@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.13.0** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.14.0** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -55,6 +55,23 @@ offline after the first load.
   across and two down, no words on them. Tap one and the shelf narrows to that element; tap the
   lit banner again and it is back to everything, so there is no "All" tab to hunt for. The dragon
   book wears the same ribbon, and a combination dragon answers to either of its elements.
+- **A Dragon Book that fills itself in.** The Book button beside the Shop opens the painted
+  spread: every dragon in the game, `3 / 19` on a recessed track, and a grid of cards. A dragon you
+  have met — placed on the island, sitting in a hatchery nest, bought or hatched — shows its
+  portrait, its name and a green tick; the rest are locked cards with a black silhouette, their
+  element banners and `???`, so you can see what a gap belongs to without being told the name. All
+  / Owned / Missing filters the shelf, and the eight element banners filter it again — a
+  combination answers to either of its elements. Tap a card for its stats, or for a locked one the
+  elements it needs and one line telling you how to get it. Discovery is remembered in the save, so
+  the book survives a reload; dragons already on an island from an older build are seeded into it
+  on load rather than showing up as strangers.
+- **Gaps, for the people building the dragon list.** A small Gaps toggle flips the spread to an
+  8 x 8 element-pair matrix — Fire, Earth, Water, Plant, Air, Metal, Ice, Electric on both axes.
+  Each cell counts the dragons that fit that pair, with the eight bases down the diagonal, and an
+  empty pair is hatched in red rather than shown as a zero you have to squint at. Tap any
+  filled cell and the right-hand page lists those dragons by name; tap one to open its card. It is
+  a developer's view of what is missing from the game, and it opens as cards again next time so it
+  never becomes the default screen.
 - **Nineteen dragons, all animated.** Eight base dragons — Sprout (plant), Tide (water), Ember
   (fire), Stone (earth), Volt (electric), Frost (ice), Steel (metal), Gale (air) — plus eleven
   combinations you can only breed: Campfire (fire + plant), Cactus (earth + plant), Toaster (metal
@@ -155,12 +172,17 @@ css/base.css            tokens, page reset, canvas, boot screen
 css/hud.css             HUD, sheets, dragon card, toasts, habitat dock, landscape reflow
 css/shop.css            the shop window, categories, element ribbon, card strips
 css/cave.css            the Breeding Mountain scene and its panels
+css/book.css            the Dragon Book spread, its cards and the element-pair matrix
 js/config.js            EVERY tunable number — balance, prices, timers, grid size
 js/state.js             game state, economy, save/load
 js/grid.js              isometric grid math + camera (pan/zoom/clamp)
 js/render.js            canvas renderer, depth sorting, sprites
 js/dragonanim.js         dragon motion: breathing, hop-and-waddle walk, lean, squash, tap bounce
+js/assets.js            MANIFEST: static art + dragon/egg/portrait entries derived from SPECIES
 js/ui.js                HUD sync, bottom sheets, build bar
+js/shop.js              the shop window, categories, element ribbon
+js/cave.js              the Breeding Mountain scene and its panels
+js/book.js              the Dragon Book: discovery grid, filters, element-pair gaps matrix
 js/main.js              boot, input (tap/pan/pinch), main loop
 version.json            deployed build id, compared against config.APP_VERSION
 art/                    game sprites (webp, alpha)

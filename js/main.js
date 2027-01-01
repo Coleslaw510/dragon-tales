@@ -7,6 +7,7 @@ import { dragonAtPoint, pokeDragon } from './dragonanim.js';
 import * as UI from './ui.js';
 import { initCave, openCave, closeCave, caveOpen, caveDebug } from './cave.js';
 import { initShop, openShop, closeShop, shopOpen } from './shop.js';
+import { openBook, closeBook, bookOpen } from './book.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d', { alpha: false });
@@ -441,6 +442,7 @@ window.__game = game;
 window.__ui = UI;
 window.__cave = { open: openCave, close: closeCave, isOpen: caveOpen, debug: caveDebug };
 window.__shop = { open: openShop, close: closeShop, isOpen: shopOpen };
+window.__book = { open: openBook, close: closeBook, isOpen: bookOpen };
 window.__world = {
   // scripts pass either a footprint or a plain tile count, which means a square plot
   blockCenter: (u, v, f) => blockCenter(u, v, typeof f === 'number' ? { w: f, h: f } : f),

@@ -1,0 +1,465 @@
+/* The Dragon Book.
+   One painted 16:9 spread does the framing, so everything inside it is positioned as a
+   percentage of that box: the pages, the ribbon that carries the title, and the painted X.
+   Card text is sized from --bkc, the measured width of one card, because a percentage font
+   inside a grid cell is not something CSS can express. */
+
+.book {
+  position: fixed;
+  inset: 0;
+  z-index: 26;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.book.open { opacity: 1; pointer-events: auto; }
+
+.bk-scrim { position: absolute; inset: 0; background: rgba(20, 12, 4, 0.5); }
+
+/* the frame is 16:9, so the width has to answer to the height as well as the viewport */
+.bk-window {
+  position: relative;
+  width: min(96vw, 1180px, calc(94vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  filter: drop-shadow(0 18px 40px rgba(20, 10, 2, 0.45));
+}
+.bk-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* the blank plank on the ribbon */
+.bk-title {
+  position: absolute;
+  left: 27%;
+  right: 27%;
+  top: 2.2%;
+  height: 12.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(10px, 2.1vh, 18px);
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #ffe9c0;
+  text-shadow: 0 2px 3px rgba(60, 28, 4, 0.75);
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* an invisible target sitting exactly on the X the artist painted */
+.bk-x {
+  position: absolute;
+  right: 1.2%;
+  top: 8.6%;
+  width: 7.6%;
+  height: 13%;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+.bk-x:active { transform: scale(0.92); }
+
+/* the two pages, measured off the art: cream runs from about 10% to 90% across and from
+   a quarter down to just above the bottom rim */
+.bk-body {
+  position: absolute;
+  left: 9.6%;
+  right: 9.6%;
+  top: 22.5%;
+  bottom: 12.5%;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 2.4%;
+  min-height: 0;
+  color: #5a3a1a;
+}
+
+.bk-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+/* ---- progress ---- */
+
+.bk-progress { flex: 1 1 auto; min-width: 96px; }
+.bk-track {
+  position: relative;
+  width: clamp(96px, 100%, 230px);
+  max-width: 100%;
+  aspect-ratio: 480 / 135;
+}
+.bk-track img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* the recess inside the painted track: the fill never spills onto the gold lip */
+.bk-fill {
+  position: absolute;
+  left: 5.5%;
+  right: 5.5%;
+  top: 33%;
+  bottom: 33%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #9ede63 0%, #63ab33 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: width 0.25s ease;
+}
+.bk-count {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(8px, 1.5vh, 12px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #fff3d6;
+  text-shadow: 0 1px 2px rgba(40, 20, 4, 0.85);
+  pointer-events: none;
+}
+
+/* ---- status chips and the gaps toggle ---- */
+
+.bk-chips { display: flex; gap: 4px; flex: 0 0 auto; }
+.bk-chip,
+.bk-gaps-btn {
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-size: clamp(7.5px, 1.35vh, 11px);
+  padding: 0 clamp(7px, 1.3vh, 12px);
+  height: clamp(18px, 3.1vh, 26px);
+  border-radius: 999px;
+  color: #6b4620;
+  background: linear-gradient(180deg, #fdf1d6 0%, #e8cf9f 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(140, 96, 48, 0.5), 0 2px 4px rgba(60, 30, 6, 0.18);
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+.bk-chip.on,
+.bk-gaps-btn.on {
+  color: #fff6e2;
+  background: linear-gradient(180deg, #e0913a 0%, #b8641a 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 220, 160, 0.55), 0 2px 5px rgba(60, 30, 6, 0.3);
+}
+.bk-chip:active,
+.bk-gaps-btn:active { transform: scale(0.95); }
+.bk-gaps-btn { margin-left: auto; }
+
+/* ---- the element ribbon, on one row here ---- */
+
+.bk-elrow .el-ribbon {
+  --el-tab-h: clamp(19px, 3.3vh, 28px);
+  display: grid;
+  grid-template-columns: repeat(8, auto);
+  justify-content: start;
+  align-content: start;
+  gap: clamp(2px, 0.5vh, 5px);
+}
+.bk-elrow .el-tab img { height: var(--el-tab-h); }
+
+/* ---- the grid of cards ---- */
+
+.bk-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 2px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.bk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(66px, 13vh, 104px), 1fr));
+  gap: clamp(3px, 0.8vh, 8px);
+  align-content: start;
+}
+
+.bk-card {
+  position: relative;
+  aspect-ratio: 320 / 392;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+.bk-card:active { transform: scale(0.96); }
+.bk-card.off { cursor: pointer; filter: saturate(0.85); }
+.bk-card-frame { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* the art sits in the bright upper panel; the strip under it is the painted name plate */
+.bk-sprite {
+  position: absolute;
+  left: 50%;
+  top: 43%;
+  transform: translate(-50%, -50%);
+  max-width: 68%;
+  max-height: 54%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgba(70, 40, 10, 0.28));
+}
+.bk-sprite.sil { filter: brightness(0) opacity(0.35); }
+
+.bk-els {
+  position: absolute;
+  left: 6%;
+  top: 5%;
+  display: flex;
+  gap: 1px;
+  pointer-events: none;
+}
+.bk-el { height: calc(var(--bkc, 80px) * 0.26); width: auto; display: block;
+  filter: drop-shadow(0 1px 1px rgba(60, 30, 6, 0.35)); }
+.bk-el.big { height: clamp(18px, 3.4vh, 30px); }
+
+.bk-badge {
+  position: absolute;
+  right: 1%;
+  top: 0.5%;
+  width: calc(var(--bkc, 80px) * 0.34);
+  height: auto;
+  filter: drop-shadow(0 2px 3px rgba(40, 20, 4, 0.35));
+}
+
+.bk-name {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 81%;
+  height: 14%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--bkc, 80px) * 0.125);
+  font-weight: 800;
+  line-height: 1;
+  color: #4a2f16;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bk-card.off .bk-name {
+  color: #dfe7ee;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 2px rgba(20, 28, 36, 0.6);
+}
+
+.bk-none {
+  margin: 6px 2px;
+  font-size: clamp(9px, 1.7vh, 13px);
+  font-weight: 700;
+  color: #8a6a44;
+}
+
+/* ---- the gaps matrix ---- */
+
+.bk-gapstats { display: flex; gap: clamp(6px, 1.4vw, 16px); flex-wrap: wrap; }
+.bk-gapstat {
+  font-size: clamp(8px, 1.5vh, 12px);
+  font-weight: 700;
+  color: #7a5a34;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.bk-gapstat b {
+  display: block;
+  font-size: clamp(11px, 2.1vh, 17px);
+  color: #4a2f16;
+  font-variant-numeric: tabular-nums;
+}
+
+.bk-matrix-wrap {
+  min-height: 0;
+  display: flex;
+  gap: clamp(6px, 1.4vw, 16px);
+  align-items: flex-start;
+  overflow: auto;
+}
+.bk-matrix {
+  display: grid;
+  grid-template-columns: clamp(15px, 3vh, 24px) repeat(var(--n), clamp(19px, 3.9vh, 34px));
+  grid-auto-rows: clamp(19px, 3.9vh, 34px);
+  gap: 2px;
+  flex: 0 0 auto;
+}
+.bk-mx-head { display: grid; place-items: center; }
+.bk-mx-head img { height: clamp(15px, 3.1vh, 26px); width: auto; opacity: 0.9; }
+.bk-mx-head.row img { height: clamp(13px, 2.7vh, 22px); }
+
+.bk-cell {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 4px;
+  font-family: var(--font);
+  font-size: clamp(8px, 1.6vh, 13px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #5a3a1a;
+  background: linear-gradient(180deg, #fdf1d6 0%, #e6cb98 100%);
+  box-shadow: inset 0 0 0 1px rgba(140, 96, 48, 0.45);
+  transition: transform 0.1s ease;
+}
+.bk-cell.has:hover { filter: brightness(1.04); }
+.bk-cell.sel {
+  color: #fff6e2;
+  background: linear-gradient(180deg, #e0913a 0%, #b8641a 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 226, 170, 0.8);
+}
+/* a pair no dragon can be made from yet — the thing this view is for */
+.bk-cell.zero {
+  cursor: default;
+  color: #b07a7a;
+  background: repeating-linear-gradient(45deg, rgba(198, 108, 92, 0.16) 0 4px, rgba(198, 108, 92, 0.05) 4px 8px);
+  box-shadow: inset 0 0 0 1px rgba(176, 92, 74, 0.45);
+}
+
+.bk-pair-list {
+  flex: 1 1 120px;
+  min-width: 96px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(255, 249, 234, 0.7);
+  box-shadow: inset 0 0 0 1.5px rgba(140, 96, 48, 0.35);
+  font-size: clamp(8.5px, 1.5vh, 12px);
+  line-height: 1.35;
+}
+.bk-pair-list b { display: block; color: #4a2f16; font-size: clamp(9.5px, 1.7vh, 13px); }
+.bk-pair-list span { color: #7a5a34; }
+.bk-pair-list.hint { background: rgba(255, 249, 234, 0.4); }
+
+/* ---- the detail panel over the spread ---- */
+
+.bk-detail {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(28, 16, 6, 0.42);
+  border-radius: 3%;
+}
+.bk-d-panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.6vw, 18px);
+  max-width: 84%;
+  padding: clamp(8px, 1.8vh, 18px) clamp(10px, 2vw, 22px);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fdf5e2 0%, #efdcb8 100%);
+  box-shadow: inset 0 0 0 3px #b98a4a, inset 0 0 0 6px #f3e3c4, 0 12px 26px rgba(30, 15, 4, 0.4);
+}
+.bk-d-sprite {
+  width: clamp(52px, 13vh, 108px);
+  height: auto;
+  max-height: clamp(52px, 16vh, 120px);
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(60, 30, 6, 0.3));
+}
+.bk-d-sprite.sil { filter: brightness(0) opacity(0.35); }
+.bk-d-body { min-width: 0; }
+.bk-d-body h3 {
+  margin: 0 0 3px;
+  font-size: clamp(11px, 2.2vh, 18px);
+  color: #4a2f16;
+}
+.bk-d-els { display: flex; gap: 3px; margin-bottom: 5px; }
+.bk-d-stats { display: flex; gap: clamp(6px, 1.4vw, 14px); flex-wrap: wrap; }
+.bk-d-stats span {
+  font-size: clamp(8px, 1.5vh, 12px);
+  color: #7a5a34;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.bk-d-stats b { display: block; font-size: clamp(10px, 1.9vh, 15px); color: #4a2f16; }
+.bk-d-note {
+  margin: 5px 0 0;
+  font-size: clamp(8.5px, 1.55vh, 12px);
+  line-height: 1.35;
+  color: #7a5a34;
+  max-width: 30ch;
+}
+.bk-btn {
+  margin-top: 7px;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-size: clamp(8px, 1.5vh, 12px);
+  padding: 0 clamp(10px, 1.8vh, 16px);
+  height: clamp(20px, 3.4vh, 30px);
+  border-radius: 999px;
+  color: #fff6e2;
+  background: linear-gradient(180deg, #7cc24a 0%, #4f9226 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(230, 255, 200, 0.5), 0 3px 6px rgba(40, 60, 10, 0.3);
+}
+.bk-btn:active { transform: scale(0.96); }
+.bk-d-x {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  cursor: pointer;
+  border-radius: 50%;
+  background: #c8452f;
+  box-shadow: inset 0 0 0 2px #f0c9a0, 0 2px 5px rgba(30, 15, 4, 0.4);
+}
+.bk-d-x::before,
+.bk-d-x::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 2px;
+  border-radius: 2px;
+  background: #fff4e2;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.bk-d-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
+
+/* the island's own buttons step aside while the book is up, like they do for the shop */
+body.booking .hud-bottom { opacity: 0; pointer-events: none; }
+
+/* Portrait: the painted spread is 16:9, which on a tall phone would be a letterbox 210px
+   tall. Let the frame stretch vertically instead — corners, ribbon and pages are painted in
+   the same proportions, so the whole book simply reads as a taller book, and the pages get
+   the height the grid needs. */
+@media (orientation: portrait) {
+  .bk-window {
+    width: 94vw;
+    aspect-ratio: auto;
+    height: min(62vh, calc(94vw * 9 / 16 * 1.9));
+  }
+  .bk-frame { object-fit: fill; }
+  .bk-grid { grid-template-columns: repeat(4, 1fr); }
+  .bk-title { top: 3%; height: 10%; font-size: clamp(11px, 1.9vh, 16px); }
+  .bk-x { top: 6.5%; height: 9.5%; width: 9%; right: 2%; }
+  .bk-body { top: 18%; bottom: 9%; }
+}
+
+/* landscape phones have very little height: give the pages back to the grid */
+@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+  .bk-window { width: min(94vw, 1180px, calc(96vh * 16 / 9)); }
+  .bk-body { top: 21%; bottom: 11%; gap: 2%; }
+  .bk-title { font-size: clamp(9px, 2.4vh, 16px); }
+}

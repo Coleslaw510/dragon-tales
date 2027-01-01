@@ -2,7 +2,7 @@
 
 // Shown in Settings and compared against version.json to warn about a stale cached copy.
 // Bump APP_VERSION whenever you want existing installs to notice an update.
-export const APP_VERSION = '1.17.0';
+export const APP_VERSION = '1.17.1';
 export const BUILD_DATE = '2027-01-01';
 
 // --- world geometry ---
@@ -159,8 +159,8 @@ export function dragonStats(species, level) {
 export const SPECIES = {
   plant: {
     key: 'plant',
-    name: 'Sprout Dragon',
-    short: 'Sprout',
+    name: 'Plant Dragon',
+    short: 'Plant',
     elements: ['plant'],
     bounds: { w: 470, h: 540, cx: 245, bottom: 550 },
     base: { hp: 980, dmg: 205, spd: 74 },
@@ -168,8 +168,8 @@ export const SPECIES = {
   },
   water: {
     key: 'water',
-    name: 'Tide Dragon',
-    short: 'Tide',
+    name: 'Water Dragon',
+    short: 'Water',
     elements: ['water'],
     bounds: { w: 479, h: 539, cx: 249, bottom: 549 },
     base: { hp: 1040, dmg: 190, spd: 88 },
@@ -177,8 +177,8 @@ export const SPECIES = {
   },
   fire: {
     key: 'fire',
-    name: 'Ember Dragon',
-    short: 'Ember',
+    name: 'Fire Dragon',
+    short: 'Fire',
     elements: ['fire'],
     bounds: { w: 500, h: 524, cx: 250, bottom: 524 },
     base: { hp: 1020, dmg: 230, spd: 80 },
@@ -186,8 +186,8 @@ export const SPECIES = {
   },
   earth: {
     key: 'earth',
-    name: 'Stone Dragon',
-    short: 'Stone',
+    name: 'Earth Dragon',
+    short: 'Earth',
     elements: ['earth'],
     bounds: { w: 500, h: 508, cx: 250, bottom: 508 },
     base: { hp: 1180, dmg: 180, spd: 62 },
@@ -195,8 +195,8 @@ export const SPECIES = {
   },
   electric: {
     key: 'electric',
-    name: 'Volt Dragon',
-    short: 'Volt',
+    name: 'Electric Dragon',
+    short: 'Electric',
     elements: ['electric'],
     bounds: { w: 500, h: 531, cx: 250, bottom: 531 },
     base: { hp: 940, dmg: 225, spd: 92 },
@@ -204,8 +204,8 @@ export const SPECIES = {
   },
   ice: {
     key: 'ice',
-    name: 'Frost Dragon',
-    short: 'Frost',
+    name: 'Ice Dragon',
+    short: 'Ice',
     elements: ['ice'],
     bounds: { w: 500, h: 533, cx: 250, bottom: 533 },
     base: { hp: 1120, dmg: 195, spd: 70 },
@@ -213,8 +213,8 @@ export const SPECIES = {
   },
   metal: {
     key: 'metal',
-    name: 'Steel Dragon',
-    short: 'Steel',
+    name: 'Metal Dragon',
+    short: 'Metal',
     elements: ['metal'],
     bounds: { w: 500, h: 505, cx: 250, bottom: 505 },
     base: { hp: 1240, dmg: 210, spd: 56 },
@@ -222,8 +222,8 @@ export const SPECIES = {
   },
   air: {
     key: 'air',
-    name: 'Gale Dragon',
-    short: 'Gale',
+    name: 'Air Dragon',
+    short: 'Air',
     elements: ['air'],
     bounds: { w: 500, h: 526, cx: 250, bottom: 526 },
     base: { hp: 900, dmg: 200, spd: 100 },

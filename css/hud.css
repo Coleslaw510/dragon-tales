@@ -743,6 +743,44 @@
 .btn-art .cost { display: flex; align-items: center; gap: 3px; font-size: 13px; }
 .btn-art .cost img { width: 16px; height: 16px; }
 
+/* ---------- Farm plots ----------
+   The farm sheet is a short list of seeds, each one a wooden card: what it is, what it pays
+   out, what it costs, and a Plant button. Growing and ready crops use the ordinary sheet
+   layout above, so this only has to describe the picker. */
+.crop-list {
+  display: grid;
+  gap: 7px;
+  margin: 2px 0 10px;
+}
+.crop-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: inset 0 0 0 1.5px rgba(122, 98, 80, 0.14);
+}
+.crop-card.poor { background: rgba(255, 255, 255, 0.4); }
+.crop-card .cc-main { flex: 1 1 auto; min-width: 0; }
+.crop-card .cc-main b { display: block; font-size: 14px; font-weight: 800; color: var(--ink); }
+.crop-card .cc-main .cc-meta { display: block; font-size: 11px; color: var(--ink-soft); margin-top: 1px; }
+.crop-card .cc-take,
+.crop-card .cc-cost {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.crop-card .cc-take img,
+.crop-card .cc-cost img { width: 15px; height: 15px; }
+.crop-card .cc-take { color: #4c7a20; }
+.crop-card .cc-cost { color: #7a5a1e; }
+.crop-card .btn { flex: 0 0 auto; padding: 8px 12px; font-size: 12.5px; }
+
 /* ---------- Landscape / wide viewports ----------
    A phone on its side has very little height, so the bottom sheet becomes a right-hand
    panel, the HUD buttons move to the bottom left where the panel cannot cover them, and
@@ -815,6 +853,12 @@
   /* hatchery: nests, the breed button and the egg shop all have to fit one screen height */
   .sheet h2 { font-size: 21px; margin-bottom: 2px; }
   .sheet p.sub { font-size: 12.5px; line-height: 1.3; margin: 0 0 8px; }
+  .crop-list { gap: 5px; margin-bottom: 6px; }
+  .crop-card { padding: 5px 8px; gap: 7px; border-radius: 12px; }
+  .crop-card .cc-main b { font-size: 12.5px; }
+  .crop-card .cc-main .cc-meta { font-size: 10px; }
+  .crop-card .cc-take, .crop-card .cc-cost { font-size: 11.5px; }
+  .crop-card .btn { padding: 6px 10px; font-size: 11.5px; }
   .nest-grid { gap: 6px; margin-bottom: 8px; }
   .nest { min-height: 88px; padding: 4px 3px 6px; border-radius: 12px; }
   .nest img { width: 38px; height: 46px; }

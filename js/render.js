@@ -289,19 +289,10 @@ function drawBubble(ctx, cam, x, y, img, scale = 1) {
   ctx.drawImage(img, p.x - is / 2, p.y - is / 2, is, is);
 }
 
-// The mountain's own wait, read off the save's timestamp: a small dark pill while it works,
-// and the finished egg in a white bubble once it is done — the same language the hatchery uses.
-function drawBreedBubble(ctx, cam, x, y, game, t) {
-  const br = game.breeding();
-  if (!br) return;
-  const left = br.finishAt - Date.now();
-  if (left <= 0) {
-    const bob = Math.sin(t * 0.004 + 1) * 4;
-    drawBubble(ctx, cam, x, y + bob / cam.z, IMG[SPECIES[br.species].egg], 0.95);
-    return;
-  }
-  const s = Math.ceil(left / 1000);
-  const text = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+// A small dark pill with a countdown in it, and an optional thin progress bar along the
+// bottom. Used by the mountain while it breeds and by a farm while it grows — both read their
+// remaining time straight off the save, so this is always the truth, not a local stopwatch.
+function drawTimerChip(ctx, cam, x, y, text, progress = null) {
   const p = cam.toScreen(x, y);
   const k = Math.min(1.4, Math.max(0.8, cam.z * 1.5));
   const fs = Math.round(12 * k);
@@ -318,9 +309,51 @@ function drawBreedBubble(ctx, cam, x, y, game, t) {
   ctx.shadowOffsetY = 2;
   ctx.fill();
   ctx.shadowColor = 'transparent';
+  if (progress != null) {
+    const pad = fs * 0.45;
+    const bw = (w - pad * 2) * Math.max(0, Math.min(1, progress));
+    ctx.save();
+    roundRect(ctx, p.x - w / 2, p.y - h / 2, w, h, h / 2);
+    ctx.clip();
+    ctx.fillStyle = 'rgba(255,196,96,0.30)';
+    ctx.fillRect(p.x - w / 2, p.y + h / 2 - fs * 0.30, bw, fs * 0.30);
+    ctx.restore();
+  }
   ctx.fillStyle = '#ffe6ae';
   ctx.fillText(text, p.x, p.y + 0.5);
   ctx.restore();
+}
+
+function fmtLeft(ms) {
+  const s = Math.ceil(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+// The mountain's own wait: a countdown while it works, the finished egg once it is done.
+function drawBreedBubble(ctx, cam, x, y, game, t) {
+  const br = game.breeding();
+  if (!br) return;
+  const left = br.finishAt - Date.now();
+  if (left <= 0) {
+    const bob = Math.sin(t * 0.004 + 1) * 4;
+    drawBubble(ctx, cam, x, y + bob / cam.z, IMG[SPECIES[br.species].egg], 0.95);
+    return;
+  }
+  const total = Math.max(1, br.finishAt - br.startedAt);
+  drawTimerChip(ctx, cam, x, y, fmtLeft(left), 1 - left / total);
+}
+
+// A farm in its three states: nothing while the plot is empty, a countdown with a progress
+// fill while it grows, and a bouncing food berry when there is something to harvest.
+function drawCropBubble(ctx, cam, x, y, game, b, t) {
+  const crop = game.crop(b);
+  if (!crop) return;
+  if (game.cropReady(b)) {
+    const bob = Math.sin(t * 0.004 + b.id) * 4;
+    drawBubble(ctx, cam, x, y + bob / cam.z, IMG.icon_food, 0.9);
+    return;
+  }
+  drawTimerChip(ctx, cam, x, y, fmtLeft(game.cropLeft(b)), game.cropProgress(b));
 }
 
 function drawGroundShadow(ctx, cam, x, y, worldW) {
@@ -382,6 +415,9 @@ export function render(ctx, game, cam, view, t, extras) {
         // rather than the top of the sprite box.
         if (def.kind === 'breeding' && !mode) {
           drawBreedBubble(ctx, cam, r.baseX, r.y + r.h * 0.16, game, t);
+        }
+        if (def.kind === 'farm' && !mode) {
+          drawCropBubble(ctx, cam, r.baseX, r.y + r.h * 0.06, game, b, t);
         }
       },
     });

@@ -33,6 +33,11 @@ const app = {
   cam,
   placeType: null,
   toast: (text, icon) => UI.toast(text, icon),
+  // floating "+25" over a building, for rewards the sheet hands out rather than a world tap
+  popupAt: (b, text, color) => {
+    const r = buildingSpriteRect(b, BUILDINGS[b.type]);
+    popup(r.baseX, r.baseY - 30, text, color);
+  },
   openHatchery: (b) => UI.openBuildingSheet(b),
   setPlaceType(type) {
     app.placeType = type;
@@ -377,6 +382,20 @@ function handleTap(sx, sy) {
     UI.openHabitatDock(b);
     return;
   }
+  // a finished crop comes off the plot on the tap itself — no sheet in between
+  if (def.kind === 'farm') {
+    if (game.cropReady(b)) {
+      const got = game.harvestCrop(b);
+      if (got) {
+        popup(hit.worldX, hit.worldY - 30, `+${got.food}`, '#e8ffb0');
+        UI.toast(`+${got.food} food`, 'art/icon_food.webp');
+        UI.syncHUD();
+      }
+      return;
+    }
+    UI.openBuildingSheet(b);
+    return;
+  }
   if (def.produce && game.isReady(b)) {
     const got = game.collect(b);
     if (got) {
@@ -436,6 +455,7 @@ window.__dbg = () => ({
   ghost,
   drag: drag ? { t: drag.building.type, target: drag.target, ok: drag.ok } : null,
   poked: lastPoke,
+  popups: popups.length,
   coins: game.coins, gems: game.gems, food: game.food,
 });
 window.__game = game;

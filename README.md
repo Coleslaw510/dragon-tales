@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.15.0** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.16.0** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -93,6 +93,21 @@ offline after the first load.
   outcomes panel. A two-element dragon shows two banners side by side, so you can read a dragon
   at a glance without reading a word.
 - **Feeding.** Spend food to level a dragon. Higher level = more coins per second.
+- **Farm plots grow crops, they do not print food.** The Farm used to hand out free food forever,
+  which made the food economy pointless. It is now a plot with three honest states: **idle**,
+  **growing**, **ready**. Tap an idle plot and a small seed list opens — four tiers, each with its
+  own price, yield and grow time (Dewberry 50 coins → 25 food in 15s, Sunwheat 250 → 140 in 1m,
+  Firepepper 1,000 → 600 in 5m, Starfruit 3,500 → 2,200 in 15m). Coins go in when you plant, food
+  comes out when the crop is done, and nothing in between is free. Those numbers are deliberately
+  short for the alpha and live in the `CROPS` table at the top of `js/config.js` — that is the one
+  place to scale them up.
+- **A growing plot is a countdown, a ready plot is a berry.** While a crop grows, a small pill
+  above the barn counts down with a thin progress fill under it; tap the plot and the sheet shows
+  the same timer and a **Finish now** button priced in gems off the remaining seconds, at the same
+  rate as eggs and breeding. When the crop is ready a food berry bounces above the barn, and
+  tapping the farm harvests it on the spot — floating `+25`, a toast, and a save — without opening
+  a panel. Each plot stores `{ id, startedAt, finishAt }` in the save, so a crop planted before
+  bed is still growing at breakfast.
 - **Breeding at the mountain, as a scene.** Tapping the Breeding Mountain opens the cave itself:
   your two parents stand on the stone circles, a heart fills as you pick them, and **Breed** starts
   the mountain's own wait. No separate menu, no locked slots.
@@ -134,7 +149,7 @@ offline after the first load.
   and the dragon card splits into portrait-on-the-left, stats-on-the-right. Tapping anything never
   moves the camera — the island stays exactly where you left it.
 - **Saves.** Everything persists in `localStorage`, including offline accrual — close the tab and
-  your farms keep growing.
+  your crops keep growing.
 - **Settings → Reload latest version.** Web apps get cached aggressively, especially when added to
   the home screen. This clears caches and service workers, re-fetches every app file, and restarts
   on a fresh URL so you actually get the new build. The game also checks `version.json` on launch

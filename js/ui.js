@@ -1,4 +1,4 @@
-import { BUILDINGS, SPECIES, ECON, APP_VERSION, BUILD_DATE } from './config.js';
+import { BUILDINGS, SPECIES, ECON, CROPS, APP_VERSION, BUILD_DATE } from './config.js';
 import { formatNum, formatTime } from './state.js';
 import { portraitURL } from './assets.js';
 import { openCave } from './cave.js';
@@ -208,6 +208,8 @@ function buildingHTML(g, id) {
   const b = g.building(id);
   if (!b) return '';
   const def = BUILDINGS[b.type];
+  // a farm is a plot with three states of its own, not a producer with a stored pile
+  if (def.kind === 'farm') return farmHTML(g, b, def);
   const res = def.produce.res;
   const icon = res === 'coins' ? 'art/icon_coin.webp' : 'art/icon_food.webp';
   const stored = Math.floor(b.stored);
@@ -298,6 +300,53 @@ function dragonHTML(g, id) {
       <button class="btn-art blue" data-act="sell" data-id="${d.id}">Sell</button>
     </div>
   </div>`;
+}
+
+// The farm has three faces: an empty plot offers seeds, a growing one shows its countdown and
+// a way to spend gems on it, and a finished one is a single harvest button. The countdown
+// carries data-until, so the sheet flips to "ready" on its own when the crop finishes.
+function farmHTML(g, b, def) {
+  const crop = g.cropDef(b);
+
+  if (!crop) {
+    const rows = CROPS.map((c) => {
+      const poor = g.coins < c.cost;
+      return `<div class="crop-card${poor ? ' poor' : ''}">
+        <div class="cc-main">
+          <b>${c.name}</b>
+          <span class="cc-meta">${formatTime(c.growMs)} to grow · ${c.xp} xp</span>
+        </div>
+        <span class="cc-take"><img src="art/icon_food.webp" alt="">${formatNum(c.yield)}</span>
+        <span class="cc-cost"><img src="art/icon_coin.webp" alt="">${formatNum(c.cost)}</span>
+        <button class="btn" data-act="plant" data-crop="${c.key}" ${poor ? 'disabled' : ''}>Plant</button>
+      </div>`;
+    }).join('');
+    return `<h2>Farm <span class="tag">plot</span></h2>
+      <p class="sub">Buy a seed and the plot grows it on its own clock. Nothing here is free food —
+      the coins go in now, the food comes out when the crop is ready.</p>
+      <div class="crop-list">${rows}</div>`;
+  }
+
+  if (g.cropReady(b)) {
+    return `<h2>${crop.name} <span class="tag hatch">ready</span></h2>
+      <p class="sub">Grown and waiting. Harvest it to fill the food store.</p>
+      <button class="btn wide" data-act="harvestcrop" data-id="${b.id}">Harvest · ${formatNum(crop.yield)} food</button>`;
+  }
+
+  const cost = g.speedCropCost(b);
+  return `<h2>${crop.name}</h2>
+    <p class="sub">Growing. It finishes on its own — even with the game closed.</p>
+    <div class="row">
+      <img src="art/icon_food.webp" style="width:34px;height:34px">
+      <div class="grow">
+        <div class="name" data-until="${b.crop.finishAt}">${formatTime(g.cropLeft(b))}</div>
+        <div class="meta">${formatNum(crop.yield)} food · ${crop.xp} xp when it is done</div>
+        ${bar(g.cropProgress(b) * 100, 'coin')}
+      </div>
+    </div>
+    <button class="btn wide" data-act="speedcrop" data-id="${b.id}"
+      ${g.gems < cost ? 'disabled' : ''}>Finish now · ${cost} gems</button>
+    <button class="btn wide ghost" data-act="closesheet">Back to the island</button>`;
 }
 
 function hatcheryHTML(g, id) {
@@ -635,6 +684,41 @@ function onSheetClick(e) {
     if (!r.ok) toast('Not enough food', 'art/icon_food.webp');
     else if (r.leveled) toast(`${SPECIES[d.species].short} reached level ${d.level}!`);
     renderSheet();
+    return;
+  }
+
+  if (act === 'plant') {
+    const b = g.building(sheetState.id);
+    const r = g.plantCrop(b, t.dataset.crop);
+    if (!r.ok) toast(r.reason === 'coins' ? 'Not enough coins for that seed' : 'That plot is busy');
+    else toast(`${r.crop.name} planted · ${formatTime(r.crop.growMs)}`, 'art/icon_food.webp');
+    syncHUD();
+    renderSheet();
+    return;
+  }
+
+  if (act === 'harvestcrop') {
+    const b = g.building(Number(t.dataset.id) || sheetState.id);
+    const got = g.harvestCrop(b);
+    if (got) {
+      app.popupAt?.(b, `+${got.food}`, '#e8ffb0');
+      toast(`+${got.food} food`, 'art/icon_food.webp');
+      syncHUD();
+    }
+    renderSheet();
+    return;
+  }
+
+  if (act === 'speedcrop') {
+    const b = g.building(Number(t.dataset.id) || sheetState.id);
+    if (!g.speedUpCrop(b)) toast('Not enough gems');
+    syncHUD();
+    renderSheet();
+    return;
+  }
+
+  if (act === 'closesheet') {
+    closeSheet();
     return;
   }
 

@@ -1,5 +1,5 @@
 import {
-  BUILDINGS, SPECIES, START, ECON,
+  BUILDINGS, SPECIES, START, ECON, CROP_BY_KEY,
   xpForLevel, xpForDragon, dragonStats, START_LAYOUT, SAVE_KEY, LEGACY_SAVE_KEYS,
   BASE_SPECIES, combineSpeciesList,
 } from './config.js';
@@ -93,6 +93,8 @@ export class Game {
       if (!s || s.v !== 1 || !Array.isArray(s.buildings)) return null;
       if (!s.flags) s.flags = {};
       if (!s.cave) s.cave = { breeding: null };
+      // farms used to make food on their own; a save from then has no plot on them
+      for (const b of s.buildings) if (b.crop === undefined) b.crop = null;
       // timers used to be one field on the egg and nothing at the mountain
       for (const b of s.buildings) {
         for (const e of b.eggs || []) if (e.hatchAt == null) e.hatchAt = e.readyAt != null ? e.readyAt : now();
@@ -168,6 +170,8 @@ export class Game {
       lastTick: now(),
       eggs: [],
     };
+    // a farm is a plot, not a producer: it is either empty, growing something, or ready
+    if (def.kind === 'farm') b.crop = null;
     this.s.buildings.push(b);
     return b;
   }
@@ -290,6 +294,78 @@ export class Game {
     this.s.stats.collected += amount;
     this.emit();
     return { res: def.produce.res, amount };
+  }
+
+  // ---------- crops ----------
+  //
+  // A farm holds at most one crop: { id, startedAt, finishAt }, all absolute timestamps. The
+  // three states the UI and the world read are idle (no crop), growing (now < finishAt) and
+  // ready (now >= finishAt). Nothing ticks it along, so a crop finishes while the game is shut.
+
+  crop(b) { return b && b.crop ? b.crop : null; }
+
+  cropDef(b) {
+    const c = this.crop(b);
+    return c ? CROP_BY_KEY[c.id] || null : null;
+  }
+
+  cropLeft(b) {
+    const c = this.crop(b);
+    return c ? Math.max(0, c.finishAt - now()) : 0;
+  }
+
+  cropReady(b) {
+    const c = this.crop(b);
+    return !!c && now() >= c.finishAt;
+  }
+
+  // how far along the plot is, 0..1 — the world draws this as a thin bar under the countdown
+  cropProgress(b) {
+    const c = this.crop(b);
+    if (!c) return 0;
+    const total = Math.max(1, c.finishAt - c.startedAt);
+    return Math.max(0, Math.min(1, (now() - c.startedAt) / total));
+  }
+
+  plantCrop(b, cropId) {
+    const def = BUILDINGS[b.type];
+    const crop = CROP_BY_KEY[cropId];
+    if (!def || def.kind !== 'farm' || !crop) return { ok: false, reason: 'bad' };
+    if (this.crop(b)) return { ok: false, reason: 'busy' };
+    if (this.s.coins < crop.cost) return { ok: false, reason: 'coins' };
+    this.s.coins -= crop.cost;
+    const t = now();
+    b.crop = { id: crop.key, startedAt: t, finishAt: t + crop.growMs };
+    this.emit();
+    return { ok: true, crop, finishAt: b.crop.finishAt };
+  }
+
+  // the only way food comes out of a farm: a crop that has actually finished
+  harvestCrop(b) {
+    const crop = this.cropDef(b);
+    if (!crop || !this.cropReady(b)) return null;
+    b.crop = null;
+    this.s.food += crop.yield;
+    this.s.stats.collected += crop.yield;
+    this.addXp(crop.xp);
+    this.emit();
+    return { crop, food: crop.yield, xp: crop.xp };
+  }
+
+  // gems for finishing a crop now, at the same rate as everything else
+  speedCropCost(b) {
+    return Math.max(1, Math.ceil((this.cropLeft(b) / 1000) * ECON.rushGemPerSecond));
+  }
+
+  speedUpCrop(b) {
+    const c = this.crop(b);
+    if (!c || this.cropReady(b)) return false;
+    const cost = this.speedCropCost(b);
+    if (this.s.gems < cost) return false;
+    this.s.gems -= cost;
+    c.finishAt = now();
+    this.emit();
+    return true;
   }
 
   // ---------- dragons ----------

@@ -2,7 +2,7 @@
 
 // Shown in Settings and compared against version.json to warn about a stale cached copy.
 // Bump APP_VERSION whenever you want existing installs to notice an update.
-export const APP_VERSION = '1.15.0';
+export const APP_VERSION = '1.16.0';
 export const BUILD_DATE = '2027-01-01';
 
 // --- world geometry ---
@@ -56,6 +56,24 @@ export const RARITY = {
   epic:      { breedMs: 90 * 1000, hatchMs: 90 * 1000 },
   legendary: { breedMs: 150 * 1000, hatchMs: 120 * 1000 },
 };
+
+// --- crops ---
+// A farm is no longer a tap-for-food button. You buy a seed, the plot grows it on its own
+// clock, and you harvest when it is done — the same three states as the hatchery: idle,
+// growing, ready. Every timer is an absolute timestamp in the save, so a crop finishes while
+// the game is closed.
+//
+// The grow times are short on purpose while the game is in alpha. Scale them up here; nothing
+// else assumes a crop is quick. Cost and yield are tuned so a tier pays back roughly 2x its
+// seed price, with the slower ones paying better per minute.
+export const CROPS = [
+  { key: 'dewberry',   name: 'Dewberry',   cost: 50,   yield: 25,   xp: 10,  growMs: 15 * 1000 },
+  { key: 'sunwheat',   name: 'Sunwheat',   cost: 250,  yield: 140,  xp: 40,  growMs: 60 * 1000 },
+  { key: 'firepepper', name: 'Firepepper', cost: 1000, yield: 600,  xp: 120, growMs: 300 * 1000 },
+  { key: 'starfruit',  name: 'Starfruit',  cost: 3500, yield: 2200, xp: 350, growMs: 900 * 1000 },
+];
+
+export const CROP_BY_KEY = Object.fromEntries(CROPS.map((c) => [c.key, c]));
 
 // player level curve
 export function xpForLevel(level) {
@@ -360,8 +378,7 @@ export const BUILDINGS = {
     anchorY: 0.78,
     cost: 180,
     max: 8,
-    produce: { res: 'food', rate: 1.1, cap: 90 },
-    desc: 'Grows dragon food. Tap to harvest.',
+    desc: 'Plant a crop, wait for it to grow, then harvest the food.',
   },
   breeding: {
     key: 'breeding',

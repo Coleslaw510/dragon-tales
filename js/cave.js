@@ -9,7 +9,7 @@
 // btn_gold/blue/green/purple, pill, heart_empty/half/full, heart_medal, heart_swap.
 
 import { SPECIES, combineSpeciesList } from './config.js';
-import { elChips } from './ui.js';
+import { elChips, closeBtn } from './ui.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -52,7 +52,7 @@ const SCENE = `
   </div>
   <div class="cave-top">
     <div class="cave-title"><img src="art/ui/plate.webp" alt="" /><b>Breeding Mountain</b></div>
-    <button class="cave-x" data-act="close" aria-label="Close">✕</button>
+    ${closeBtn('cave-x', 'close')}
   </div>
   <div class="cave-actions">
     <button class="cave-btn gold" data-act="breed"><span>Breed</span></button>
@@ -257,7 +257,7 @@ function pickHTML() {
 function outcomeCard(o) {
   const s = sp(o.species);
   return `<button class="cave-outcome ${o.yours ? 'yours' : ''}" data-act="detail" data-species="${o.species}">
-      <span class="oc-pic"><img src="art/dragon_${o.species}.webp" alt="" /></span>
+      <span class="oc-pic"><img src="art/${s.sprite}.webp" alt="" /></span>
       <span class="oc-txt">
         <b>${s.name}</b>
         <span class="row-tags">${elChips(s)}</span>
@@ -302,7 +302,7 @@ function detailHTML() {
   const g = game();
   const lvl1 = { hp: Math.round(s.base.hp), dmg: Math.round(s.base.dmg), spd: Math.round(s.base.spd) };
   return `<div class="cave-detail">
-      <img class="cd-pic" src="art/dragon_${s.key}.webp" alt="" />
+      <img class="cd-pic" src="art/${s.sprite}.webp" alt="" />
       <div class="cd-txt">
         <h3>${s.name}</h3>
         <span class="row-tags">${elChips(s)}</span>

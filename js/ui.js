@@ -178,6 +178,15 @@ export function elChips(sp, cls = 'row-tag') {
     .join('');
 }
 
+// The painted red X the shop already uses, standing in for every "✕" a panel used to print.
+// The plate is the whole button, so the stylesheet's round text-button chrome is switched off
+// inline rather than in style.css — one string, used by the cave and both sheets.
+export function closeBtn(cls, act, label = 'Close') {
+  return `<button class="${cls}" data-act="${act}" aria-label="${label}"
+    style="background:none;box-shadow:none;padding:0"
+    ><img src="art/ui/shop_close.webp" alt="" style="width:100%;height:100%;display:block"></button>`;
+}
+
 function tagFor(def) {
   // habitats are named after their element now ("Fire Habitat"), so the chip would repeat it
   if (def.kind === 'habitat') return '';
@@ -249,7 +258,7 @@ function dragonHTML(g, id) {
 
   return `<div class="dragon-screen">
     <div class="ds-top">
-      <button class="ds-close" data-act="backtohabitat" aria-label="Back">✕</button>
+      ${closeBtn('ds-close', 'backtohabitat', 'Back')}
       <div class="ds-title">${sp.name}</div>
       <span class="ds-els">${elChips(sp, 'ds-el')}</span>
     </div>
@@ -373,7 +382,7 @@ function levelHTML(g) {
 const SHELL_FILES = [
   'index.html', 'version.json', 'css/style.css',
   'js/main.js', 'js/ui.js', 'js/state.js', 'js/render.js', 'js/grid.js',
-  'js/config.js', 'js/assets.js', 'js/dragonanim.js',
+  'js/config.js', 'js/assets.js', 'js/dragonanim.js', 'js/shop.js', 'js/cave.js',
 ];
 
 let updateInfo = null; // { latest, checkedAt }
@@ -675,7 +684,7 @@ function renderDock() {
       <button class="btn dock-collect" data-act="dockcollect" ${stored < 1 ? 'disabled' : ''}>
         <img src="art/icon_coin.webp" alt=""><span>${stored}</span>
       </button>
-      <button class="dock-x" data-act="dockclose" aria-label="Close">✕</button>
+      ${closeBtn('dock-x', 'dockclose')}
     </div>`;
 }
 

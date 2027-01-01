@@ -158,7 +158,7 @@ html, body {
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
-  padding: 0 calc(var(--safe-r) + 16px) calc(var(--safe-b) + 18px) calc(var(--safe-l) + 16px);
+  padding: 0 calc(var(--safe-r) * 0.45 + 6px) calc(var(--safe-b) * 0.5 + 8px) calc(var(--safe-l) + 16px);
 }
 
 /* settings sits above the shop, both in the bottom right corner */
@@ -264,7 +264,7 @@ html, body {
 .shop-btn {
   pointer-events: auto;
   position: relative;
-  --sb: 96px;
+  --sb: 118px;
   width: var(--sb);
   height: var(--sb);
   border: 0;
@@ -279,11 +279,15 @@ html, body {
   position: absolute;
   left: 21%;
   right: 21%;
-  /* the blank plank sits in the bottom 5%..24% of the art: centre the word on it */
-  bottom: 8%;
-  text-align: center;
-  font-size: calc(var(--sb) * 0.115);
-  line-height: 1.1;
+  /* the blank plank sits in the bottom 4%..24% of the art, so the word is centred in
+     that band instead of being placed from the baseline, which drifts with the font */
+  bottom: 4%;
+  height: 20%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--sb) * 0.095);
+  line-height: 1;
   font-weight: 800;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -797,13 +801,13 @@ html, body {
 
   .hud-bottom {
     justify-content: flex-end;
-    padding: 0 calc(var(--safe-r) + 16px) calc(var(--safe-b) + 12px) calc(var(--safe-l) + 16px);
+    padding: 0 calc(var(--safe-r) * 0.45 + 5px) calc(var(--safe-b) * 0.5 + 6px) calc(var(--safe-l) + 16px);
   }
 
   .round-btn.small { width: 44px; height: 44px; }
   .round-btn.small svg { width: 20px; height: 20px; }
   .hud-right { gap: 8px; }
-  .shop-btn { --sb: 78px; }
+  .shop-btn { --sb: 104px; }
   .book-btn { width: 36px; height: 36px; }
   .book-btn svg { width: 19px; height: 19px; }
   .place-hint { bottom: calc(var(--safe-b) + 118px); }
@@ -979,7 +983,7 @@ body.shopping .book-btn { opacity: 0; pointer-events: none; transition: opacity 
   width: min(94vw, 1080px);
   /* in portrait the frame is width-limited, so cap the height against the width too:
      a tall empty panel is worse than a well-proportioned dialog */
-  height: min(92vh, 640px, 78vw);
+  height: min(96vh, 640px, 92vw);
   display: flex;
   border-style: solid;
   border-color: transparent;
@@ -1053,22 +1057,35 @@ body.shopping .book-btn { opacity: 0; pointer-events: none; transition: opacity 
 .shop-back:active { transform: scale(0.93); }
 
 .shop-body {
-  flex: 1 1 auto;
+  /* The frame's borders are thick, so its padding box is much smaller than the cream it
+     paints. Measure against the art instead: the cream runs from y 159 to 593 and x 128 to
+     1053 in the 1219 x 679 frame, so the body takes that rectangle and the categories get
+     the whole window to grow in. */
+  position: absolute;
+  top: calc(162px * var(--s, 0));
+  bottom: calc(88px * var(--s, 0));
+  left: calc(130px * var(--s, 0));
+  right: calc(168px * var(--s, 0));
+  /* the overlay is inert while closed, so this layer must not re-enable hits */
+  pointer-events: none;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
 }
+.shop.open .shop-body { pointer-events: auto; }
 .shop-body.hub { display: grid; place-items: center; }
 .shop-body.strip { display: flex; }
 
 /* ---- the six categories ---- */
 .shop-hub {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, var(--tile, 90px));
   grid-auto-rows: min-content;
   align-content: center;
+  justify-content: center;
   justify-items: center;
-  row-gap: clamp(8px, 5%, 26px);
+  column-gap: calc(var(--tile, 90px) * 0.34);
+  row-gap: var(--tile-gap, 10px);
   width: 100%;
   height: 100%;
 }
@@ -1243,7 +1260,7 @@ body.shopping .book-btn { opacity: 0; pointer-events: none; transition: opacity 
   text-align: center;
 }
 .shop-empty img {
-  width: min(74px, 18%);
+  width: min(calc(var(--tile, 90px) * 0.95), 22%);
   opacity: 0.45;
   filter: grayscale(0.5);
   margin-bottom: 2px;

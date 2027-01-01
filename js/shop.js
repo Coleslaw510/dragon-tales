@@ -99,23 +99,27 @@ function layout() {
   if (!r.width || !r.height) return;
   const [t, rt, b, l] = FRAME.slice;
   const s = Math.min(r.width / FRAME.w, r.height / FRAME.h);
+  win.style.setProperty('--s', s);
   win.style.setProperty('--bw-t', t * s + 'px');
   win.style.setProperty('--bw-r', rt * s + 'px');
   win.style.setProperty('--bw-b', b * s + 'px');
   win.style.setProperty('--bw-l', l * s + 'px');
 
-  const innerW = r.width - (l + rt) * s;
-  const innerH = r.height - (t + b) * s;
+  // The body sits on the cream the artist painted (art y 162..591, x 130..1051), which is
+  // taller than the padding box the thick borders leave. Same numbers as .shop-body in CSS.
+  const innerW = r.width - (130 + 168) * s;
+  const innerH = r.height - (162 + 88) * s;
 
   // six category tiles, three across and two down
-  const gap = Math.max(6, innerH * 0.04);
-  const tile = Math.max(46, Math.min((innerW * 0.96) / 3 - 6, (innerH - gap) / 2));
+  const gap = Math.max(6, innerH * 0.035);
+  const tile = Math.max(46, Math.min((innerW * 0.98) / 3 - 8, (innerH - gap) / 2));
+  win.style.setProperty('--tile-gap', gap.toFixed(1) + 'px');
   win.style.setProperty('--tile', tile.toFixed(1) + 'px');
 
   // item cards: the frame art plus the buy pill hanging under it. The card is
   // 1.328 * width tall, the pill adds 0.88/1.963 of a width and pulls itself up
   // by 0.08, so the whole unit is ~1.70 * card width: size from that, not the card.
-  const cardW = Math.max(70, Math.min((innerH - 12) / 1.72, innerW * 0.62));
+  const cardW = Math.max(70, Math.min((innerH - 10) / 1.72, innerW * 0.62));
   win.style.setProperty('--card-w', cardW.toFixed(1) + 'px');
 }
 

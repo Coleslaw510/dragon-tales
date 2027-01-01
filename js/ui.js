@@ -163,6 +163,7 @@ function renderSheet() {
   switch (sheetState.kind) {
     case 'building': html = buildingHTML(g, sheetState.id); break;
     case 'hatchery': html = hatcheryHTML(g, sheetState.id); break;
+    case 'hatchpick': html = hatchPickHTML(g, sheetState.id, sheetState.egg); break;
     case 'dragons': html = dragonsHTML(g); break;
     case 'rush': html = rushHTML(g); break;
     case 'dragon': html = dragonHTML(g, sheetState.id); break;
@@ -313,13 +314,58 @@ function hatcheryHTML(g, id) {
     }
     return `<button class="nest" data-act="egg" data-egg="${egg.id}">
       <img src="art/${sp.egg}.webp" alt="" style="opacity:.92">
-      <span class="nest-timer" data-until="${egg.readyAt}">${formatTime(egg.readyAt - Date.now())}</span></button>`;
+      <span class="nest-timer" data-until="${egg.hatchAt}">${formatTime(egg.hatchAt - Date.now())}</span></button>`;
   }).join('');
 
   return `<h2>Hatchery ${tagFor(def)}</h2>
-    <p class="sub">Three nests. Eggs hatch on their own — tap one when it starts to wiggle.</p>
+    <p class="sub">Three nests. An egg from the mountain waits here on its own hatch timer — tap
+    it when it wiggles to choose which habitat the dragon moves into.</p>
     <div class="nest-grid">${nests}</div>
     <button class="btn wide ghost" data-act="openshop">Eggs are in the Shop</button>`;
+}
+
+// The habitat picker. Hatching used to drop a dragon into whatever habitat happened to be
+// first with room; now the player chooses, and the egg waits in its nest until they do. Every
+// habitat that shares one of the dragon's elements is listed — a full one shows its count and
+// a disabled Place, so "why can't I put it there" answers itself.
+function hatchPickHTML(g, hatchId, eggId) {
+  const hatch = g.building(hatchId);
+  const egg = hatch && hatch.eggs.find((e) => e.id === eggId);
+  if (!egg) return `<h2>Hatch</h2><div class="empty-note">That egg has already hatched.</div>`;
+  const sp = SPECIES[egg.species];
+  const opts = g.habitatsFor(egg.species);
+  const room = opts.filter((o) => o.space > 0);
+  const rows = opts.map((o) => `<div class="row">
+      <img src="art/ui/element_${o.def.element}.webp" alt="" style="width:24px;height:30px;object-fit:contain">
+      <div class="grow">
+        <div class="name">${o.def.name}</div>
+        <div class="meta">${o.used} / ${o.cap} living here${o.space > 0 ? '' : ' · full'}</div>
+      </div>
+      <button class="btn" data-act="place" data-egg="${egg.id}" data-home="${o.b.id}"
+        ${o.space > 0 ? '' : 'disabled'}>Place</button>
+    </div>`).join('');
+
+  // the rows are always drawn, full or not: seeing "2 / 2 · full" explains itself, and it is
+  // better than a picker that silently hides the habitat you were about to build
+  const noHabitat = opts.length
+    ? ''
+    : `<div class="empty-note">No habitat on the island takes
+        ${sp.elements.join(' or ')} yet. Build one from the Shop.</div>`;
+  const noRoom = opts.length && !room.length
+    ? `<div class="empty-note">Every habitat that takes ${sp.short} is full. The egg stays in
+        its nest — nothing is lost.</div>`
+    : '';
+
+  const actions = room.length
+    ? `<button class="btn wide ghost" data-act="backhatch">Keep in Hatchery</button>`
+    : `<button class="btn wide" data-act="goshop">Go to Shop</button>
+       <button class="btn wide ghost" data-act="backhatch">Keep in Hatchery</button>`;
+
+  return `<h2>${sp.name} <span class="tag hatch">ready</span></h2>
+    <p class="sub">${sp.elements.map((e) => e[0].toUpperCase() + e.slice(1)).join(' + ')} ·
+    pick a habitat and it moves in as soon as you place it.</p>
+    ${rows}${noHabitat}${noRoom}
+    ${actions}`;
 }
 
 function dragonsHTML(g) {
@@ -360,7 +406,7 @@ function rushHTML(g) {
     <div class="row">
       <img src="art/${sp.egg}.webp" style="width:40px;height:50px">
       <div class="grow"><div class="name">${sp.name}</div>
-      <div class="meta" data-until="${egg.readyAt}">${formatTime(egg.readyAt - Date.now())} left</div></div>
+      <div class="meta" data-until="${egg.hatchAt}">${formatTime(egg.hatchAt - Date.now())} left</div></div>
     </div>
     <button class="btn wide" data-act="rush" data-egg="${egg.id}" ${g.gems < cost ? 'disabled' : ''}>Finish now · ${cost} gems</button>
     <div style="height:8px"></div>
@@ -593,9 +639,28 @@ function onSheetClick(e) {
   }
 
   if (act === 'hatch') {
-    const d = g.hatchEgg(sheetState.id, Number(t.dataset.egg));
-    if (d) toast(`${SPECIES[d.species].name} hatched!`, `art/${SPECIES[d.species].sprite}.webp`);
+    // a ready egg opens the habitat picker rather than dropping into the first free habitat
+    sheetState = { kind: 'hatchpick', id: sheetState.id, egg: Number(t.dataset.egg) };
     renderSheet();
+    return;
+  }
+
+  if (act === 'place') {
+    const d = g.hatchEgg(sheetState.id, Number(t.dataset.egg), Number(t.dataset.home));
+    if (!d) {
+      toast('That habitat has no room for it');
+      renderSheet();
+      return;
+    }
+    toast(`${SPECIES[d.species].name} hatched!`, `art/${SPECIES[d.species].sprite}.webp`);
+    sheetState = { kind: 'hatchery', id: sheetState.id };
+    renderSheet();
+    return;
+  }
+
+  if (act === 'goshop') {
+    closeSheet();
+    openShop('habitats');
     return;
   }
 

@@ -2,7 +2,7 @@
 
 // Shown in Settings and compared against version.json to warn about a stale cached copy.
 // Bump APP_VERSION whenever you want existing installs to notice an update.
-export const APP_VERSION = '1.14.0';
+export const APP_VERSION = '1.15.0';
 export const BUILD_DATE = '2027-01-01';
 
 // --- world geometry ---
@@ -38,6 +38,23 @@ export const ECON = {
   xpPerFood: 0.06,
   xpPerHatch: 40,
   gemsPerLevel: 4,
+};
+
+// --- rarity, and the two timers every dragon carries ---
+// Breeding and hatching are two separate waits: the mountain takes `breedMs` to make the egg,
+// then the hatchery takes `hatchMs` to hatch it. Both are plain milliseconds and both are
+// written into the save as absolute timestamps, so they keep running while the game is closed.
+//
+// These numbers are deliberately short for the alpha — the whole loop is testable in about a
+// minute. Scale them up for release by editing this one table: nothing else in the game
+// assumes a timer is small, and a species can still override its own pair inline
+// (`breedMs: 4 * 60_000`) if a particular dragon should be the exception.
+export const RARITY = {
+  common:    { breedMs: 15 * 1000, hatchMs: 20 * 1000 },
+  uncommon:  { breedMs: 30 * 1000, hatchMs: 40 * 1000 },
+  rare:      { breedMs: 60 * 1000, hatchMs: 60 * 1000 },
+  epic:      { breedMs: 90 * 1000, hatchMs: 90 * 1000 },
+  legendary: { breedMs: 150 * 1000, hatchMs: 120 * 1000 },
 };
 
 // player level curve
@@ -80,6 +97,7 @@ export const SPECIES = {
     elements: ['plant'],
     bounds: { w: 470, h: 540, cx: 245, bottom: 550 },
     base: { hp: 980, dmg: 205, spd: 74 },
+    rarity: 'common',
   },
   water: {
     key: 'water',
@@ -88,6 +106,7 @@ export const SPECIES = {
     elements: ['water'],
     bounds: { w: 479, h: 539, cx: 249, bottom: 549 },
     base: { hp: 1040, dmg: 190, spd: 88 },
+    rarity: 'common',
   },
   fire: {
     key: 'fire',
@@ -96,6 +115,7 @@ export const SPECIES = {
     elements: ['fire'],
     bounds: { w: 500, h: 524, cx: 250, bottom: 524 },
     base: { hp: 1020, dmg: 230, spd: 80 },
+    rarity: 'common',
   },
   earth: {
     key: 'earth',
@@ -104,6 +124,7 @@ export const SPECIES = {
     elements: ['earth'],
     bounds: { w: 500, h: 508, cx: 250, bottom: 508 },
     base: { hp: 1180, dmg: 180, spd: 62 },
+    rarity: 'common',
   },
   electric: {
     key: 'electric',
@@ -112,6 +133,7 @@ export const SPECIES = {
     elements: ['electric'],
     bounds: { w: 500, h: 531, cx: 250, bottom: 531 },
     base: { hp: 940, dmg: 225, spd: 92 },
+    rarity: 'common',
   },
   ice: {
     key: 'ice',
@@ -120,6 +142,7 @@ export const SPECIES = {
     elements: ['ice'],
     bounds: { w: 500, h: 533, cx: 250, bottom: 533 },
     base: { hp: 1120, dmg: 195, spd: 70 },
+    rarity: 'common',
   },
   metal: {
     key: 'metal',
@@ -128,6 +151,7 @@ export const SPECIES = {
     elements: ['metal'],
     bounds: { w: 500, h: 505, cx: 250, bottom: 505 },
     base: { hp: 1240, dmg: 210, spd: 56 },
+    rarity: 'common',
   },
   air: {
     key: 'air',
@@ -136,6 +160,7 @@ export const SPECIES = {
     elements: ['air'],
     bounds: { w: 500, h: 526, cx: 250, bottom: 526 },
     base: { hp: 900, dmg: 200, spd: 100 },
+    rarity: 'common',
   },
 
   // ---- combinations: breeding only, no habitat of their own ----
@@ -147,6 +172,7 @@ export const SPECIES = {
     bounds: { w: 500, h: 515, cx: 250, bottom: 515 },
     hybrid: true,
     base: { hp: 1090, dmg: 240, spd: 76 },
+    rarity: 'uncommon',
   },
   cactus: {
     key: 'cactus',
@@ -156,6 +182,7 @@ export const SPECIES = {
     bounds: { w: 500, h: 578, cx: 250, bottom: 578 },
     hybrid: true,
     base: { hp: 1180, dmg: 200, spd: 64 },
+    rarity: 'uncommon',
   },
   toaster: {
     key: 'toaster',
@@ -165,6 +192,7 @@ export const SPECIES = {
     bounds: { w: 500, h: 473, cx: 250, bottom: 473 },
     hybrid: true,
     base: { hp: 1230, dmg: 235, spd: 62 },
+    rarity: 'rare',
   },
   icecube: {
     key: 'icecube',
@@ -174,6 +202,7 @@ export const SPECIES = {
     bounds: { w: 500, h: 439, cx: 250, bottom: 439 },
     hybrid: true,
     base: { hp: 1130, dmg: 200, spd: 76 },
+    rarity: 'rare',
   },
   snowman: {
     key: 'snowman',
@@ -183,6 +212,7 @@ export const SPECIES = {
     bounds: { w: 500, h: 494, cx: 250, bottom: 494 },
     hybrid: true,
     base: { hp: 1240, dmg: 190, spd: 60 },
+    rarity: 'rare',
   },
   popcorn: {
     key: 'popcorn',
@@ -192,6 +222,7 @@ export const SPECIES = {
     bounds: { w: 500, h: 527, cx: 250, bottom: 527 },
     hybrid: true,
     base: { hp: 1020, dmg: 225, spd: 92 },
+    rarity: 'rare',
   },
   lavalamp: {
     key: 'lavalamp',
@@ -201,6 +232,7 @@ export const SPECIES = {
     bounds: { w: 491, h: 668, cx: 254, bottom: 677 },
     hybrid: true,
     base: { hp: 1120, dmg: 210, spd: 78 },
+    rarity: 'epic',
   },
   slushie: {
     key: 'slushie',
@@ -210,6 +242,7 @@ export const SPECIES = {
     bounds: { w: 500, h: 547, cx: 250, bottom: 547 },
     hybrid: true,
     base: { hp: 1150, dmg: 195, spd: 74 },
+    rarity: 'rare',
   },
   ducky: {
     key: 'ducky',
@@ -219,6 +252,7 @@ export const SPECIES = {
     bounds: { w: 500, h: 524, cx: 250, bottom: 524 },
     hybrid: true,
     base: { hp: 980, dmg: 200, spd: 96 },
+    rarity: 'uncommon',
   },
   dandelion: {
     key: 'dandelion',
@@ -228,6 +262,7 @@ export const SPECIES = {
     bounds: { w: 500, h: 486, cx: 250, bottom: 487 },
     hybrid: true,
     base: { hp: 960, dmg: 190, spd: 98 },
+    rarity: 'uncommon',
   },
   terrarium: {
     key: 'terrarium',
@@ -237,6 +272,7 @@ export const SPECIES = {
     bounds: { w: 500, h: 577, cx: 250, bottom: 577 },
     hybrid: true,
     base: { hp: 1240, dmg: 185, spd: 58 },
+    rarity: 'rare',
   },
 };
 
@@ -250,6 +286,12 @@ for (const [key, sp] of Object.entries(SPECIES)) {
   sp.portrait = `portrait_${key}`;
   // a dragon added before its alpha has been measured still draws, just a little off
   if (!sp.bounds) sp.bounds = { ...PLACEHOLDER_BOUNDS };
+  // every dragon ends up carrying its own two timers, read off the rarity table above —
+  // a new species only has to say `rarity: 'rare'` to get sensible numbers
+  if (!sp.rarity) sp.rarity = 'common';
+  const r = RARITY[sp.rarity] || RARITY.common;
+  if (sp.breedMs == null) sp.breedMs = r.breedMs;
+  if (sp.hatchMs == null) sp.hatchMs = r.hatchMs;
 }
 
 // the eight sold in the hatchery, in the order they are listed
@@ -466,7 +508,6 @@ export const BUILDINGS = {
   },
 };
 
-export const HATCH_MS = 45 * 1000;      // egg incubation
 
 // initial island layout, in tiles (u, v) — the block's top-left tile. Two rows of two, one
 // row of two, with exactly one empty tile between every pair of neighbours.

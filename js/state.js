@@ -1,11 +1,14 @@
 import {
-  BUILDINGS, SPECIES, START, ECON, HATCH_MS,
+  BUILDINGS, SPECIES, START, ECON,
   xpForLevel, xpForDragon, dragonStats, START_LAYOUT, SAVE_KEY, LEGACY_SAVE_KEYS,
   BASE_SPECIES, combineSpeciesList,
 } from './config.js';
 import { blockFits, blockRect, blocksOverlap, footprintOf } from './grid.js';
 
 const now = () => Date.now();
+// eggs carry `hatchAt`; `readyAt` is the name the field had before breeding and hatching were
+// split, and a save written then is read through here rather than migrated in a hurry
+const eggAt = (e) => (e.hatchAt != null ? e.hatchAt : e.readyAt || 0);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export class Game {
@@ -28,6 +31,8 @@ export class Game {
       dragons: [],
       // every species the player has ever had: a dragon on the island, or an egg in a nest
       discovered: [],
+      // the mountain's own wait: { species, parents, startedAt, finishAt } or null
+      cave: { breeding: null },
       stats: { hatched: 0, collected: 0 },
       flags: {},
     };
@@ -46,7 +51,7 @@ export class Game {
     if (fireHome) g.addDragon('fire', fireHome.id);
     // one egg already incubating so the hatchery has something to do
     const hatch = s.buildings.find((b) => b.type === 'hatchery');
-    if (hatch) g.placeEgg(hatch.id, 'plant', Math.round(HATCH_MS * 0.6));
+    if (hatch) g.placeEgg(hatch.id, 'plant', Math.round(SPECIES.plant.hatchMs * 0.6));
     return g;
   }
 
@@ -87,6 +92,11 @@ export class Game {
       const s = JSON.parse(raw || localStorage.getItem(legacy));
       if (!s || s.v !== 1 || !Array.isArray(s.buildings)) return null;
       if (!s.flags) s.flags = {};
+      if (!s.cave) s.cave = { breeding: null };
+      // timers used to be one field on the egg and nothing at the mountain
+      for (const b of s.buildings) {
+        for (const e of b.eggs || []) if (e.hatchAt == null) e.hatchAt = e.readyAt != null ? e.readyAt : now();
+      }
       const g = new Game(s);
       if (legacy) {
         // the ground changed shape under these buildings: fit them, then write the new save
@@ -351,31 +361,45 @@ export class Game {
     return out;
   }
 
-  placeEgg(hatchId, species, incubateMs = HATCH_MS, slot = null) {
+  // An egg's hatch timer is the species' own `hatchMs`, unless a caller (the starter save, a
+  // test) asks for something else. `hatchAt` is an absolute timestamp, so it survives a reload.
+  placeEgg(hatchId, species, incubateMs = null, slot = null) {
     const hatch = this.building(hatchId);
     if (!hatch) return null;
     const free = this.freeNests(hatch);
     if (!free.length) return null;
     if (slot == null || !free.includes(slot)) slot = free[0];
+    const sp = SPECIES[species];
+    const ms = incubateMs == null ? (sp ? sp.hatchMs : 20000) : incubateMs;
     const t = now();
-    const egg = { id: this.s.nextId++, species, slot, startAt: t, readyAt: t + incubateMs };
+    const egg = { id: this.s.nextId++, species, slot, startAt: t, hatchAt: t + ms };
     hatch.eggs.push(egg);
     this.discover(species);
     this.emit();
     return egg;
   }
 
-  eggReady(egg) { return now() >= egg.readyAt; }
+  eggLeft(egg) { return Math.max(0, eggAt(egg) - now()); }
 
-  hatchEgg(hatchId, eggId) {
+  eggReady(egg) { return now() >= eggAt(egg); }
+
+  // Hatching places the dragon where the player said it should live. `homeId` is the habitat
+  // picked from the hatchery's habitat picker; without one the first matching habitat with room
+  // is used. If nowhere can take it, nothing happens and the egg stays in its nest — an egg is
+  // never lost to a full island.
+  hatchEgg(hatchId, eggId, homeId = null) {
     const hatch = this.building(hatchId);
     if (!hatch) return null;
     const i = hatch.eggs.findIndex((e) => e.id === eggId);
     if (i < 0) return null;
     const egg = hatch.eggs[i];
     if (!this.eggReady(egg)) return null;
+    const home = homeId != null ? this.building(homeId) : null;
+    if (home && !this.canHouse(home, egg.species)) return null;
+    const target = home ? home.id : this.findHome(egg.species);
+    if (!target) return null;
     hatch.eggs.splice(i, 1);
-    const d = this.addDragon(egg.species, this.findHome(egg.species));
+    const d = this.addDragon(egg.species, target);
     this.s.stats.hatched++;
     this.addXp(ECON.xpPerHatch);
     this.emit();
@@ -383,7 +407,7 @@ export class Game {
   }
 
   rushCost(egg) {
-    const left = Math.max(0, (egg.readyAt - now()) / 1000);
+    const left = this.eggLeft(egg) / 1000;
     return Math.max(1, Math.ceil(left * ECON.rushGemPerSecond));
   }
 
@@ -395,9 +419,36 @@ export class Game {
     const cost = this.rushCost(egg);
     if (this.s.gems < cost) return false;
     this.s.gems -= cost;
-    egg.readyAt = now();
+    egg.hatchAt = now();
+    delete egg.readyAt;
     this.emit();
     return true;
+  }
+
+  // ---------- where a dragon can live ----------
+
+  // every habitat that could take this species, in island order. A full one is still listed —
+  // the hatchery shows it with its count and a disabled Place, so the player can see why.
+  habitatsFor(species) {
+    const els = SPECIES[species].elements;
+    return this.s.buildings
+      .filter((b) => {
+        const def = BUILDINGS[b.type];
+        return def.kind === 'habitat' && els.includes(def.element);
+      })
+      .map((b) => {
+        const def = BUILDINGS[b.type];
+        const used = this.dragonsIn(b.id).length;
+        return { b, def, used, cap: def.capacity, space: def.capacity - used };
+      });
+  }
+
+  canHouse(home, species) {
+    const def = BUILDINGS[home.type];
+    return !!def
+      && def.kind === 'habitat'
+      && SPECIES[species].elements.includes(def.element)
+      && this.dragonsIn(home.id).length < def.capacity;
   }
 
   // every base dragon is for sale as an egg: the player always knows which dragon they get
@@ -463,20 +514,77 @@ export class Game {
     return [{ species: win, yours: true, note: els.map(cap).join(' + ') }];
   }
 
+  // ---------- breeding at the mountain ----------
+  //
+  // The mountain is its own wait, not a shortcut into a nest. Breeding resolves the species
+  // straight away — nothing is rolled — and parks it here with two absolute timestamps, so the
+  // countdown is honest whether the game is open, closed, or reloaded halfway through. When it
+  // is done the egg sits at the mountain until the player sends it to a nest, and only then
+  // does that species' (shorter) hatch timer start.
+
+  breeding() { return (this.s.cave && this.s.cave.breeding) || null; }
+
+  breedingReady() {
+    const b = this.breeding();
+    return !!b && now() >= b.finishAt;
+  }
+
+  breedingLeft() {
+    const b = this.breeding();
+    return b ? Math.max(0, b.finishAt - now()) : 0;
+  }
+
+  rushBreedCost() {
+    return Math.max(1, Math.ceil((this.breedingLeft() / 1000) * ECON.rushGemPerSecond));
+  }
+
+  rushBreed() {
+    const b = this.breeding();
+    if (!b || this.breedingReady()) return false;
+    const cost = this.rushBreedCost();
+    if (this.s.gems < cost) return false;
+    this.s.gems -= cost;
+    b.finishAt = now();
+    this.emit();
+    return true;
+  }
+
+  // move the finished egg into a free nest, which starts the hatch timer
+  sendToHatchery() {
+    const b = this.breeding();
+    if (!b) return { ok: false, reason: 'none' };
+    if (!this.breedingReady()) return { ok: false, reason: 'wait' };
+    const hatch = this.hatchery();
+    if (!hatch) return { ok: false, reason: 'no-hatchery' };
+    if (!this.freeNests(hatch).length) return { ok: false, reason: 'full' };
+    const egg = this.placeEgg(hatch.id, b.species, SPECIES[b.species].hatchMs);
+    if (!egg) return { ok: false, reason: 'full' };
+    this.s.cave.breeding = null;
+    this.emit();
+    return { ok: true, egg, species: b.species, hatchId: hatch.id };
+  }
+
   breed(aId, bId) {
     if (aId === bId) return { ok: false, reason: 'same' };
     const a = this.dragon(aId);
     const b = this.dragon(bId);
     if (!a || !b) return { ok: false, reason: 'missing' };
-    const hatch = this.hatchery();
-    if (!hatch) return { ok: false, reason: 'no-hatchery' };
-    if (!this.freeNests(hatch).length) return { ok: false, reason: 'full' };
+    if (!this.hatchery()) return { ok: false, reason: 'no-hatchery' };
+    if (this.breeding()) return { ok: false, reason: 'busy' };
     const species = this.breedResult(a, b);
     if (!species) return { ok: false, reason: 'no-combo' };
-    const egg = this.placeEgg(hatch.id, species, HATCH_MS);
-    this.s.lastEgg = egg.id;
+    const sp = SPECIES[species];
+    const t = now();
+    if (!this.s.cave) this.s.cave = { breeding: null };
+    this.s.cave.breeding = {
+      species,
+      parents: [a.id, b.id],
+      rarity: sp.rarity,
+      startedAt: t,
+      finishAt: t + sp.breedMs,
+    };
     this.emit();
-    return { ok: true, egg, species };
+    return { ok: true, species, finishAt: t + sp.breedMs, ms: sp.breedMs };
   }
 
   // ---------- player progression ----------

@@ -289,6 +289,40 @@ function drawBubble(ctx, cam, x, y, img, scale = 1) {
   ctx.drawImage(img, p.x - is / 2, p.y - is / 2, is, is);
 }
 
+// The mountain's own wait, read off the save's timestamp: a small dark pill while it works,
+// and the finished egg in a white bubble once it is done — the same language the hatchery uses.
+function drawBreedBubble(ctx, cam, x, y, game, t) {
+  const br = game.breeding();
+  if (!br) return;
+  const left = br.finishAt - Date.now();
+  if (left <= 0) {
+    const bob = Math.sin(t * 0.004 + 1) * 4;
+    drawBubble(ctx, cam, x, y + bob / cam.z, IMG[SPECIES[br.species].egg], 0.95);
+    return;
+  }
+  const s = Math.ceil(left / 1000);
+  const text = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const p = cam.toScreen(x, y);
+  const k = Math.min(1.4, Math.max(0.8, cam.z * 1.5));
+  const fs = Math.round(12 * k);
+  ctx.save();
+  ctx.font = `800 ${fs}px ui-rounded, system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const w = ctx.measureText(text).width + fs * 1.5;
+  const h = fs * 1.7;
+  roundRect(ctx, p.x - w / 2, p.y - h / 2, w, h, h / 2);
+  ctx.fillStyle = 'rgba(38,24,12,0.82)';
+  ctx.shadowColor = 'rgba(30,18,8,0.35)';
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetY = 2;
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = '#ffe6ae';
+  ctx.fillText(text, p.x, p.y + 0.5);
+  ctx.restore();
+}
+
 function drawGroundShadow(ctx, cam, x, y, worldW) {
   const p = cam.toScreen(x, y);
   ctx.save();
@@ -342,6 +376,12 @@ export function render(ctx, game, cam, view, t, extras) {
         if (readyEgg && !mode) {
           const bob = Math.sin(t * 0.004 + 2) * 4;
           drawBubble(ctx, cam, r.baseX, r.y - 6 + bob / cam.z, IMG[SPECIES[readyEgg.species].egg], 0.95);
+        }
+        // the mountain shows its own wait: a countdown while it works, the egg when it is done.
+        // The art carries a lot of empty sky above the peak, so this hangs off the rock itself
+        // rather than the top of the sprite box.
+        if (def.kind === 'breeding' && !mode) {
+          drawBreedBubble(ctx, cam, r.baseX, r.y + r.h * 0.16, game, t);
         }
       },
     });

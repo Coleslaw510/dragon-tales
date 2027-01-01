@@ -5,6 +5,12 @@
 // you commit. Nothing here is a slot machine: the pair decides the result and the game
 // says so up front.
 //
+// Breeding is its own wait, separate from hatching. Once the pair is committed the two
+// parents stay on the pedestals and the egg grows in the mountain mouth with a countdown
+// running off `finishAt` — an absolute timestamp, so closing the game does not pause it.
+// When it is ready the egg waits there until it is sent to a hatchery nest, and only then
+// does the shorter hatch timer begin.
+//
 // Art is the set supplied for this screen: art/ui/cave_bg, plate, row_plain, row_gold,
 // btn_gold/blue/green/purple, pill, heart_empty/half/full, heart_medal, heart_swap.
 
@@ -114,11 +120,13 @@ function pair() {
   return a && b ? [a, b] : null;
 }
 
-function eggInNest() {
-  const g = game();
-  const hatch = g.hatchery();
-  if (!hatch || !hatch.eggs) return null;
-  return hatch.eggs.find((e) => e.id === g.s.lastEgg) || null;
+// what the mountain is holding right now, or null
+function breedNow() {
+  const b = game().breeding();
+  if (!b) return null;
+  const spc = sp(b.species);
+  const left = Math.max(0, b.finishAt - Date.now());
+  return { ...b, spc, left, ready: left <= 0 };
 }
 
 // ---------------------------------------------------------------- render
@@ -138,6 +146,9 @@ function tagHTML(side) {
 function render() {
   if (!S.open) return;
   const g = game();
+  // while the mountain is working, the two parents stay where they went in
+  const br = breedNow();
+  if (br) S.sel = [br.parents[0], br.parents[1]];
 
   // dragons on the pedestals
   for (let i = 0; i < 2; i++) {
@@ -177,48 +188,79 @@ function render() {
 
   root.querySelector('.cave-swap').classList.toggle('hidden', picked < 2);
 
-  // actions
-  const hatchery = g.hatchery();
-  const nestFree = hatchery ? g.freeNests(hatchery).length > 0 : false;
-  const p = pair();
-  const breedBtn = root.querySelector('.cave-btn.gold');
-  const combo = p ? g.breedResult(p[0], p[1]) : null;
-  breedBtn.disabled = !p || !nestFree || !combo;
-  breedBtn.querySelector('span').textContent = !hatchery
-    ? 'No hatchery'
-    : !nestFree
-      ? 'Nests full'
-      : !p
-        ? 'Breed'
-        : !combo
-          ? 'No match'
-          : `Breed · ${SPECIES[combo].short}`;
-  root.querySelector('.cave-btn.blue').disabled = !p;
-  // the hint under the dragons doubles as the explanation of a pair that cannot breed
-  const hint = root.querySelector('.cave-hint');
-  hint.textContent = !p
-    ? 'Pick two dragons — the pair decides the egg.'
-    : combo
-      ? `These two lay a ${SPECIES[combo].name}.`
-      : 'No dragon combines these elements yet.';
-
   tick();
 }
 
 // the bits that change on a timer rather than on a tap
 function tick() {
   const g = game();
-  const egg = eggInNest();
+  const br = breedNow();
   const strip = root.querySelector('.cave-egg');
-  if (!egg) { strip.classList.add('hidden'); return; }
-  const spc = sp(egg.species);
-  strip.classList.remove('hidden');
-  const img = strip.querySelector('img.egg');
-  const src = `art/${spc.egg}.webp`;
-  if (img.dataset.src !== src) { img.dataset.src = src; img.src = src; }
-  const left = Math.max(0, egg.readyAt - Date.now());
-  strip.classList.toggle('ready', left <= 0);
-  strip.querySelector('.cave-egg-t b').textContent = left <= 0 ? 'Ready' : fmtLeft(left);
+  const gold = root.querySelector('.cave-btn.gold');
+  const blue = root.querySelector('.cave-btn.blue');
+  const goldTxt = gold.querySelector('span');
+  const blueTxt = blue.querySelector('span');
+  const blueIco = blue.querySelector('img');
+  const hint = root.querySelector('.cave-hint');
+  const hatchery = g.hatchery();
+  const nestFree = hatchery ? g.freeNests(hatchery).length > 0 : false;
+  const p = pair();
+  const combo = p ? g.breedResult(p[0], p[1]) : null;
+
+  // the egg in the mountain mouth, with its own countdown
+  if (!br) {
+    strip.classList.add('hidden');
+  } else {
+    strip.classList.remove('hidden');
+    const img = strip.querySelector('img.egg');
+    const src = `art/${br.spc.egg}.webp`;
+    if (img.dataset.src !== src) { img.dataset.src = src; img.src = src; }
+    strip.classList.toggle('ready', br.ready);
+    strip.querySelector('.cave-egg-t b').textContent = br.ready ? 'Ready' : fmtLeft(br.left);
+  }
+
+  // the two buttons follow the mountain's state: idle -> waiting -> ready
+  if (br && br.ready) {
+    gold.disabled = !nestFree;
+    goldTxt.textContent = nestFree ? 'Send to Hatchery' : 'Nests full';
+    blue.disabled = false;
+    blue.dataset.act = 'openhatch';
+    blueTxt.textContent = 'Open Hatchery';
+    blueIco.src = 'art/ui/heart_medal.webp';
+    hint.textContent = nestFree
+      ? `Your ${br.spc.name} is ready. A nest starts its ${Math.round(br.spc.hatchMs / 1000)}s hatch timer.`
+      : `Your ${br.spc.name} is ready, but every nest is full. Hatch or move one on first.`;
+    return;
+  }
+  if (br) {
+    gold.disabled = true;
+    goldTxt.textContent = `Breeding · ${fmtLeft(br.left)}`;
+    const cost = g.rushBreedCost();
+    blue.disabled = g.gems < cost;
+    blue.dataset.act = 'rushbreed';
+    blueTxt.textContent = `Speed up · ${cost} gems`;
+    blueIco.src = 'art/icon_gem.webp';
+    hint.textContent = `${br.spc.name} is on the way — the pair decided it, nothing was rolled.`;
+    return;
+  }
+
+  gold.disabled = !hatchery || !p || !combo;
+  goldTxt.textContent = !hatchery
+    ? 'No hatchery'
+    : !p
+      ? 'Breed'
+      : !combo
+        ? 'No match'
+        : `Breed · ${SPECIES[combo].short} · ${fmtLeft(SPECIES[combo].breedMs)}`;
+  blue.disabled = !p;
+  blue.dataset.act = 'outcomes';
+  blueTxt.textContent = 'Possible outcomes';
+  blueIco.src = 'art/ui/heart_medal.webp';
+  hint.textContent = !p
+    ? 'Pick two dragons — the pair decides the egg.'
+    : combo
+      ? `These two lay a ${SPECIES[combo].name} in ${fmtLeft(SPECIES[combo].breedMs)}.`
+      : 'No dragon combines these elements yet.';
 }
 
 function fmtLeft(ms) {
@@ -346,8 +388,24 @@ function onClick(e) {
   const g = game();
 
   if (act === 'close') { closeCave(); return; }
+  // the mountain holds one pairing at a time: while it is working, its two parents are in it
+  if ((act === 'pick' || act === 'swap') && g.breeding()) {
+    app.toast?.('The mountain is already at work');
+    return;
+  }
   if (act === 'pick') { showPick(Number(t.dataset.side)); return; }
   if (act === 'outcomes') { if (!pair()) { app.toast?.('Pick two dragons first'); return; } showOutcomes(); return; }
+  if (act === 'rushbreed') {
+    if (!g.rushBreed()) app.toast?.('Not enough gems');
+    render();
+    return;
+  }
+  if (act === 'openhatch') {
+    const hatch = g.hatchery();
+    closeCave();
+    if (hatch) app.openHatchery?.(hatch);
+    return;
+  }
   if (act === 'back') {
     if (S.view === 'detail') { showOutcomes(); } else { modal.classList.add('hidden'); S.view = 'cave'; }
     return;
@@ -373,25 +431,49 @@ function onClick(e) {
     return;
   }
   if (act === 'breed') {
+    const br = breedNow();
+    // the same button starts a breeding and then sends the finished egg on its way
+    if (br) {
+      if (!br.ready) return;
+      const r = g.sendToHatchery();
+      if (r.ok) {
+        app.toast?.(`${sp(r.species).short} egg is in the hatchery · ${fmtLeft(sp(r.species).hatchMs)}`);
+        S.sel = [null, null];
+        render();
+      } else if (r.reason === 'full') {
+        app.toast?.('Every nest is full — hatch one first');
+      }
+      return;
+    }
     const p = pair();
     if (!p) return;
     const r = g.breed(p[0].id, p[1].id);
     if (r.ok) {
-      app.toast?.(`${sp(r.species).short} egg is in the hatchery`);
-      S.sel = [null, null];
+      app.toast?.(`${sp(r.species).short} is on the way · ${fmtLeft(r.ms)}`);
       render();
-    } else if (r.reason === 'full') {
-      app.toast?.('Every nest is full');
+    } else if (r.reason === 'busy') {
+      app.toast?.('The mountain is already at work');
     } else if (r.reason === 'same') {
       app.toast?.('Pick two different dragons');
     } else if (r.reason === 'no-combo') {
       app.toast?.('No dragon combines those elements yet');
+    } else if (r.reason === 'no-hatchery') {
+      app.toast?.('Build a hatchery first');
     }
     return;
   }
   if (act === 'egg') {
-    closeCave();
-    const hatch = g.hatchery();
-    if (hatch) app.openHatchery?.(hatch);
+    // the egg in the mountain mouth: nudge it along, or send it to a nest once it is done
+    const br = breedNow();
+    if (!br) return;
+    if (!br.ready) { app.toast?.(`Still ${fmtLeft(br.left)}`); return; }
+    const r = g.sendToHatchery();
+    if (r.ok) {
+      app.toast?.(`${sp(r.species).short} egg is in the hatchery · ${fmtLeft(sp(r.species).hatchMs)}`);
+      S.sel = [null, null];
+      render();
+    } else if (r.reason === 'full') {
+      app.toast?.('Every nest is full — hatch one first');
+    }
   }
 }

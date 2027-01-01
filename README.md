@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.14.0** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.15.0** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -94,8 +94,8 @@ offline after the first load.
   at a glance without reading a word.
 - **Feeding.** Spend food to level a dragon. Higher level = more coins per second.
 - **Breeding at the mountain, as a scene.** Tapping the Breeding Mountain opens the cave itself:
-  your two parents stand on the stone circles, a heart fills as you pick them, and **Breed** sends
-  the egg to a hatchery nest. No separate menu, no locked slots.
+  your two parents stand on the stone circles, a heart fills as you pick them, and **Breed** starts
+  the mountain's own wait. No separate menu, no locked slots.
 - **Breeding combines, it never rolls.** The egg is the union of both parents' elements, so a fire
   dragon and a metal dragon always lay a Toaster Dragon. The pair decides it, nothing is rolled,
   and breeding never produces a base dragon — those come from eggs. A pair whose elements no
@@ -108,11 +108,26 @@ offline after the first load.
 - **Possible outcomes, before you commit.** The blue button shows the exact egg the pair will lay,
   with both of its elements on the card, and tapping it opens that dragon's stats. The Breed
   button carries the result too, so you never have to open a panel to know.
-- **Eggs and hatching.** One timer per egg, not two: breeding drops the egg straight into a hatchery
-  nest, and the cave shows that same countdown in its mouth so you can follow it from either place.
-  Three nests, each with its own timer. Tap a wiggling egg to welcome the dragon. Every base dragon
-  is sold as an egg in the Shop's Eggs category; the ones your island cannot house yet are locked
-  and name the habitat they need, so nothing hatches homeless and you always know what you are buying.
+- **Breeding and hatching are two waits, not one.** The mountain keeps the egg while it forms —
+  the parents stay on the stone circles, the egg grows in the cave mouth, and a countdown runs both
+  there and over the mountain on the island. Tap **Send to Hatchery** when it is done and it moves
+  into a nest, which is when the second, shorter timer starts. Both are absolute timestamps in the
+  save, so closing the game — or the tab — does not pause either one; a breeding finished overnight
+  is waiting for you with an egg over the mountain.
+- **Rarity decides the two timers.** Every dragon has a rarity — common, uncommon, rare, epic — and
+  each rarity carries its own `breedMs` and `hatchMs`. The eight bases are common (15s to breed,
+  20s to hatch), the four easy combinations uncommon, the six middling ones rare, Lava Lamp epic.
+  Those numbers are short on purpose while the game is an alpha: they all live in one table at the
+  top of `js/config.js`, so scaling them up for release is a single edit, and a species can still
+  override its own pair inline.
+- **A habitat picker, not a guess.** Hatching used to drop a dragon into whatever habitat happened
+  to have room. Now a ready egg opens a small list of every habitat that takes one of its elements,
+  each with its occupancy (`1 / 4`) and a **Place** button — full ones are shown, greyed, and say
+  so. If nothing has room the egg stays in its nest and the sheet offers **Go to Shop** (to build
+  the habitat it needs) and **Keep in Hatchery**. An egg is never lost to a full island.
+- **Three nests, one timer each.** Every base dragon is sold as an egg in the Shop's Eggs category;
+  the ones your island cannot house yet are locked and name the habitat they need, so nothing
+  hatches homeless and you always know what you are buying.
 - **Progress.** XP from collecting, feeding and hatching. Level ups pay out gems.
 - **Plays in landscape or portrait.** Turn the phone and the layout re-flows: in landscape the
   bottom sheet becomes a right-hand panel, the shop and settings buttons stay in the bottom right,
@@ -238,6 +253,10 @@ book and the breeding picker all build their paths from the key, so a new specie
 box measured from its alpha (`w`, `h`, `cx`, `bottom`), which the animator scales and pivots
 around so every dragon reads the same size on screen. Skip it and the dragon still draws, on a
 placeholder box, until you measure the real one.
+
+Give the entry a `rarity` — `common`, `uncommon`, `rare`, `epic` or `legendary` — and it inherits
+that row of the `RARITY` table for its breeding and hatching times. Add `breedMs` / `hatchMs` to
+the entry itself to override them for one dragon.
 
 ---
 

@@ -372,3 +372,7 @@ body.shopping .book-btn { opacity: 0; pointer-events: none; transition: opacity 
   font-weight: 700;
   color: #8a6a44;
 }
+/* Same rule as .shop-body: the overlay is inert while closed, so the chrome must not put an
+   invisible close button back in the top-right corner, where a right-hand sheet keeps its own
+   controls. Only an open shop's chrome is clickable. */
+.shop:not(.open) .shop-chrome > * { pointer-events: none; }

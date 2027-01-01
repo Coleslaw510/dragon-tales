@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.10.0** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.10.1** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -60,6 +60,11 @@ offline after the first load.
 - **Elements are sets, not labels.** A dragon belongs to one or two elements. Combinations have no
   habitat of their own — they live in any habitat that shares one of their elements, so the Ice
   Cube Dragon is at home in either a Water or an Ice habitat.
+- **Elements are painted, not spelled.** Each of the eight elements has its own little banner —
+  a flame, a mountain, a droplet, a leaf, a swirl, a gear, a snowflake, a bolt — and that banner
+  is what a dragon's elements look like on the dragon card, in the breeding list and in the
+  outcomes panel. A two-element dragon shows two banners side by side, so you can read a dragon
+  at a glance without reading a word.
 - **Feeding.** Spend food to level a dragon. Higher level = more coins per second.
 - **Breeding at the mountain, as a scene.** Tapping the Breeding Mountain opens the cave itself:
   your two parents stand on the stone circles, a heart fills as you pick them, and **Breed** sends

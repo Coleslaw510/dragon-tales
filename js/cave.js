@@ -260,7 +260,6 @@ function outcomeCard(o) {
       <span class="oc-pic"><img src="art/dragon_${o.species}.webp" alt="" /></span>
       <span class="oc-txt">
         <b>${s.name}</b>
-        <i>${o.note}</i>
         <span class="row-tags">${elChips(s)}</span>
       </span>
       <span class="oc-flag">${o.yours ? 'Your egg' : 'Possible'}</span>

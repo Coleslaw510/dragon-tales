@@ -53,6 +53,16 @@ const MANIFEST = {
   icon_gem: 'art/icon_gem.webp',
   icon_food: 'art/icon_food.webp',
 
+  // the eight element banners, drawn wherever a dragon's elements are shown
+  element_plant: 'art/ui/element_plant.webp',
+  element_water: 'art/ui/element_water.webp',
+  element_fire: 'art/ui/element_fire.webp',
+  element_earth: 'art/ui/element_earth.webp',
+  element_electric: 'art/ui/element_electric.webp',
+  element_ice: 'art/ui/element_ice.webp',
+  element_metal: 'art/ui/element_metal.webp',
+  element_air: 'art/ui/element_air.webp',
+
   // breeding cave
   cave_bg: 'art/ui/cave_bg.webp',
   plate: 'art/ui/plate.webp',

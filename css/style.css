@@ -692,17 +692,14 @@ html, body {
   color: #6b3f11;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
 }
-.ds-el {
-  font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
-  padding: 4px 8px; border-radius: 7px; color: #fff; background: var(--leaf);
+/* an element is shown as its painted banner, never as a word */
+.el-ico {
+  display: block;
+  width: auto;
+  height: 26px;
+  filter: drop-shadow(0 1px 1px rgba(70, 38, 10, 0.3));
 }
-.ds-el.water { background: #3d9ad0; }
-.ds-el.fire { background: #e2622f; }
-.ds-el.earth { background: #9c6b3f; }
-.ds-el.electric { background: #e8b62c; }
-.ds-el.ice { background: #46a8d8; }
-.ds-el.metal { background: #8d95a3; }
-.ds-el.air { background: #4fae9d; }
+.ds-el { height: 40px; }
 
 /* a combination dragon belongs to two elements at once */
 .ds-els { display: inline-flex; gap: 4px; }
@@ -1616,26 +1613,9 @@ body.shopping .book-btn { opacity: 0; pointer-events: none; transition: opacity 
 .cave-row .row-txt i { font-size: 11.5px; font-style: normal; color: #7a6250; }
 .cave-row .row-tag { flex: 0 0 auto; }
 
-.row-tag {
-  display: inline-block;
-  font-size: 9.5px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  padding: 3px 7px;
-  border-radius: 999px;
-  color: #fff;
-  background: #6fb03f;
-}
-.row-tag.water { background: #3d9ad0; }
-.row-tag.fire { background: #e2622f; }
-.row-tag.earth { background: #9c6b3f; }
-.row-tag.electric { background: #e8b62c; }
-.row-tag.ice { background: #46a8d8; }
-.row-tag.metal { background: #8d95a3; }
-.row-tag.air { background: #4fae9d; }
+.row-tag { height: 26px; }
 
-.row-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; flex: 0 0 auto; }
+.row-tags { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px; flex: 0 0 auto; }
 .cave-row .row-tags { justify-content: flex-end; }
 
 .cave-outcomes { display: flex; flex-direction: column; gap: 8px; }

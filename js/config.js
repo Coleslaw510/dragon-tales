@@ -2,7 +2,7 @@
 
 // Shown in Settings and compared against version.json to warn about a stale cached copy.
 // Bump APP_VERSION whenever you want existing installs to notice an update.
-export const APP_VERSION = '1.10.0';
+export const APP_VERSION = '1.10.1';
 export const BUILD_DATE = '2027-01-01';
 
 // --- world geometry ---

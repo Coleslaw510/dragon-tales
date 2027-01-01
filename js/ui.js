@@ -165,9 +165,11 @@ function renderSheet() {
   liveUpdate();
 }
 
-// one chip per element, so a combination dragon shows both of its halves
+// one banner per element, so a combination dragon shows both of its halves
 export function elChips(sp, cls = 'row-tag') {
-  return sp.elements.map((e) => `<span class="${cls} ${e}">${e}</span>`).join('');
+  return sp.elements
+    .map((e) => `<img class="el-ico ${cls}" src="art/ui/element_${e}.webp" alt="${e}">`)
+    .join('');
 }
 
 function tagFor(def) {

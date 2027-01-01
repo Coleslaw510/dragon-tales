@@ -2,8 +2,8 @@
 
 // Shown in Settings and compared against version.json to warn about a stale cached copy.
 // Bump APP_VERSION whenever you want existing installs to notice an update.
-export const APP_VERSION = '1.9.2';
-export const BUILD_DATE = '2026-12-31';
+export const APP_VERSION = '1.10.0';
+export const BUILD_DATE = '2027-01-01';
 
 // --- world geometry ---
 // The island sprite is drawn at `size` world units. Raising `size` makes the island
@@ -202,34 +202,110 @@ export const SPECIES = {
     hybrid: true,
     base: { hp: 1240, dmg: 190, spd: 60 },
   },
+  popcorn: {
+    key: 'popcorn',
+    name: 'Popcorn Dragon',
+    short: 'Popcorn',
+    sprite: 'dragon_popcorn',
+    egg: 'egg_popcorn',
+    elements: ['fire', 'air'],
+    portrait: 'portrait_popcorn',
+    hybrid: true,
+    base: { hp: 1020, dmg: 225, spd: 92 },
+  },
+  lavalamp: {
+    key: 'lavalamp',
+    name: 'Lava Lamp Dragon',
+    short: 'Lava Lamp',
+    sprite: 'dragon_lavalamp',
+    egg: 'egg_lavalamp',
+    elements: ['fire', 'water'],
+    portrait: 'portrait_lavalamp',
+    hybrid: true,
+    base: { hp: 1120, dmg: 210, spd: 78 },
+  },
+  slushie: {
+    key: 'slushie',
+    name: 'Slushie Dragon',
+    short: 'Slushie',
+    sprite: 'dragon_slushie',
+    egg: 'egg_slushie',
+    elements: ['water', 'ice'],
+    portrait: 'portrait_slushie',
+    hybrid: true,
+    base: { hp: 1150, dmg: 195, spd: 74 },
+  },
+  ducky: {
+    key: 'ducky',
+    name: 'Rubber Ducky Dragon',
+    short: 'Ducky',
+    sprite: 'dragon_ducky',
+    egg: 'egg_ducky',
+    elements: ['water', 'air'],
+    portrait: 'portrait_ducky',
+    hybrid: true,
+    base: { hp: 980, dmg: 200, spd: 96 },
+  },
+  dandelion: {
+    key: 'dandelion',
+    name: 'Dandelion Dragon',
+    short: 'Dandelion',
+    sprite: 'dragon_dandelion',
+    egg: 'egg_dandelion',
+    elements: ['plant', 'air'],
+    portrait: 'portrait_dandelion',
+    hybrid: true,
+    base: { hp: 960, dmg: 190, spd: 98 },
+  },
+  terrarium: {
+    key: 'terrarium',
+    name: 'Terrarium Dragon',
+    short: 'Terrarium',
+    sprite: 'dragon_terrarium',
+    egg: 'egg_terrarium',
+    elements: ['earth', 'plant'],
+    portrait: 'portrait_terrarium',
+    hybrid: true,
+    base: { hp: 1240, dmg: 185, spd: 58 },
+  },
 };
 
 // the eight sold in the hatchery, in the order they are listed
 export const BASE_SPECIES = Object.keys(SPECIES).filter((k) => !SPECIES[k].hybrid);
 
-// the species whose elements are exactly this set, if one exists
-export function speciesForElements(els) {
+// every species whose elements are exactly this set, in the order they are listed above.
+// Two dragons can share one pair (ice cube and slushie are both ice + water), so this is a
+// list, not a single answer.
+export function speciesListForElements(els) {
   const want = [...els].sort().join('+');
-  for (const k of Object.keys(SPECIES)) {
-    if ([...SPECIES[k].elements].sort().join('+') === want) return k;
-  }
-  return null;
+  return Object.keys(SPECIES).filter((k) => [...SPECIES[k].elements].sort().join('+') === want);
 }
 
-// the combination a pair of species breeds into: the union of their elements, never a base
-export function combineSpecies(a, b) {
+// the species whose elements are exactly this set, if one exists
+export function speciesForElements(els) {
+  return speciesListForElements(els)[0] || null;
+}
+
+// every combination a pair of species can breed into: the union of their elements, never a
+// base dragon. Usually one dragon, occasionally two or more.
+export function combineSpeciesList(a, b) {
   const union = [...new Set([...SPECIES[a].elements, ...SPECIES[b].elements])];
-  if (union.length < 2) return null; // a single element would be a base dragon
-  const exact = speciesForElements(union);
-  if (exact) return exact;
+  if (union.length < 2) return []; // a single element would be a base dragon
+  const exact = speciesListForElements(union);
+  if (exact.length) return exact;
   // once dragons carry three or more elements, fall back to the first combination that
   // fits inside the union, so a wide pair still produces something real
   for (const k of Object.keys(SPECIES)) {
     const sp = SPECIES[k];
     if (!sp.hybrid || sp.elements.length !== 2) continue;
-    if (sp.elements.every((e) => union.includes(e))) return k;
+    if (sp.elements.every((e) => union.includes(e))) return [k];
   }
-  return null;
+  return [];
+}
+
+// the first combination a pair breeds into, for callers that only need one answer
+export function combineSpecies(a, b) {
+  return combineSpeciesList(a, b)[0] || null;
 }
 
 export const BUILDINGS = {

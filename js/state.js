@@ -1,7 +1,7 @@
 import {
   BUILDINGS, SPECIES, START, ECON, HATCH_MS,
   xpForLevel, xpForDragon, dragonStats, START_LAYOUT, SAVE_KEY,
-  BASE_SPECIES, combineSpecies,
+  BASE_SPECIES, combineSpeciesList,
 } from './config.js';
 import { blockCenter, blockFits, blocksOverlap } from './grid.js';
 
@@ -364,8 +364,23 @@ export class Game {
   }
 
   // the combination the pair breeds into, or null when no dragon joins those elements yet
+  // A pair can carry more than one dragon (ice cube and slushie are both ice + water), so
+  // nothing is rolled here either: the pair gives the first of them you do not own yet.
+  // That makes the second dragon on a pair reachable, and once you own both you get the
+  // first one again — still the same answer every time you look at that pair.
   breedResult(a, b) {
-    return combineSpecies(a.species, b.species);
+    const list = combineSpeciesList(a.species, b.species);
+    if (!list.length) return null;
+    if (list.length === 1) return list[0];
+    const owned = this.ownedSpecies();
+    return list.find((k) => !owned.has(k)) || list[0];
+  }
+
+  // every species the player already has: dragons on the island plus eggs in the nests
+  ownedSpecies() {
+    const out = new Set(this.s.dragons.map((d) => d.species));
+    for (const b of this.s.buildings) for (const e of b.eggs || []) out.add(e.species);
+    return out;
   }
 
   // What a pair lays. The pair decides it — nothing is rolled — so this is the whole truth

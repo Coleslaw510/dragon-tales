@@ -28,6 +28,12 @@ const HERO = {
   toaster: { img: 'dragon_toaster', w: 500, h: 473, cx: 250, bottom: 473 },
   icecube: { img: 'dragon_icecube', w: 500, h: 439, cx: 250, bottom: 439 },
   snowman: { img: 'dragon_snowman', w: 500, h: 494, cx: 250, bottom: 494 },
+  popcorn: { img: 'dragon_popcorn', w: 500, h: 527, cx: 250, bottom: 527 },
+  lavalamp: { img: 'dragon_lavalamp', w: 491, h: 668, cx: 254, bottom: 677 },
+  slushie: { img: 'dragon_slushie', w: 500, h: 547, cx: 250, bottom: 547 },
+  ducky: { img: 'dragon_ducky', w: 500, h: 524, cx: 250, bottom: 524 },
+  dandelion: { img: 'dragon_dandelion', w: 500, h: 486, cx: 250, bottom: 487 },
+  terrarium: { img: 'dragon_terrarium', w: 500, h: 577, cx: 250, bottom: 577 },
 };
 
 const DEG = Math.PI / 180;

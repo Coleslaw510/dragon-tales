@@ -81,7 +81,7 @@
    navigates to a cache-busting URL so the fresh copy is fetched. Guarded so a bad
    version.json cannot trap the player in a reload loop. */
 (function () {
-  var BUILD = '1.9.2';
+  var BUILD = '1.10.0';
   function isNewer(a, b) {
     var pa = String(a).split('.'), pb = String(b).split('.');
     for (var i = 0; i < 3; i++) {

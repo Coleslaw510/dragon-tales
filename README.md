@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.9.2** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.10.0** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -45,10 +45,12 @@ offline after the first load.
   button; the back arrow returns to the categories, the painted red X closes the shop. There is
   nothing on the island that sells you anything, and nothing opens on its own. Decorations,
   Resources and Specials are honestly empty for now rather than hidden — they say so when opened.
-- **Thirteen dragons, all animated.** Eight base dragons — Sprout (plant), Tide (water), Ember
-  (fire), Stone (earth), Volt (electric), Frost (ice), Steel (metal), Gale (air) — plus five
+- **Nineteen dragons, all animated.** Eight base dragons — Sprout (plant), Tide (water), Ember
+  (fire), Stone (earth), Volt (electric), Frost (ice), Steel (metal), Gale (air) — plus eleven
   combinations you can only breed: Campfire (fire + plant), Cactus (earth + plant), Toaster (metal
-  + fire), Ice Cube (ice + water) and Snowman (ice + earth). Each is drawn from one painted sprite
+  + fire), Ice Cube (ice + water), Snowman (ice + earth), Popcorn (fire + air), Lava Lamp (fire +
+  water), Slushie (water + ice), Rubber Ducky (water + air), Dandelion (plant + air) and Terrarium
+  (earth + plant). Each is drawn from one painted sprite
   and brought to life with transforms only: a breathing idle
   with a slow sway, a hopping waddle across the plot with squash on take-off and landing, a lean
   into the direction of travel, and a soft shadow that stays on the floor and shrinks as the
@@ -67,6 +69,10 @@ offline after the first load.
   and breeding never produces a base dragon — those come from eggs. A pair whose elements no
   dragon joins yet simply says so, and waits: the cave names the missing combination instead of
   offering a bad bet.
+- **Two dragons on one pair is not a gamble.** Ice Cube and Slushie are both ice + water, Cactus
+  and Terrarium both earth + plant. The pair gives the first of them you do not own yet, so the
+  second dragon on a pair is reachable, and once you own both you get the first one back. Still
+  no rolling: the mountain shows the same answer every time you look at that pair.
 - **Possible outcomes, before you commit.** The blue button shows the exact egg the pair will lay,
   with both of its elements on the card, and tapping it opens that dragon's stats. The Breed
   button carries the result too, so you never have to open a panel to know.

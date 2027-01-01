@@ -8,7 +8,7 @@
 // Art is the set supplied for this screen: art/ui/cave_bg, plate, row_plain, row_gold,
 // btn_gold/blue/green/purple, pill, heart_empty/half/full, heart_medal, heart_swap.
 
-import { SPECIES, combineSpecies } from './config.js';
+import { SPECIES, combineSpeciesList } from './config.js';
 import { elChips } from './ui.js';
 
 const $ = (s) => document.querySelector(s);
@@ -29,6 +29,7 @@ const S = {
 
 const game = () => app.game;
 const sp = (k) => SPECIES[k];
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // ---------------------------------------------------------------- markup
 
@@ -180,7 +181,7 @@ function render() {
   const nestFree = hatchery ? g.freeNests(hatchery).length > 0 : false;
   const p = pair();
   const breedBtn = root.querySelector('.cave-btn.gold');
-  const combo = p ? combineSpecies(p[0].species, p[1].species) : null;
+  const combo = p ? g.breedResult(p[0], p[1]) : null;
   breedBtn.disabled = !p || !nestFree || !combo;
   breedBtn.querySelector('span').textContent = !hatchery
     ? 'No hatchery'
@@ -271,9 +272,19 @@ function outcomesHTML() {
   if (!p) return `<div class="cave-empty">Pick both parents to see what they lay.</div>`;
   const list = game().breedingOutcomes(p[0], p[1]);
   if (!list.length) return noComboHTML(p[0], p[1]);
+  // two dragons can share one pair (ice cube and slushie are both ice + water); say so
+  // rather than let the second one look unreachable
+  const all = combineSpeciesList(p[0].species, p[1].species);
+  const names = all.map((k) => SPECIES[k].short);
+  const shared = all.length > 1
+    ? `<p class="cave-note">${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}
+      ${names.length === 2 ? 'are both' : 'are all'}
+      ${SPECIES[list[0].species].elements.map(cap).join(' + ')}. The pair gives them in order,
+      so you get the first one you do not own yet.</p>`
+    : '';
   return `<div class="cave-outcomes">${list.map(outcomeCard).join('')}</div>
     <p class="cave-note">The egg is both parents' elements combined — the pair decides it,
-    nothing is rolled, and breeding never lays a base dragon.</p>`;
+    nothing is rolled, and breeding never lays a base dragon.</p>${shared}`;
 }
 
 // the honest answer when no dragon joins these two elements yet

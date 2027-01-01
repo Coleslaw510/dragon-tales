@@ -48,12 +48,32 @@ export function spriteRectAt(type, baseX, baseY) {
   return { x: baseX - size.w / 2, y: baseY - def.anchorY * size.h, w: size.w, h: size.h };
 }
 
+// The island reads best with every building facing down-right. Most of the art was painted
+// facing down-left, so those sprites are mirrored on their own vertical axis at draw time —
+// the same front-facing art, no hidden side ever exposed. Art that already faces down-right
+// (the Breeding Mountain) sets flip: false and is drawn as painted. Nest anchors follow.
 export function nestWorldPos(b, def, nest) {
   const r = buildingSpriteRect(b, def);
+  const nx = def.flip === false ? nest.x : 1 - nest.x;
   return {
-    x: r.x + nest.x * r.w,
+    x: r.x + nx * r.w,
     y: r.y + nest.y * r.h,
   };
+}
+
+// draw a building sprite, mirrored, anchored at its base
+export function drawBuildingSprite(ctx, def, wx, wy, cam) {
+  const img = IMG[def.sprite];
+  if (!img) return;
+  const w = buildingWidth(def) * cam.z;
+  const h = (w * img.height) / img.width;
+  const p = cam.toScreen(wx, wy);
+  const flip = def.flip !== false;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  if (flip) ctx.scale(-1, 1);
+  ctx.drawImage(img, -w / 2, -def.anchorY * h, w, h);
+  ctx.restore();
 }
 
 // `mate` is the dragon's index within its habitat (0 for the first one) and `mates` the
@@ -322,7 +342,7 @@ export function render(ctx, game, cam, view, t, extras) {
     items.push({
       y: r.baseY,
       draw: () => {
-        drawSprite(ctx, IMG[def.sprite], r.baseX, r.baseY, buildingWidth(def), def.anchorY, cam);
+        drawBuildingSprite(ctx, def, r.baseX, r.baseY, cam);
         if (def.kind === 'hatchery') {
           for (const egg of b.eggs) {
             const nest = def.nests[egg.slot] || def.nests[0];
@@ -377,7 +397,7 @@ export function render(ctx, game, cam, view, t, extras) {
     const ok = game.canPlace(mode.type, ghost.u, ghost.v);
     ctx.save();
     ctx.globalAlpha = 0.62;
-    drawSprite(ctx, IMG[def.sprite], c.x, c.y, buildingWidth(def), def.anchorY, cam);
+    drawBuildingSprite(ctx, def, c.x, c.y, cam);
     ctx.restore();
     strokeDiamond(
       ctx, cam, c.x, c.y, def.cells, def.cells / 2,
@@ -404,7 +424,7 @@ export function render(ctx, game, cam, view, t, extras) {
     ctx.shadowColor = 'rgba(30,18,6,0.35)';
     ctx.shadowBlur = 18;
     ctx.shadowOffsetY = 10;
-    drawSprite(ctx, IMG[def.sprite], drag.x, drag.y - lift, buildingWidth(def), def.anchorY, cam);
+    drawBuildingSprite(ctx, def, drag.x, drag.y - lift, cam);
     ctx.restore();
   }
 

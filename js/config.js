@@ -2,7 +2,7 @@
 
 // Shown in Settings and compared against version.json to warn about a stale cached copy.
 // Bump APP_VERSION whenever you want existing installs to notice an update.
-export const APP_VERSION = '1.4.1';
+export const APP_VERSION = '1.5.0';
 export const BUILD_DATE = '2026-12-31';
 
 // --- world geometry ---
@@ -119,10 +119,11 @@ export const BUILDINGS = {
     unique: true,
     max: 1,
     desc: 'Nests where eggs wait to hatch. Tap a nest to welcome a new dragon.',
+    // measured on the art: the three woven baskets on the porch
     nests: [
-      { x: 0.486, y: 0.800 },
-      { x: 0.671, y: 0.720 },
-      { x: 0.821, y: 0.655 },
+      { x: 0.372, y: 0.788 },
+      { x: 0.632, y: 0.735 },
+      { x: 0.775, y: 0.658 },
     ],
   },
   farm: {
@@ -136,6 +137,20 @@ export const BUILDINGS = {
     max: 8,
     produce: { res: 'food', rate: 1.1, cap: 90 },
     desc: 'Grows dragon food. Tap to harvest.',
+  },
+  breeding: {
+    key: 'breeding',
+    name: 'Breeding Mountain',
+    kind: 'breeding',
+    sprite: 'building_breeding',
+    artScale: 1.22, // a landmark, so it reads bigger than a habitat
+    flip: false, // this art already faces down-right, so it is not mirrored
+    cells: 4, // tiles across; a building is 4 x 2 tiles
+    anchorY: 0.85,
+    cost: 0,
+    unique: true,
+    max: 1,
+    desc: 'Pair two dragons here and they lay an egg in the hatchery.',
   },
   habitat_plant: {
     key: 'habitat_plant',
@@ -207,6 +222,7 @@ export const BREED_MS = 20 * 1000;      // how long two dragons are busy
 // initial island layout, in grid cells (u, v) — the block's top-left cell
 export const START_LAYOUT = [
   { type: 'hatchery', u: -2, v: -1 },
+  { type: 'breeding', u: 5, v: -1 },
   { type: 'farm', u: 2, v: -3 },
   { type: 'habitat_plant', u: -6, v: 1 },
   { type: 'habitat_water', u: -1, v: 2 },

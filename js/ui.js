@@ -351,9 +351,7 @@ function hatcheryHTML(g, id) {
   return `<h2>Hatchery ${tagFor(def)}</h2>
     <p class="sub">Three nests. Eggs hatch on their own — tap one when it starts to wiggle.</p>
     <div class="nest-grid">${nests}</div>
-    <button class="btn wide" data-act="breed">Breed two dragons</button>
-    <div style="height:8px"></div>
-    <p class="sub" style="margin-bottom:8px">Buy an egg for any habitat you own — you always know what hatches.</p>
+    <p class="sub" style="margin-bottom:8px">Breed two dragons at the Breeding Mountain, or buy an egg for any habitat you own — you always know what hatches.</p>
     <div class="egg-shop">${eggShopHTML(g)}</div>`;
 }
 
@@ -745,6 +743,12 @@ function liveUpdate() {
 
 export function openBuildingSheet(b) {
   const def = BUILDINGS[b.type];
+  // the mountain is the place dragons breed; everything else opens its own sheet
+  if (def.kind === 'breeding') {
+    sheetState = { kind: 'breed', sel: [] };
+    presentSheet();
+    return;
+  }
   openSheet(def.kind === 'hatchery' ? 'hatchery' : 'building', b.id);
 }
 

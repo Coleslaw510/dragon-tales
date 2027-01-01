@@ -43,6 +43,22 @@ export class Game {
     return g;
   }
 
+  // older saves predate the Breeding Mountain; drop one in the first free spot
+  ensureBreedingMountain() {
+    if (this.s.buildings.some((b) => b.type === 'breeding')) return false;
+    const spots = [[5, -1], [5, -3], [-6, -3], [6, 1], [0, -5], [-3, 4], [3, 3], [-8, -1]];
+    for (const [u, v] of spots) {
+      if (!this.canPlace('breeding', u, v)) continue;
+      const b = this.addBuilding('breeding', u, v);
+      if (b) {
+        b.lastTick = now();
+        this.save();
+        return true;
+      }
+    }
+    return false;
+  }
+
   // ---------- persistence ----------
 
   static load() {
@@ -52,7 +68,10 @@ export class Game {
       const s = JSON.parse(raw);
       if (!s || s.v !== 1 || !Array.isArray(s.buildings)) return null;
       if (!s.flags) s.flags = {};
-      return new Game(s);
+      const g = new Game(s);
+      // saves from before the Breeding Mountain existed get one for free
+      g.ensureBreedingMountain();
+      return g;
     } catch (e) {
       console.warn('save unreadable, starting fresh', e);
       return null;

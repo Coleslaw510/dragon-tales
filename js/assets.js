@@ -2,6 +2,7 @@ const MANIFEST = {
   island: 'art/island.webp',
   building_hatchery: 'art/building_hatchery.webp',
   building_farm: 'art/building_farm.webp',
+  building_breeding: 'art/building_breeding.webp',
   habitat_plant: 'art/habitat_plant.webp',
   habitat_water: 'art/habitat_water.webp',
   habitat_fire: 'art/habitat_fire.webp',

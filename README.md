@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.4.1** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.5.0** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -28,13 +28,14 @@ offline after the first load.
 - **Move anything, anytime.** Press and hold a building and it lifts under your finger — drag it
   anywhere legal and let go to drop it. Drag to the screen edge and the island scrolls with you.
   No "move" menu, no confirmation, no cost.
-- **Six buildings.** Hatchery, Farm, and one habitat per element — Grove (plant), Tide (water),
-  Ember (fire), Stone (earth). Every habitat covers the same 4 x 2 tiles and is drawn at the same
-  plot size, so the grid reads evenly however you lay the island out. Tapping a habitat opens a
-  bar along the bottom with the dragons living there and a collect button — the island stays in
-  view, no full-screen panel. Tap a portrait for the dragon's card; the dragons walking around the
-  island are decoration and never swallow a tap meant for the habitat behind them. Build more from
-  the Build button.
+- **Seven buildings.** Hatchery, Breeding Mountain, Farm, and one habitat per element — Grove
+  (plant), Tide (water), Ember (fire), Stone (earth). Every habitat covers the same 4 x 2 tiles and
+  is drawn at the same plot size, so the grid reads evenly however you lay the island out. Tapping
+  a habitat opens a bar along the bottom with the dragons living there and a collect button — the
+  island stays in view, no full-screen panel. Tap a portrait for the dragon's card; the dragons
+  walking around the island are decoration and never swallow a tap meant for the habitat behind
+  them. Build more from the Build button. Every building faces down and to the right; buildings
+  are drawn mirrored in code (`def.flip`), so the painted art is untouched and no side is invented.
 - **Four species, all animated.** Sprout (plant), Tide (water), Ember (fire) and Stone (earth),
   each drawn from one painted sprite and brought to life with transforms only: a breathing idle
   with a slow sway, a hopping waddle across the plot with squash on take-off and landing, a lean
@@ -43,9 +44,10 @@ offline after the first load.
   the habitat behind it. Two dragons in one habitat take a near lane and a far one so they never
   walk through each other. They make the habitat produce coins faster as they level up.
 - **Feeding.** Spend food to level a dragon. Higher level = more coins per second.
-- **Breeding that isn't a slot machine.** Pick two dragons and the result is shown *before* you
-  commit: same species breed true, different species produce the **stronger** dragon's element.
-  No random pulls, no loot boxes.
+- **Breeding that isn't a slot machine.** Tap the Breeding Mountain, pick two dragons, and the
+  result is shown *before* you commit: same species breed true, different species produce the
+  **stronger** dragon's element. The pair works for 20 seconds, then the egg appears in a hatchery
+  nest. No random pulls, no loot boxes.
 - **Eggs and hatching.** Three nests in the hatchery, each with its own timer. Tap a wiggling egg to
   welcome the dragon. The hatchery also sells eggs by element — one button per habitat you own, so
   you always know exactly what hatches.
@@ -137,7 +139,9 @@ Everything you'd want to tweak lives in `js/config.js`:
 - `BUILD_W` — how big buildings look relative to the island
 - `ISLAND.diamond` — the buildable area, measured off the painted island
 - `ECON` — feed cost, egg price, xp rates, gems per level
-- `BUILDINGS` — costs, production rates, capacities, nest positions
+- `BUILDINGS` — costs, production rates, capacities, nest positions, `artScale` and `flip`
+- `START_LAYOUT` — the plots a fresh save starts with; old saves get a missing Breeding Mountain
+  added on load
 - `HATCH_MS` — incubation time (currently 45s, deliberately short for testing)
 - `SAVE_KEY` — bump this to reset everyone's save after a layout change (v2 wiped the alpha 1.0.0
   saves, since the island grew)
@@ -174,7 +178,10 @@ No balance number is hardcoded anywhere else.
 
 All sprites were generated for this project and are stored as alpha WebP. The island is cut out of
 its painted sky so it can float over a live gradient; buildings and dragons are drawn from a matched
-3/4 camera angle so they sit on the island correctly.
+3/4 camera angle so they sit on the island correctly. Buildings are painted facing down-left and
+mirrored horizontally at draw time so the island reads as facing down-right; art that already faces
+down-right (the Breeding Mountain) sets `flip: false` and is drawn as painted. Nest and dragon
+stand positions are stored in unmirrored art coordinates and mirrored with the sprite.
 
 See [docs/ART-BRIEF.md](docs/ART-BRIEF.md) for the style and camera conventions used.
 

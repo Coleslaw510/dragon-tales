@@ -1,6 +1,7 @@
 import { BUILDINGS, SPECIES, ECON, APP_VERSION, BUILD_DATE } from './config.js';
 import { IMG } from './assets.js';
 import { formatNum, formatTime } from './state.js';
+import { openCave } from './cave.js';
 
 let app = null;
 let sheetState = null; // { kind, id, ... }
@@ -212,7 +213,6 @@ function renderSheet() {
     case 'building': html = buildingHTML(g, sheetState.id); break;
     case 'hatchery': html = hatcheryHTML(g, sheetState.id); break;
     case 'dragons': html = dragonsHTML(g); break;
-    case 'breed': html = breedHTML(g); break;
     case 'rush': html = rushHTML(g); break;
     case 'dragon': html = dragonHTML(g, sheetState.id); break;
     case 'settings': html = settingsHTML(); break;
@@ -387,40 +387,6 @@ function dragonsHTML(g) {
   return `<h2>Dragons <span class="tag">${ds.length}</span></h2>
     <p class="sub">Tap a dragon for its card — feed it there to raise its level.</p>
     <div class="dragon-grid">${tiles}</div>`;
-}
-
-function breedHTML(g) {
-  const sel = sheetState.sel || [];
-  const ds = g.s.dragons;
-  if (ds.length < 2) {
-    return `<h2>Breed</h2><div class="empty-note">You need two dragons.<br>Hatch another egg first.</div>`;
-  }
-  const rows = ds.map((d) => {
-    const sp = SPECIES[d.species];
-    const on = sel.includes(d.id);
-    return `<button class="row" data-act="pick" data-id="${d.id}" style="width:100%;border:0;text-align:left;font-family:inherit;cursor:pointer;${on ? 'background:#dcefc6;box-shadow:inset 0 0 0 2px #7cbb4a' : ''}">
-      <img src="art/${sp.sprite}.webp" style="width:44px;height:44px">
-      <div class="grow"><div class="name">${sp.short} Dragon</div><div class="meta">Level ${d.level}</div></div>
-      <span style="font-size:18px;font-weight:800;color:${on ? '#4d8a24' : '#c8b7a3'}">${on ? '✓' : '+'}</span>
-    </button>`;
-  }).join('');
-
-  let preview = '';
-  if (sel.length === 2) {
-    const a = g.dragon(sel[0]);
-    const b = g.dragon(sel[1]);
-    const species = g.breedResult(a, b);
-    preview = `<div class="row" style="background:#fff6df;box-shadow:inset 0 0 0 2px #f0c98a">
-      <img src="art/${SPECIES[species].egg}.webp" style="width:34px;height:42px">
-      <div class="grow"><div class="name">${SPECIES[species].name} egg</div>
-      <div class="meta">The stronger dragon's element wins</div></div></div>`;
-  }
-
-  return `<h2>Breed</h2>
-    <p class="sub">Pick two dragons. The egg always matches the stronger one's element — no guessing, no gambling.</p>
-    ${rows}${preview}
-    <div style="height:6px"></div>
-    <button class="btn wide" data-act="dobreed" ${sel.length === 2 ? '' : 'disabled'}>Lay the egg</button>`;
 }
 
 function rushHTML(g) {
@@ -683,37 +649,6 @@ function onSheetClick(e) {
     return;
   }
 
-  if (act === 'breed') {
-    sheetState = { kind: 'breed', sel: [] };
-    renderSheet();
-    return;
-  }
-
-  if (act === 'pick') {
-    const id = Number(t.dataset.id);
-    const sel = sheetState.sel || [];
-    const i = sel.indexOf(id);
-    if (i >= 0) sel.splice(i, 1);
-    else if (sel.length < 2) sel.push(id);
-    sheetState.sel = sel;
-    renderSheet();
-    return;
-  }
-
-  if (act === 'dobreed') {
-    const sel = sheetState.sel;
-    const r = g.breed(sel[0], sel[1]);
-    if (!r.ok) {
-      toast(r.reason === 'full' ? 'All nests are full' : 'That pairing won\'t work');
-      return;
-    }
-    toast(`${SPECIES[r.species].name} egg laid`, `art/${SPECIES[r.species].egg}.webp`);
-    const hatch = g.hatchery();
-    sheetState = { kind: 'hatchery', id: hatch.id };
-    renderSheet();
-    return;
-  }
-
   if (act === 'buyegg' || act === 'buyegg2') {
     const hatch = g.hatchery();
     const r = g.buyEgg(hatch.id, el.dataset.species || null);
@@ -745,8 +680,9 @@ export function openBuildingSheet(b) {
   const def = BUILDINGS[b.type];
   // the mountain is the place dragons breed; everything else opens its own sheet
   if (def.kind === 'breeding') {
-    sheetState = { kind: 'breed', sel: [] };
-    presentSheet();
+    closeDock();
+    closeSheet();
+    openCave();
     return;
   }
   openSheet(def.kind === 'hatchery' ? 'hatchery' : 'building', b.id);

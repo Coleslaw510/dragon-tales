@@ -956,3 +956,442 @@ html, body {
 .egg-buy-cost img { width: 14px; height: 14px; }
 .egg-buy:disabled { opacity: 0.42; }
 .egg-buy:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 0 0 2px #e6d8bf; }
+
+/* ---------- breeding cave ---------- */
+/* A scene, not a form: the supplied cave art is the stage, the two stone circles are
+   where the parents stand, and everything else floats over it. */
+
+.cave {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  overflow: hidden;
+  overflow: clip;
+  background: radial-gradient(120% 80% at 50% 18%, #33502c 0%, #131f0e 100%);
+  touch-action: none;
+}
+.cave.hidden { display: none; }
+/* in the cave, notifications tuck under the close button so they never cover the egg */
+.cave.open ~ .toast-wrap {
+  top: calc(var(--safe-t) + 56px);
+  align-items: flex-end;
+  padding-right: calc(12px + var(--safe-r));
+}
+.cave.open { animation: caveIn 0.26s ease; }
+@keyframes caveIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* the art's own 16:9 box, centred — every scene position is a fraction of it */
+.cave-stage {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  aspect-ratio: 16 / 9;
+}
+.cave-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* parents on the stone circles */
+.cave-ped {
+  position: absolute;
+  height: 30%;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+.cave-ped.p1 { left: 24.7%; top: 86.6%; }
+.cave-ped.p2 { left: 74%; top: 85.5%; }
+.cave-ped img {
+  height: 100%;
+  width: auto;
+  display: block;
+  transform-origin: 50% 100%;
+  animation: caveBreathe 3.6s ease-in-out infinite;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
+}
+.cave-ped.p2 img { animation-delay: -1.7s; }
+.cave-ped.mirror img { scale: -1 1; }   /* left parent looks right, into the scene */
+.cave-ped:not(.on) { display: none; }
+@keyframes caveBreathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(0.985, 1.035); }
+}
+
+/* parent tags, floating over each dragon */
+.cave-tag {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 5px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(26, 18, 10, 0.58);
+  color: #fff7e6;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.cave-tag:active { transform: translate(-50%, -50%) scale(0.96); }
+.cave-tag.t1 { left: 24.7%; top: 47%; }
+.cave-tag.t2 { left: 74%; top: 47%; }
+.cave-tag .tag-pic {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #e9dcc0;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
+}
+.cave-tag .tag-add {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  font-weight: 700;
+  color: #ffe9b8;
+  box-shadow: inset 0 0 0 2px rgba(255, 233, 184, 0.55);
+}
+.cave-tag .tag-col { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
+.cave-tag .tag-col b { font-size: 12px; font-weight: 800; }
+.cave-tag .tag-col i { font-size: 10px; font-style: normal; opacity: 0.78; }
+
+/* the love meter */
+.cave-heart {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 8%;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
+  pointer-events: none;
+}
+.cave-heart.pop { animation: heartPop 0.42s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes heartPop {
+  from { transform: translate(-50%, -50%) scale(0.55); }
+  to { transform: translate(-50%, -50%) scale(1); }
+}
+
+.cave-swap {
+  position: absolute;
+  left: 50%;
+  top: 41%;
+  width: 5.6%;
+  transform: translate(-50%, -50%);
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.cave-swap.hidden { display: none; }
+.cave-hint { display: none; }
+.cave-swap img { width: 100%; display: block; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4)); }
+.cave-swap:active { transform: translate(-50%, -50%) scale(0.9); }
+
+/* the egg waiting in the hatchery, shown in the cave mouth */
+.cave-egg {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.cave-egg.hidden { display: none; }
+.cave-egg .egg {
+  width: 13%;
+  min-width: 42px;
+  max-width: 64px;
+  filter: drop-shadow(0 0 16px rgba(255, 208, 110, 0.9));
+  animation: eggBob 2.8s ease-in-out infinite;
+}
+@keyframes eggBob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-4px) rotate(2deg); }
+}
+.cave-egg-t { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+.cave-egg-t img { width: 92px; display: block; }
+.cave-egg-t b {
+  position: absolute;
+  left: 34%;
+  right: 6%;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #6b4a25;
+  font-variant-numeric: tabular-nums;
+}
+.cave-egg.ready .egg { animation-duration: 1.1s; }
+.cave-egg.ready .cave-egg-t b { color: #3f7d22; }
+
+/* title + close */
+.cave-title {
+  position: absolute;
+  top: calc(6px + var(--safe-t));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(52%, 300px);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.cave-title img { width: 100%; display: block; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4)); }
+.cave-title b { position: absolute; font-size: 15px; font-weight: 800; color: #4a2f16; letter-spacing: 0.3px; }
+
+.cave-x {
+  position: absolute;
+  top: calc(10px + var(--safe-t));
+  right: calc(10px + var(--safe-r));
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(26, 18, 10, 0.55);
+  color: #fff6e4;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.18);
+}
+.cave-x:active { transform: scale(0.94); }
+
+/* buttons: the supplied plate art sliced so it can stretch to any width */
+.cave-actions {
+  position: absolute;
+  left: 50%;
+  bottom: calc(12px + var(--safe-b));
+  transform: translateX(-50%);
+  width: min(56%, 300px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.cave-btn {
+  position: relative;
+  width: 100%;
+  height: 54px;
+  padding: 0;
+  border: 16px solid transparent;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(80, 34, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-image-slice: 64;
+  border-image-width: 16px;
+  border-image-repeat: stretch;
+  border-image-source: url(../art/ui/cave_btn_gold.webp);
+  background: linear-gradient(#e6af3e, #c5751d);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+.cave-btn.gold { border-image-source: url(../art/ui/cave_btn_gold.webp); background-image: linear-gradient(#e6af3e, #c5751d); }
+.cave-btn.blue { border-image-source: url(../art/ui/cave_btn_blue.webp); background-image: linear-gradient(#42b9e3, #2582c2); }
+.cave-btn.green { border-image-source: url(../art/ui/cave_btn_green.webp); background-image: linear-gradient(#3aad4b, #1d7434); }
+.cave-btn .ico { width: 18px; height: 18px; object-fit: contain; }
+.cave-btn:disabled { filter: grayscale(0.6) brightness(0.82); pointer-events: none; }
+.cave-btn:active { transform: translateY(1px) scale(0.99); }
+
+/* ---------- cave panels (picker, outcomes, dragon detail) ---------- */
+
+.cave-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: rgba(10, 7, 3, 0.52);
+}
+.cave-modal.hidden { display: none; }
+.cave-panel {
+  position: relative;
+  width: min(94%, 460px);
+  max-height: min(90%, 430px);
+  display: flex;
+  flex-direction: column;
+  padding: 6px 12px 14px;
+  border-radius: 20px;
+  background: #f1e2c4;
+  box-shadow: 0 0 0 4px #7d4f22, 0 0 0 8px #a86f36, 0 18px 40px rgba(0, 0, 0, 0.5);
+  animation: panelIn 0.22s cubic-bezier(0.2, 1.2, 0.5, 1);
+}
+@keyframes panelIn {
+  from { transform: translateY(10px) scale(0.96); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.cave-panel.small { width: min(88%, 380px); padding-top: 14px; }
+.cave-panel-head { position: relative; display: grid; place-items: center; margin: -24px 0 6px; }
+.cave-panel-head .plate { width: min(80%, 250px); display: block; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25)); }
+.cave-panel-head b { position: absolute; font-size: 14.5px; font-weight: 800; color: #4a2f16; }
+.cave-panel-sub { margin: 0 0 8px; font-size: 12px; color: var(--ink-soft); text-align: center; }
+.cave-panel-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 2px; }
+.cave-panel-body::-webkit-scrollbar { display: none; }
+
+.cave-back {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(122, 90, 50, 0.16);
+  color: #6b4a25;
+  font-size: 20px;
+  line-height: 1;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.cave-rows { display: flex; flex-direction: column; gap: 7px; }
+.cave-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 58px;
+  border: 0;
+  padding: 7px 12px 7px 8px;
+  border-radius: 13px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  background: #fdf8ee;
+  box-shadow: inset 0 0 0 2px rgba(122, 90, 50, 0.14), 0 1px 2px rgba(90, 60, 20, 0.1);
+}
+.cave-row.sel { background: #ffeec4; box-shadow: inset 0 0 0 3px #f0a13a; }
+.cave-row.taken { opacity: 0.42; }
+.cave-row .row-pic {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.55);
+  display: grid;
+  place-items: center;
+}
+.cave-row .row-pic img { width: 100%; height: 100%; object-fit: contain; }
+.cave-row .row-txt { flex: 1 1 auto; min-width: 0; }
+.cave-row .row-txt b { display: block; font-size: 14px; color: #4a3526; }
+.cave-row .row-txt i { font-size: 11.5px; font-style: normal; color: #7a6250; }
+.cave-row .row-tag { flex: 0 0 auto; }
+
+.row-tag {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  color: #fff;
+  background: #6fb03f;
+}
+.row-tag.water { background: #3d9ad0; }
+.row-tag.fire { background: #e2622f; }
+.row-tag.earth { background: #9c6b3f; }
+
+.cave-outcomes { display: flex; flex-direction: column; gap: 8px; }
+.cave-outcome {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #fff8e8;
+  box-shadow: inset 0 0 0 2px rgba(122, 90, 50, 0.16);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+.cave-outcome.yours { background: #fff3d4; box-shadow: inset 0 0 0 3px #f0a13a; }
+.cave-outcome .oc-pic { width: 58px; height: 58px; flex: 0 0 auto; }
+.cave-outcome .oc-pic img { width: 100%; height: 100%; object-fit: contain; }
+.cave-outcome .oc-txt { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.cave-outcome .oc-txt b { font-size: 14px; color: var(--ink); }
+.cave-outcome .oc-txt i { font-size: 11.5px; font-style: normal; color: var(--ink-soft); }
+.cave-outcome .oc-flag {
+  margin-left: auto;
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #8a5a1a;
+  background: rgba(240, 161, 58, 0.18);
+  padding: 4px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.cave-note { margin: 10px 2px 0; font-size: 11.5px; line-height: 1.45; color: var(--ink-soft); }
+.cave-empty { padding: 22px 12px; text-align: center; font-size: 13px; color: var(--ink-soft); }
+
+.cave-detail { display: flex; gap: 12px; align-items: center; padding-top: 4px; }
+.cave-detail .cd-pic { width: 40%; max-width: 170px; object-fit: contain; }
+.cave-detail .cd-txt h3 { margin: 0 0 6px; font-size: 18px; }
+.cave-detail .cd-stats { display: flex; gap: 12px; margin: 10px 0 4px; }
+.cave-detail .cd-stats span {
+  display: flex;
+  flex-direction: column;
+  font-size: 9.5px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.cave-detail .cd-stats b { font-size: 16px; color: var(--ink); letter-spacing: 0; }
+
+/* ---------- cave, portrait ---------- */
+/* The scene is a 16:9 painting, so on a tall screen it becomes a band across the top and
+   the two parents drop into a stacked pair of cards underneath it. */
+@media (orientation: portrait) {
+  .cave-stage { width: 158%; left: -29%; top: calc(4px + var(--safe-t)); transform: none; }
+  .cave-title { width: min(74%, 300px); }
+  .cave-tag { transform: translateX(-50%); width: min(64%, 300px); justify-content: flex-start; }
+  .cave-tag.t1 { left: 50%; top: calc(100% + 30px); }
+  .cave-tag.t2 { left: 50%; top: calc(100% + 92px); }
+  .cave-tag:active { transform: translateX(-50%) scale(0.97); }
+  .cave-swap { display: none; }
+  .cave-egg { top: 30%; }
+  .cave-hint {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 168px);
+    transform: translateX(-50%);
+    width: 76%;
+    margin: 0;
+    text-align: center;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: rgba(255, 245, 226, 0.72);
+  }
+  .cave-actions { width: min(84%, 340px); bottom: calc(20px + var(--safe-b)); gap: 10px; }
+  .cave-btn { height: 62px; }
+  .cave-panel { max-height: min(80%, 620px); }
+}

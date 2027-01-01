@@ -370,6 +370,26 @@ export class Game {
     return a.bornAt <= b.bornAt ? a.species : b.species;
   }
 
+  // Every egg a pair can lay, in the order the game will pick them. The pair decides the
+  // result — nothing is rolled — so this is the whole truth before you commit, and it is
+  // where a pair's pool of species will come from once there are many dragons.
+  breedingOutcomes(a, b) {
+    const win = this.breedResult(a, b);
+    const same = a.species === b.species;
+    let note = 'Same element breeds true';
+    if (!same) {
+      note = a.level !== b.level
+        ? `Level ${Math.max(a.level, b.level)} beats level ${Math.min(a.level, b.level)}`
+        : 'Same level — the older dragon wins';
+    }
+    const out = [{ species: win, yours: true, note }];
+    if (!same) {
+      const other = a.species === win ? b.species : a.species;
+      out.push({ species: other, yours: false, note: 'The other way round' });
+    }
+    return out;
+  }
+
   breed(aId, bId) {
     if (aId === bId) return { ok: false, reason: 'same' };
     const a = this.dragon(aId);
@@ -380,6 +400,8 @@ export class Game {
     if (!this.freeNests(hatch).length) return { ok: false, reason: 'full' };
     const species = this.breedResult(a, b);
     const egg = this.placeEgg(hatch.id, species, HATCH_MS);
+    this.s.lastEgg = egg.id;
+    this.emit();
     return { ok: true, egg, species };
   }
 

@@ -19,6 +19,21 @@ const MANIFEST = {
   icon_gem: 'art/icon_gem.webp',
   icon_food: 'art/icon_food.webp',
 
+  // breeding cave
+  cave_bg: 'art/ui/cave_bg.webp',
+  plate: 'art/ui/plate.webp',
+  row_plain: 'art/ui/row_plain.webp',
+  row_gold: 'art/ui/row_gold.webp',
+  cave_btn_gold: 'art/ui/cave_btn_gold.webp',
+  cave_btn_blue: 'art/ui/cave_btn_blue.webp',
+  cave_btn_green: 'art/ui/cave_btn_green.webp',
+  cave_btn_purple: 'art/ui/cave_btn_purple.webp',
+  pill: 'art/ui/pill.webp',
+  heart_empty: 'art/ui/heart_empty.webp',
+  heart_half: 'art/ui/heart_half.webp',
+  heart_full: 'art/ui/heart_full.webp',
+  heart_medal: 'art/ui/heart_medal.webp',
+  heart_swap: 'art/ui/heart_swap.webp',
 };
 
 export const IMG = {};

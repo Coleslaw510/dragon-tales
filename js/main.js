@@ -5,6 +5,7 @@ import { Camera, blockCenter, worldToBlock, freeSpots, nearestFreeSpot } from '.
 import { render, buildingSpriteRect, buildingWidth } from './render.js';
 import { dragonAtPoint, pokeDragon } from './dragonanim.js';
 import * as UI from './ui.js';
+import { initCave, openCave, closeCave, caveOpen, caveDebug } from './cave.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d', { alpha: false });
@@ -29,6 +30,8 @@ const app = {
   game,
   cam,
   placeType: null,
+  toast: (text, icon) => UI.toast(text, icon),
+  openHatchery: (b) => UI.openBuildingSheet(b),
   setPlaceType(type) {
     app.placeType = type;
     ghost = null;
@@ -55,6 +58,7 @@ async function boot() {
   window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 
   UI.initUI(app);
+  initCave(app);
   bindInput();
 
   const h = game.hatchery();
@@ -462,6 +466,8 @@ window.__dbg = () => ({
   coins: game.coins, gems: game.gems, food: game.food,
 });
 window.__game = game;
+window.__ui = UI;
+window.__cave = { open: openCave, close: closeCave, isOpen: caveOpen, debug: caveDebug };
 window.__world = { blockCenter };
 window.__hit = (x, y) => { const h = hitTest(x, y); return h ? 'b:' + h.building.type : null; };
 

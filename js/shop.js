@@ -1,4 +1,4 @@
-import { BUILDINGS, SPECIES, BASE_SPECIES, ECON } from './config.js';
+import { BUILDINGS, SPECIES, BASE_SPECIES, ECON, ELEMENTS, unlockLevelFor } from './config.js';
 import { formatNum } from './state.js';
 
 // The painted window, cropped to its own edges in tools/prep_shop.py. The slices reach in
@@ -37,7 +37,7 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // The eight element banners, as a compact 4 x 2 ribbon: fire, earth, water and plant on the
 // top row, air, metal, ice and electric below. Tapping the lit banner clears the filter, so
 // there is no "All" tab and nothing on the ribbon needs a word.
-const RIBBON = ['fire', 'earth', 'water', 'plant', 'air', 'metal', 'ice', 'electric'];
+const RIBBON = ELEMENTS;
 
 // the same order, for anything else that lists the eight elements (the Dragon Book does)
 export const ELEMENT_ORDER = RIBBON;
@@ -227,19 +227,24 @@ function eggItems(g) {
   );
   return BASE_SPECIES.map((key) => {
     const sp = SPECIES[key];
-    const home = housed.has(sp.elements[0]);
+    const el = sp.elements[0];
+    const home = housed.has(el);
+    const need = unlockLevelFor(el);
     let state = 'ok';
-    if (!home) state = 'locked';
+    // the level gate comes first: a locked element is not "poor", it is not for sale yet
+    if (g.level < need) state = 'level';
+    else if (!home) state = 'locked';
     else if (g.coins < ECON.buyEggCost) state = 'poor';
     else if (!nests) state = 'full';
     return {
       action: `egg:${key}`,
       sprite: sp.egg,
-      name: cap(sp.elements[0]),
-      tag: sp.elements[0],
+      name: cap(el),
+      tag: el,
       price: ECON.buyEggCost,
       state,
-      note: home ? '' : `Needs ${cap(sp.elements[0])}`,
+      lock: g.level < need ? need : null,
+      note: g.level < need ? `Lv ${need}` : home ? '' : `Needs ${cap(el)}`,
     };
   });
 }
@@ -249,8 +254,10 @@ function habitatItems(g) {
     .filter((d) => d.kind === 'habitat')
     .map((d) => {
       const built = g.s.buildings.filter((b) => b.type === d.key).length;
+      const need = unlockLevelFor(d.element);
       let state = 'ok';
-      if (built >= (d.max || 99)) state = 'max';
+      if (g.level < need) state = 'level';
+      else if (built >= (d.max || 99)) state = 'max';
       else if (g.coins < d.cost) state = 'poor';
       return {
         action: `place:${d.key}`,
@@ -259,7 +266,8 @@ function habitatItems(g) {
         tag: d.element,
         price: d.cost,
         state,
-        note: built ? `${built} of ${d.max} built` : '',
+        lock: g.level < need ? need : null,
+        note: g.level < need ? `Lv ${need}` : built ? `${built} of ${d.max} built` : '',
       };
     });
 }
@@ -298,23 +306,29 @@ function buildingItems(g) {
   });
 }
 
-const PILL = { ok: 'Buy', poor: 'Buy', max: 'Max', owned: 'Built', locked: 'Locked', full: 'No nest' };
+const PILL = {
+  ok: 'Buy', poor: 'Buy', max: 'Max', owned: 'Built', locked: 'Locked', full: 'No nest', level: 'Locked',
+};
 
 function cardHTML(it) {
   // the recessed bar holds the price, or the reason there isn't one to pay
+  // a gated card still shows what it will cost, greyed: the badge above says why it is shut
   const showPrice = it.price != null && !['max', 'owned', 'locked'].includes(it.state);
   const price = showPrice
     ? `<img src="art/icon_coin.webp" alt="">${formatNum(it.price)}`
     : `<i>${it.note || (it.price != null ? formatNum(it.price) : '—')}</i>`;
-  return `<div class="shop-item">
+  // a locked element stays on the shelf, greyed, with the level it needs written on it
+  const locked = it.state === 'level';
+  return `<div class="shop-item ${locked ? 'gated' : ''}">
     <div class="shop-card">
       <img class="card-frame" src="art/ui/shop_card.webp" alt="">
       <img class="card-sprite" src="art/${it.sprite}.webp" alt="">
+      ${locked ? `<span class="card-lock"><b>Lv ${it.lock}</b><i>locked</i></span>` : ''}
       <div class="card-name">${it.name}</div>
       <div class="card-price">${price}</div>
     </div>
     <button class="card-buy ${it.state}" data-buy="${it.action || ''}" ${
-    it.action ? '' : 'disabled'
+    it.action && !locked ? '' : 'disabled'
   }>
       <img src="art/ui/shop_buy.webp" alt="">
       <span>${PILL[it.state] || 'Buy'}</span>

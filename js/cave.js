@@ -14,7 +14,7 @@
 // Art is the set supplied for this screen: art/ui/cave_bg, plate, row_plain, row_gold,
 // btn_gold/blue/green/purple, pill, heart_empty/half/full, heart_medal, heart_swap.
 
-import { SPECIES, combineSpeciesList } from './config.js';
+import { SPECIES, combineSpeciesList, rarityTag } from './config.js';
 import { portraitURL } from './assets.js';
 import { elChips, closeBtn } from './ui.js';
 
@@ -305,6 +305,7 @@ function outcomeCard(o) {
         <b>${s.name}</b>
         <span class="row-tags">${elChips(s)}</span>
       </span>
+      ${rarityTag(s.rarity)}
       <span class="oc-flag">${o.yours ? 'Your egg' : 'Possible'}</span>
     </button>`;
 }
@@ -348,7 +349,7 @@ function detailHTML() {
       <img class="cd-pic" src="art/${s.sprite}.webp" alt="" />
       <div class="cd-txt">
         <h3>${s.name}</h3>
-        <span class="row-tags">${elChips(s)}</span>
+        <span class="row-tags">${rarityTag(s.rarity)}${elChips(s)}</span>
         <div class="cd-stats">
           <span><b>${lvl1.hp}</b>HP</span><span><b>${lvl1.dmg}</b>DMG</span><span><b>${lvl1.spd}</b>SPD</span>
         </div>

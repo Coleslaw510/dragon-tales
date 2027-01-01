@@ -463,3 +463,19 @@ body.booking .hud-bottom { opacity: 0; pointer-events: none; }
   .bk-body { top: 21%; bottom: 11%; gap: 2%; }
   .bk-title { font-size: clamp(9px, 2.4vh, 16px); }
 }
+
+/* The rarity chip sits just above the name strip, so a known dragon reads at a glance:
+   banner elements at the top, rarity over the name. */
+.bk-rar {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.bk-rar .rarity {
+  font-size: calc(var(--bkc, 80px) * 0.093);
+  letter-spacing: 0.4px;
+  padding: 1px 5px;
+}
+.bk-d-rar { margin: 3px 0 6px; }

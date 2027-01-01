@@ -1,4 +1,7 @@
-import { BUILDINGS, SPECIES, ECON, CROPS, APP_VERSION, BUILD_DATE } from './config.js';
+import {
+  BUILDINGS, SPECIES, ECON, CROPS, APP_VERSION, BUILD_DATE,
+  rarityTag, xpForLevel,
+} from './config.js';
 import { formatNum, formatTime } from './state.js';
 import { portraitURL } from './assets.js';
 import { openCave } from './cave.js';
@@ -11,6 +14,7 @@ let bookFilter = null; // element the dragon book is narrowed to, or null for al
 const lastVals = { coins: null, gems: null, food: null };
 
 const $ = (sel) => document.querySelector(sel);
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const el = {
   vCoins: null, vGems: null, vFood: null, lvlNum: null, xpFill: null,
   sheetWrap: null, sheet: null, toastWrap: null, hint: null,
@@ -41,6 +45,18 @@ export function initUI(context) {
 
   el.sheet.addEventListener('click', onSheetClick);
   el.habDock.addEventListener('click', onDockClick);
+
+  // a level up is worth a word: the purse it paid, and any element that just opened
+  app.game.onLevelUp(({ level, unlocked }) => {
+    toast(`Level ${level}! +${ECON.coinsPerLevel} coins, +${ECON.gemsPerLevel} gems`, 'art/icon_gem.webp');
+    for (const el of unlocked) {
+      setTimeout(
+        () => toast(`${cap(el)} is unlocked — eggs and habitats are in the Shop`, `art/ui/element_${el}.webp`),
+        700
+      );
+    }
+    syncHUD();
+  });
 
   syncHUD();
   // tell the player when the deployed build is newer than the one they are running
@@ -213,15 +229,15 @@ function buildingHTML(g, id) {
   const res = def.produce.res;
   const icon = res === 'coins' ? 'art/icon_coin.webp' : 'art/icon_food.webp';
   const stored = Math.floor(b.stored);
-  const cap = Math.round(g.buildingCap(b));
+  const capNow = Math.round(g.buildingCap(b));
   const rate = g.buildingRate(b);
 
   let body = `<div class="row">
     <img src="${icon}" style="width:34px;height:34px">
     <div class="grow">
       <div class="name">${stored} ${res === 'coins' ? 'coins' : 'food'} ready</div>
-      <div class="meta">${rate > 0 ? `${rate.toFixed(1)}/sec · fills to ${cap}` : 'Needs a dragon living here'}</div>
-      ${bar((stored / Math.max(1, cap)) * 100, 'coin')}
+      <div class="meta">${rate > 0 ? `${rate.toFixed(1)}/sec · fills to ${capNow}` : 'Needs a dragon living here'}</div>
+      ${bar((stored / Math.max(1, capNow)) * 100, 'coin')}
     </div>
     <button class="btn" data-act="collect" ${stored < 1 ? 'disabled' : ''}>Collect</button>
   </div>`;
@@ -268,7 +284,7 @@ function dragonHTML(g, id) {
     <div class="ds-top">
       ${closeBtn('ds-close', 'backtohabitat', 'Back')}
       <div class="ds-title">${sp.name}</div>
-      <span class="ds-els">${elChips(sp, 'ds-el')}</span>
+      <span class="ds-els">${rarityTag(sp.rarity)}${elChips(sp, 'ds-el')}</span>
     </div>
 
     <div class="ds-hero">
@@ -464,13 +480,23 @@ function rushHTML(g) {
 
 function levelHTML(g) {
   const need = g.xpToNext();
+  const next = g.nextUnlocks();
+  const soon = next.slice(0, 3).map((u) => `<div class="row">
+      <img class="lv-el" src="art/ui/element_${u.element}.webp" alt="">
+      <div class="grow"><div class="name">${cap(u.element)} opens at level ${u.level}</div>
+      <div class="meta">${u.level - g.level} level${u.level - g.level === 1 ? '' : 's'} away · eggs and habitats</div></div>
+    </div>`).join('');
   return `<h2>Level ${g.level}</h2>
-    <p class="sub">You earn xp by collecting, feeding and hatching. Every level gives ${ECON.gemsPerLevel} gems and unlocks more island space over time.</p>
+    <p class="sub">You earn xp by collecting, feeding, hatching and building. Each level pays
+    ${ECON.coinsPerLevel} coins and ${ECON.gemsPerLevel} gems, and opens the next element in the shop.</p>
     <div class="row">
       <div class="grow"><div class="name">${Math.floor(g.s.xp)} / ${need} xp</div>
-      <div class="meta">${Math.ceil(need - g.s.xp)} to level ${g.level + 1}</div>
+      <div class="meta">${Math.ceil(need - g.s.xp)} to level ${g.level + 1} · then ${formatNum(
+        xpForLevel(g.level + 1)
+      )} xp for the one after</div>
       ${bar((g.s.xp / need) * 100)}</div>
     </div>
+    ${soon || '<div class="row"><div class="grow"><div class="name">Every element is open</div><div class="meta">Nothing left to unlock but more dragons</div></div></div>'}
     <div class="row">
       <img src="art/icon_gem.webp" style="width:32px;height:32px">
       <div class="grow"><div class="name">${g.gems} gems</div>

@@ -1,7 +1,7 @@
 import {
   BUILDINGS, SPECIES, START, ECON, CROP_BY_KEY,
   xpForLevel, xpForDragon, dragonStats, START_LAYOUT, SAVE_KEY, LEGACY_SAVE_KEYS,
-  BASE_SPECIES, combineSpeciesList,
+  BASE_SPECIES, combineSpeciesList, RARITY_META, rarityMult, ELEMENT_UNLOCK_LEVEL,
 } from './config.js';
 import { blockFits, blockRect, blocksOverlap, footprintOf } from './grid.js';
 
@@ -15,6 +15,9 @@ export class Game {
   constructor(s) {
     this.s = s;
     this.listeners = new Set();
+    // screens that want to shout about a level up (the HUD toast) subscribe here, so the
+    // save file never has to know that a toast exists
+    this.levelListeners = new Set();
   }
 
   static fresh() {
@@ -93,6 +96,10 @@ export class Game {
       if (!s || s.v !== 1 || !Array.isArray(s.buildings)) return null;
       if (!s.flags) s.flags = {};
       if (!s.cave) s.cave = { breeding: null };
+      // leveling shipped later: an old save starts at level 1 with a clean bar, and keeps
+      // every dragon and habitat it already had — nothing is ever taken away
+      if (typeof s.level !== 'number' || !(s.level >= 1)) s.level = 1;
+      if (typeof s.xp !== 'number' || !(s.xp >= 0)) s.xp = 0;
       // farms used to make food on their own; a save from then has no plot on them
       for (const b of s.buildings) if (b.crop === undefined) b.crop = null;
       // timers used to be one field on the egg and nothing at the mountain
@@ -192,6 +199,7 @@ export class Game {
     this.s.coins -= def.cost;
     const b = this.addBuilding(type, u, v);
     this.reassignHomes();
+    this.addXp(ECON.xpPerBuilding);
     this.emit();
     return { ok: true, building: b };
   }
@@ -245,8 +253,12 @@ export class Game {
     const def = BUILDINGS[b.type];
     if (!def.produce) return 0;
     if (def.kind === 'habitat') {
+      // every dragon adds its level bonus and its rarity bonus: a legendary at the same
+      // level earns three times what a common does, which is what rarity is for
       const ds = this.dragonsIn(b.id);
-      const mult = ds.reduce((sum, d) => sum + (1 + (d.level - 1) * 0.4), 0);
+      const mult = ds.reduce(
+        (sum, d) => sum + (1 + (d.level - 1) * 0.4) * rarityMult(d.species), 0
+      );
       return def.produce.rate * mult;
     }
     return def.produce.rate;
@@ -423,7 +435,7 @@ export class Game {
       d.level++;
       leveled++;
     }
-    this.addXp(6);
+    this.addXp(ECON.feedPlayerXp);
     this.emit();
     return { ok: true, leveled };
   }
@@ -477,7 +489,8 @@ export class Game {
     hatch.eggs.splice(i, 1);
     const d = this.addDragon(egg.species, target);
     this.s.stats.hatched++;
-    this.addXp(ECON.xpPerHatch);
+    const meta = RARITY_META[SPECIES[egg.species].rarity];
+    this.addXp(meta ? meta.hatchXp : ECON.xpPerHatch);
     this.emit();
     return d;
   }
@@ -665,17 +678,43 @@ export class Game {
 
   // ---------- player progression ----------
 
+  // Player xp. A single harvest can cross two levels, so this loops rather than checking
+  // once; each level pays a small purse and any element that opens at that exact level is
+  // reported back so the HUD can say so. Returns { ups, level, unlocked }.
   addXp(n) {
+    n = Math.max(0, Math.round(n || 0));
+    if (!n) return { ups: 0, level: this.s.level, unlocked: [] };
     this.s.xp += n;
     let ups = 0;
+    const unlocked = [];
     while (this.s.xp >= xpForLevel(this.s.level)) {
       this.s.xp -= xpForLevel(this.s.level);
       this.s.level++;
       this.s.gems += ECON.gemsPerLevel;
+      this.s.coins += ECON.coinsPerLevel;
       ups++;
+      // an element opens when its unlock level is exactly the level just reached
+      for (const [el, lvl] of Object.entries(ELEMENT_UNLOCK_LEVEL)) {
+        if (lvl === this.s.level) unlocked.push(el);
+      }
     }
-    return ups;
+    if (ups) {
+      const info = { ups, level: this.s.level, unlocked };
+      for (const fn of this.levelListeners) fn(info);
+    }
+    return { ups, level: this.s.level, unlocked };
   }
+
+  // what the next level is worth, and which elements are still to come — the level sheet
+  nextUnlocks() {
+    const out = [];
+    for (const [el, lvl] of Object.entries(ELEMENT_UNLOCK_LEVEL)) {
+      if (lvl > this.s.level) out.push({ element: el, level: lvl });
+    }
+    return out.sort((a, b) => a.level - b.level);
+  }
+
+  onLevelUp(fn) { this.levelListeners.add(fn); return () => this.levelListeners.delete(fn); }
 
   // ---------- events ----------
 

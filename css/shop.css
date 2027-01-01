@@ -330,6 +330,7 @@ body.shopping .book-btn { opacity: 0; pointer-events: none; transition: opacity 
 /* not for sale: built, maxed out, or no home for it */
 .card-buy.max,
 .card-buy.owned,
+.card-buy.level,
 .card-buy.locked {
   opacity: 0.72;
   filter: grayscale(0.9) brightness(0.88) drop-shadow(0 3px 5px rgba(60, 35, 10, 0.2));
@@ -376,3 +377,41 @@ body.shopping .book-btn { opacity: 0; pointer-events: none; transition: opacity 
    invisible close button back in the top-right corner, where a right-hand sheet keeps its own
    controls. Only an open shop's chrome is clickable. */
 .shop:not(.open) .shop-chrome > * { pointer-events: none; }
+
+/* An element above the player's level stays on the shelf — seeing what is coming is the
+   point — but the card is drained of colour and stamped with the level it needs. */
+.shop-item.gated .card-sprite { filter: grayscale(0.8) opacity(0.5); }
+.shop-item.gated .card-frame { filter: saturate(0.35) brightness(1.03); }
+.shop-item.gated .card-name { opacity: 0.5; }
+.shop-item.gated .card-price { opacity: 0.45; }
+
+.card-lock {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 9px 5px;
+  border-radius: 10px;
+  background: rgba(38, 24, 12, 0.82);
+  box-shadow: 0 2px 6px rgba(20, 12, 4, 0.4), inset 0 1px 0 rgba(255, 226, 180, 0.25);
+  color: #ffe6ae;
+  pointer-events: none;
+}
+.card-lock b {
+  font-size: calc(var(--card-w, 110px) * 0.15);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.3px;
+}
+.card-lock i {
+  font-style: normal;
+  font-size: calc(var(--card-w, 110px) * 0.075);
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  opacity: 0.75;
+}

@@ -2,7 +2,7 @@
 
 // Shown in Settings and compared against version.json to warn about a stale cached copy.
 // Bump APP_VERSION whenever you want existing installs to notice an update.
-export const APP_VERSION = '1.16.0';
+export const APP_VERSION = '1.17.0';
 export const BUILD_DATE = '2027-01-01';
 
 // --- world geometry ---
@@ -36,8 +36,11 @@ export const ECON = {
   rushGemPerSecond: 0.05, // 1 gem per 20s remaining
   xpPerCoin: 0.04,        // player xp per coin collected
   xpPerFood: 0.06,
-  xpPerHatch: 40,
-  gemsPerLevel: 4,
+  xpPerHatch: 40,          // fallback only — RARITY_META.hatchXp is what actually pays
+  xpPerBuilding: 20,       // player xp for putting a habitat or building down
+  feedPlayerXp: 8,         // player xp per feed, on top of the dragon's own
+  gemsPerLevel: 2,         // level ups are paid in coins and gems, never asked for money
+  coinsPerLevel: 250,
 };
 
 // --- rarity, and the two timers every dragon carries ---
@@ -56,6 +59,49 @@ export const RARITY = {
   epic:      { breedMs: 90 * 1000, hatchMs: 90 * 1000 },
   legendary: { breedMs: 150 * 1000, hatchMs: 120 * 1000 },
 };
+
+// What a rarity *looks* like and what it pays. `mult` scales the coins a dragon adds to its
+// habitat every second, so a legendary earns three times what a common does at the same level —
+// the reason to chase one beyond the collection. `hatchXp` is the player xp for hatching it.
+export const RARITY_META = {
+  common:    { label: 'Common',    color: '#6f8f4e', mult: 1.0, hatchXp: 40 },
+  uncommon:  { label: 'Uncommon',  color: '#2f86c9', mult: 1.3, hatchXp: 70 },
+  rare:      { label: 'Rare',      color: '#7d55c7', mult: 1.7, hatchXp: 120 },
+  epic:      { label: 'Epic',      color: '#d1801f', mult: 2.2, hatchXp: 200 },
+  legendary: { label: 'Legendary', color: '#c43f38', mult: 3.0, hatchXp: 320 },
+};
+
+// A rarity pill, used on the dragon card, the book and the cave's result list. Lives here
+// beside the table it reads so all three screens say the same word in the same colour.
+export function rarityTag(rarity) {
+  const m = RARITY_META[rarity] || RARITY_META.common;
+  return `<span class="rarity r-${rarity || 'common'}" style="--rar:${m.color}">${m.label}</span>`;
+}
+
+export function rarityMult(species) {
+  const sp = SPECIES[species];
+  const m = sp && RARITY_META[sp.rarity];
+  return m ? m.mult : 1;
+}
+
+// --- elements and when they open ---
+// The eight elements in the order the ribbon shows them. Fire and earth are there from the
+// first minute; the rest arrive as the player levels, which is what makes a level mean
+// something. Nothing already on the island is ever taken away — this only gates the shop.
+export const ELEMENTS = ['fire', 'earth', 'water', 'plant', 'air', 'metal', 'ice', 'electric'];
+
+export const ELEMENT_UNLOCK_LEVEL = {
+  fire: 1, earth: 1, water: 3, plant: 5, air: 7, metal: 9, ice: 12, electric: 15,
+};
+
+export function unlockLevelFor(element) {
+  return ELEMENT_UNLOCK_LEVEL[element] || 1;
+}
+
+// the elements a player at `level` may buy for
+export function elementsAtLevel(level) {
+  return ELEMENTS.filter((e) => unlockLevelFor(e) <= level);
+}
 
 // --- crops ---
 // A farm is no longer a tap-for-food button. You buy a seed, the plot grows it on its own
@@ -76,8 +122,11 @@ export const CROPS = [
 export const CROP_BY_KEY = Object.fromEntries(CROPS.map((c) => [c.key, c]));
 
 // player level curve
+// Player xp needed to get from `level` to the next one. Deliberately quick at the start —
+// the first level is 100 xp, about a minute of collecting — and it grows smoothly from there
+// so early progress feels good and later levels still take a session.
 export function xpForLevel(level) {
-  return Math.round(160 * Math.pow(level, 1.55));
+  return Math.round(100 * Math.pow(level, 1.45));
 }
 
 // dragon level curve

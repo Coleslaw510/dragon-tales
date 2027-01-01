@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.16.0** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.17.0** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -129,12 +129,29 @@ offline after the first load.
   into a nest, which is when the second, shorter timer starts. Both are absolute timestamps in the
   save, so closing the game — or the tab — does not pause either one; a breeding finished overnight
   is waiting for you with an egg over the mountain.
-- **Rarity decides the two timers.** Every dragon has a rarity — common, uncommon, rare, epic — and
-  each rarity carries its own `breedMs` and `hatchMs`. The eight bases are common (15s to breed,
+- **Levels that mean something.** Player xp comes from collecting, harvesting, feeding, hatching
+  and putting a building down. The curve is deliberately quick at the start — 100 xp for level 2,
+  then `100 × level^1.45`, so about a minute of play for the first level and a session for the
+  tenth. Every level pays 250 coins and 2 gems, and the level-up toast names anything it just
+  opened.
+- **Elements open as you level.** Fire and earth from the first minute, then water at 3, plant at
+  5, air at 7, metal at 9, ice at 12, electric at 15 (`ELEMENT_UNLOCK_LEVEL` in `js/config.js`).
+  The Shop keeps a locked element on the shelf — greyed, stamped with the level it needs, with its
+  Buy button dead — so you can see what is coming instead of staring at a shelf that looks empty.
+  Nothing you already own is ever gated: habitats and dragons on your island stay exactly where
+  they are, whatever your level does.
+- **Rarity decides the two timers, the coins and the badge.** Every dragon has a rarity — common,
+  uncommon, rare, epic, legendary — and each rarity carries its own `breedMs` and `hatchMs`. The eight bases are common (15s to breed,
   20s to hatch), the four easy combinations uncommon, the six middling ones rare, Lava Lamp epic.
   Those numbers are short on purpose while the game is an alpha: they all live in one table at the
   top of `js/config.js`, so scaling them up for release is a single edit, and a species can still
   override its own pair inline.
+- **Rarity also pays.** `RARITY_META` gives each tier a colour, a hatch xp reward and a coin
+  multiplier — 1.0 common, 1.3 uncommon, 1.7 rare, 2.2 epic, 3.0 legendary — which scales what a
+  dragon adds to its habitat every second. A legendary at the same level earns three times what a
+  common does, so a rare hatch is worth more than a new picture. The same table draws the rarity
+  pill you see on the dragon card, on every unlocked Dragon Book card, and on each possible
+  outcome in the breeding cave, so a rarity always looks the same wherever it appears.
 - **A habitat picker, not a guess.** Hatching used to drop a dragon into whatever habitat happened
   to have room. Now a ready egg opens a small list of every habitat that takes one of its elements,
   each with its occupancy (`1 / 4`) and a **Place** button — full ones are shown, greyed, and say

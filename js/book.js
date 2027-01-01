@@ -12,7 +12,7 @@
 // The window is one painted 16:9 image, so every position here is a percentage of it: the
 // pages, the ribbon and the painted X are all measured from art/ui/book_window.webp.
 
-import { SPECIES, speciesListForElements } from './config.js';
+import { SPECIES, speciesListForElements, rarityTag } from './config.js';
 import { ELEMENT_ORDER, elementRibbon } from './shop.js';
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -159,6 +159,7 @@ function cardTile(key, unlocked) {
     <img class="bk-card-frame" src="art/ui/book_card_${unlocked ? 'unlocked' : 'locked'}.webp" alt="">
     <img class="bk-sprite ${unlocked ? '' : 'sil'}" src="art/${sp.sprite}.webp" alt="">
     <span class="bk-els">${els}</span>
+    ${unlocked ? `<span class="bk-rar">${rarityTag(sp.rarity)}</span>` : ''}
     <span class="bk-name">${unlocked ? sp.short : '???'}</span>
     ${unlocked ? '<img class="bk-badge" src="art/ui/book_check.webp" alt="">' : ''}
   </button>`;
@@ -244,6 +245,7 @@ function cardHTML(key) {
       <img class="bk-d-sprite ${unlocked ? '' : 'sil'}" src="art/${sp.sprite}.webp" alt="">
       <div class="bk-d-body">
         <h3>${unlocked ? sp.name : '???'}</h3>
+        ${unlocked ? `<div class="bk-d-rar">${rarityTag(sp.rarity)}</div>` : ''}
         <div class="bk-d-els">${els}</div>
         ${body}
       </div>

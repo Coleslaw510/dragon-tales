@@ -2,7 +2,7 @@
 
 // Shown in Settings and compared against version.json to warn about a stale cached copy.
 // Bump APP_VERSION whenever you want existing installs to notice an update.
-export const APP_VERSION = '1.12.0';
+export const APP_VERSION = '1.13.0';
 export const BUILD_DATE = '2027-01-01';
 
 // --- world geometry ---
@@ -66,85 +66,75 @@ export function dragonStats(species, level) {
 // kind sold in the hatchery; anything with two elements is a combination and can only be
 // obtained by breeding. `element` (singular) is gone on purpose: a dragon can now belong to
 // more than one habitat type.
+//
+// `bounds` is the dragon's content box, measured from the alpha of its hero sprite: w and h
+// are the painted size in px of the source image, cx is the horizontal centre of that box and
+// bottom is where its feet sit. Whole-sprite animation scales and pivots around those numbers,
+// so a new dragon needs its own measured box — everything else about its art is derived from
+// the key below.
 export const SPECIES = {
   plant: {
     key: 'plant',
     name: 'Sprout Dragon',
     short: 'Sprout',
-    sprite: 'dragon_plant',
-    egg: 'egg_plant',
     elements: ['plant'],
-    portrait: 'portrait_plant',
+    bounds: { w: 470, h: 540, cx: 245, bottom: 550 },
     base: { hp: 980, dmg: 205, spd: 74 },
   },
   water: {
     key: 'water',
     name: 'Tide Dragon',
     short: 'Tide',
-    sprite: 'dragon_water',
-    egg: 'egg_water',
     elements: ['water'],
-    portrait: 'portrait_water',
+    bounds: { w: 479, h: 539, cx: 249, bottom: 549 },
     base: { hp: 1040, dmg: 190, spd: 88 },
   },
   fire: {
     key: 'fire',
     name: 'Ember Dragon',
     short: 'Ember',
-    sprite: 'dragon_fire',
-    egg: 'egg_fire',
     elements: ['fire'],
-    portrait: 'portrait_fire',
+    bounds: { w: 500, h: 524, cx: 250, bottom: 524 },
     base: { hp: 1020, dmg: 230, spd: 80 },
   },
   earth: {
     key: 'earth',
     name: 'Stone Dragon',
     short: 'Stone',
-    sprite: 'dragon_earth',
-    egg: 'egg_earth',
     elements: ['earth'],
-    portrait: 'portrait_earth',
+    bounds: { w: 500, h: 508, cx: 250, bottom: 508 },
     base: { hp: 1180, dmg: 180, spd: 62 },
   },
   electric: {
     key: 'electric',
     name: 'Volt Dragon',
     short: 'Volt',
-    sprite: 'dragon_electric',
-    egg: 'egg_electric',
     elements: ['electric'],
-    portrait: 'portrait_electric',
+    bounds: { w: 500, h: 531, cx: 250, bottom: 531 },
     base: { hp: 940, dmg: 225, spd: 92 },
   },
   ice: {
     key: 'ice',
     name: 'Frost Dragon',
     short: 'Frost',
-    sprite: 'dragon_ice',
-    egg: 'egg_ice',
     elements: ['ice'],
-    portrait: 'portrait_ice',
+    bounds: { w: 500, h: 533, cx: 250, bottom: 533 },
     base: { hp: 1120, dmg: 195, spd: 70 },
   },
   metal: {
     key: 'metal',
     name: 'Steel Dragon',
     short: 'Steel',
-    sprite: 'dragon_metal',
-    egg: 'egg_metal',
     elements: ['metal'],
-    portrait: 'portrait_metal',
+    bounds: { w: 500, h: 505, cx: 250, bottom: 505 },
     base: { hp: 1240, dmg: 210, spd: 56 },
   },
   air: {
     key: 'air',
     name: 'Gale Dragon',
     short: 'Gale',
-    sprite: 'dragon_air',
-    egg: 'egg_air',
     elements: ['air'],
-    portrait: 'portrait_air',
+    bounds: { w: 500, h: 526, cx: 250, bottom: 526 },
     base: { hp: 900, dmg: 200, spd: 100 },
   },
 
@@ -153,10 +143,8 @@ export const SPECIES = {
     key: 'campfire',
     name: 'Campfire Dragon',
     short: 'Campfire',
-    sprite: 'dragon_campfire',
-    egg: 'egg_campfire',
     elements: ['fire', 'plant'],
-    portrait: 'portrait_campfire',
+    bounds: { w: 500, h: 515, cx: 250, bottom: 515 },
     hybrid: true,
     base: { hp: 1090, dmg: 240, spd: 76 },
   },
@@ -164,10 +152,8 @@ export const SPECIES = {
     key: 'cactus',
     name: 'Cactus Dragon',
     short: 'Cactus',
-    sprite: 'dragon_cactus',
-    egg: 'egg_cactus',
     elements: ['earth', 'plant'],
-    portrait: 'portrait_cactus',
+    bounds: { w: 500, h: 578, cx: 250, bottom: 578 },
     hybrid: true,
     base: { hp: 1180, dmg: 200, spd: 64 },
   },
@@ -175,10 +161,8 @@ export const SPECIES = {
     key: 'toaster',
     name: 'Toaster Dragon',
     short: 'Toaster',
-    sprite: 'dragon_toaster',
-    egg: 'egg_toaster',
     elements: ['metal', 'fire'],
-    portrait: 'portrait_toaster',
+    bounds: { w: 500, h: 473, cx: 250, bottom: 473 },
     hybrid: true,
     base: { hp: 1230, dmg: 235, spd: 62 },
   },
@@ -186,10 +170,8 @@ export const SPECIES = {
     key: 'icecube',
     name: 'Ice Cube Dragon',
     short: 'Ice Cube',
-    sprite: 'dragon_icecube',
-    egg: 'egg_icecube',
     elements: ['ice', 'water'],
-    portrait: 'portrait_icecube',
+    bounds: { w: 500, h: 439, cx: 250, bottom: 439 },
     hybrid: true,
     base: { hp: 1130, dmg: 200, spd: 76 },
   },
@@ -197,10 +179,8 @@ export const SPECIES = {
     key: 'snowman',
     name: 'Snowman Dragon',
     short: 'Snowman',
-    sprite: 'dragon_snowman',
-    egg: 'egg_snowman',
     elements: ['ice', 'earth'],
-    portrait: 'portrait_snowman',
+    bounds: { w: 500, h: 494, cx: 250, bottom: 494 },
     hybrid: true,
     base: { hp: 1240, dmg: 190, spd: 60 },
   },
@@ -208,10 +188,8 @@ export const SPECIES = {
     key: 'popcorn',
     name: 'Popcorn Dragon',
     short: 'Popcorn',
-    sprite: 'dragon_popcorn',
-    egg: 'egg_popcorn',
     elements: ['fire', 'air'],
-    portrait: 'portrait_popcorn',
+    bounds: { w: 500, h: 527, cx: 250, bottom: 527 },
     hybrid: true,
     base: { hp: 1020, dmg: 225, spd: 92 },
   },
@@ -219,10 +197,8 @@ export const SPECIES = {
     key: 'lavalamp',
     name: 'Lava Lamp Dragon',
     short: 'Lava Lamp',
-    sprite: 'dragon_lavalamp',
-    egg: 'egg_lavalamp',
     elements: ['fire', 'water'],
-    portrait: 'portrait_lavalamp',
+    bounds: { w: 491, h: 668, cx: 254, bottom: 677 },
     hybrid: true,
     base: { hp: 1120, dmg: 210, spd: 78 },
   },
@@ -230,10 +206,8 @@ export const SPECIES = {
     key: 'slushie',
     name: 'Slushie Dragon',
     short: 'Slushie',
-    sprite: 'dragon_slushie',
-    egg: 'egg_slushie',
     elements: ['water', 'ice'],
-    portrait: 'portrait_slushie',
+    bounds: { w: 500, h: 547, cx: 250, bottom: 547 },
     hybrid: true,
     base: { hp: 1150, dmg: 195, spd: 74 },
   },
@@ -241,10 +215,8 @@ export const SPECIES = {
     key: 'ducky',
     name: 'Rubber Ducky Dragon',
     short: 'Ducky',
-    sprite: 'dragon_ducky',
-    egg: 'egg_ducky',
     elements: ['water', 'air'],
-    portrait: 'portrait_ducky',
+    bounds: { w: 500, h: 524, cx: 250, bottom: 524 },
     hybrid: true,
     base: { hp: 980, dmg: 200, spd: 96 },
   },
@@ -252,10 +224,8 @@ export const SPECIES = {
     key: 'dandelion',
     name: 'Dandelion Dragon',
     short: 'Dandelion',
-    sprite: 'dragon_dandelion',
-    egg: 'egg_dandelion',
     elements: ['plant', 'air'],
-    portrait: 'portrait_dandelion',
+    bounds: { w: 500, h: 486, cx: 250, bottom: 487 },
     hybrid: true,
     base: { hp: 960, dmg: 190, spd: 98 },
   },
@@ -263,14 +233,24 @@ export const SPECIES = {
     key: 'terrarium',
     name: 'Terrarium Dragon',
     short: 'Terrarium',
-    sprite: 'dragon_terrarium',
-    egg: 'egg_terrarium',
     elements: ['earth', 'plant'],
-    portrait: 'portrait_terrarium',
+    bounds: { w: 500, h: 577, cx: 250, bottom: 577 },
     hybrid: true,
     base: { hp: 1240, dmg: 185, spd: 58 },
   },
 };
+
+// A species' three pieces of art are named after its key, so adding a dragon is one entry
+// above plus the files themselves: art/dragon_<key>.webp, art/egg_<key>.webp and
+// art/ui/portrait_<key>.webp. assets.js builds its manifest from these keys.
+const PLACEHOLDER_BOUNDS = { w: 500, h: 530, cx: 250, bottom: 530 };
+for (const [key, sp] of Object.entries(SPECIES)) {
+  sp.sprite = `dragon_${key}`;
+  sp.egg = `egg_${key}`;
+  sp.portrait = `portrait_${key}`;
+  // a dragon added before its alpha has been measured still draws, just a little off
+  if (!sp.bounds) sp.bounds = { ...PLACEHOLDER_BOUNDS };
+}
 
 // the eight sold in the hatchery, in the order they are listed
 export const BASE_SPECIES = Object.keys(SPECIES).filter((k) => !SPECIES[k].hybrid);

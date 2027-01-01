@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.12.0** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.13.0** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -151,7 +151,10 @@ python3 -m http.server 8080 --bind 0.0.0.0
 
 ```
 index.html              markup + HUD shell
-css/style.css           all UI chrome (HUD, sheets, build bar)
+css/base.css            tokens, page reset, canvas, boot screen
+css/hud.css             HUD, sheets, dragon card, toasts, habitat dock, landscape reflow
+css/shop.css            the shop window, categories, element ribbon, card strips
+css/cave.css            the Breeding Mountain scene and its panels
 js/config.js            EVERY tunable number — balance, prices, timers, grid size
 js/state.js             game state, economy, save/load
 js/grid.js              isometric grid math + camera (pan/zoom/clamp)
@@ -197,6 +200,23 @@ Everything you'd want to tweak lives in `js/config.js`:
 
 No balance number is hardcoded anywhere else.
 
+### Adding a dragon
+
+One entry in `SPECIES` plus three WebPs named after its key:
+
+```
+art/dragon_<key>.webp         the hero sprite, whole and transparent
+art/egg_<key>.webp            the egg
+art/ui/portrait_<key>.webp    the round portrait used in habitat rows and the book
+```
+
+Nothing else needs editing. The asset manifest, the shop card, the habitat portrait, the dragon
+book and the breeding picker all build their paths from the key, so a new species is one
+`config.js` block and a file drop. The only number you supply is `bounds` — the sprite's content
+box measured from its alpha (`w`, `h`, `cx`, `bottom`), which the animator scales and pivots
+around so every dragon reads the same size on screen. Skip it and the dragon still draws, on a
+placeholder box, until you measure the real one.
+
 ---
 
 ## Roadmap
@@ -206,8 +226,8 @@ No balance number is hardcoded anywhere else.
 - Shop and menu UI (art in progress)
 - Sell buildings (moving them is done — hold and drag; selling dragons is in)
 - Habitat levels and upgrades, so habitats have something to spend coins on
-- More species and elements — the animator takes a new species as one sprite plus its content box,
-  so new art is a single transparent WebP and three numbers
+- More species and elements — a new dragon is one entry in `SPECIES` plus three WebPs, so the
+  only hand-measured number is its content box
 - Blink, eat and sleep poses for the rigged dragons (walk, idle, flap and turn are in)
 
 **Before an .ipa**

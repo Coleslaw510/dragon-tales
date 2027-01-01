@@ -9,32 +9,13 @@
 // chunky earth dragon and a slim water dragon read as the same animal on screen.
 
 import { IMG } from './assets.js';
+import { SPECIES } from './config.js';
 
 // on-screen height of an average dragon, in world units at zoom 1
 export const DRAGON_H = 66;
 
-// content bounds measured from each sprite's alpha (w, h in px of the source image)
-const HERO = {
-  plant: { img: 'dragon_plant', w: 470, h: 540, cx: 245, bottom: 550 },
-  water: { img: 'dragon_water', w: 479, h: 539, cx: 249, bottom: 549 },
-  fire: { img: 'dragon_fire', w: 500, h: 524, cx: 250, bottom: 524 },
-  earth: { img: 'dragon_earth', w: 500, h: 508, cx: 250, bottom: 508 },
-  electric: { img: 'dragon_electric', w: 500, h: 531, cx: 250, bottom: 531 },
-  ice: { img: 'dragon_ice', w: 500, h: 533, cx: 250, bottom: 533 },
-  metal: { img: 'dragon_metal', w: 500, h: 505, cx: 250, bottom: 505 },
-  air: { img: 'dragon_air', w: 500, h: 526, cx: 250, bottom: 526 },
-  campfire: { img: 'dragon_campfire', w: 500, h: 515, cx: 250, bottom: 515 },
-  cactus: { img: 'dragon_cactus', w: 500, h: 578, cx: 250, bottom: 578 },
-  toaster: { img: 'dragon_toaster', w: 500, h: 473, cx: 250, bottom: 473 },
-  icecube: { img: 'dragon_icecube', w: 500, h: 439, cx: 250, bottom: 439 },
-  snowman: { img: 'dragon_snowman', w: 500, h: 494, cx: 250, bottom: 494 },
-  popcorn: { img: 'dragon_popcorn', w: 500, h: 527, cx: 250, bottom: 527 },
-  lavalamp: { img: 'dragon_lavalamp', w: 491, h: 668, cx: 254, bottom: 677 },
-  slushie: { img: 'dragon_slushie', w: 500, h: 547, cx: 250, bottom: 547 },
-  ducky: { img: 'dragon_ducky', w: 500, h: 524, cx: 250, bottom: 524 },
-  dandelion: { img: 'dragon_dandelion', w: 500, h: 486, cx: 250, bottom: 487 },
-  terrarium: { img: 'dragon_terrarium', w: 500, h: 577, cx: 250, bottom: 577 },
-};
+// Each species carries its own content box (see SPECIES in config.js): the sprite is
+// normalised by the painted area of that box, and its feet anchor the animation.
 
 const DEG = Math.PI / 180;
 const HOP_H = 0.115; // hop height, as a fraction of the dragon's height
@@ -97,15 +78,16 @@ const lerp = (a, b, k) => a + (b - a) * k;
  * Draw one dragon, anchored at its feet.
  *
  * @param ctx     canvas context
- * @param species 'plant' | 'water' | 'fire' | 'earth'
+ * @param species a key in SPECIES, e.g. 'fire' or 'campfire'
  * @param sx, sy  screen position of the dragon's feet
  * @param unit    pixels per world unit (cam.z, times any per-spot scale)
  * @param t       milliseconds, for idle motion
  * @param pose    { id, facing, walk, hop, step, turn }
  */
 export function drawDragon(ctx, species, sx, sy, unit, t, pose) {
-  const s = HERO[species];
-  const img = s && IMG[s.img];
+  const sp = SPECIES[species];
+  const s = sp && sp.bounds;
+  const img = sp && IMG[sp.sprite];
   if (!img) return;
 
   const p = pose || {};

@@ -13,7 +13,10 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="icons/icon-180.png" />
 <link rel="icon" href="icons/icon-192.png" />
-<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/base.css?v=1.13.0" />
+<link rel="stylesheet" href="css/hud.css?v=1.13.0" />
+<link rel="stylesheet" href="css/shop.css?v=1.13.0" />
+<link rel="stylesheet" href="css/cave.css?v=1.13.0" />
 </head>
 <body>
 
@@ -81,7 +84,7 @@
    navigates to a cache-busting URL so the fresh copy is fetched. Guarded so a bad
    version.json cannot trap the player in a reload loop. */
 (function () {
-  var BUILD = '1.12.0';
+  var BUILD = '1.13.0';
   function isNewer(a, b) {
     var pa = String(a).split('.'), pb = String(b).split('.');
     for (var i = 0; i < 3; i++) {

@@ -1,0 +1,75 @@
+/* Tokens, the page reset and the canvas, plus the boot screen.
+   Everything here is global: no component below should need to override it. */
+
+:root {
+  --cream: #fdf6e8;
+  --cream-2: #f3e6cd;
+  --ink: #4a3526;
+  --ink-soft: #7a6250;
+  --accent: #e8892b;
+  --accent-2: #c96a17;
+  --leaf: #6fb03f;
+  --glass: rgba(48, 33, 22, 0.42);
+  --glass-line: rgba(255, 255, 255, 0.22);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --font: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #7ec8ea;
+  font-family: var(--font);
+  color: var(--ink);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* ---------- Boot ---------- */
+
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #6fbfe6 0%, #a8ddf0 55%, #cdeaf5 100%);
+  transition: opacity 0.5s ease;
+}
+.boot.done { opacity: 0; pointer-events: none; }
+.boot-inner { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.boot-title {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #fff8ea;
+  text-shadow: 0 2px 0 rgba(120, 70, 20, 0.55), 0 6px 18px rgba(40, 30, 10, 0.25);
+}
+.boot-bar {
+  width: 160px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+}
+.boot-bar i { display: block; height: 100%; width: 0%; background: #fff8ea; border-radius: 4px; transition: width 0.2s ease; }
+
+.hidden { display: none !important; }

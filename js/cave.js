@@ -9,6 +9,7 @@
 // btn_gold/blue/green/purple, pill, heart_empty/half/full, heart_medal, heart_swap.
 
 import { SPECIES, combineSpeciesList } from './config.js';
+import { portraitURL } from './assets.js';
 import { elChips, closeBtn } from './ui.js';
 
 const $ = (s) => document.querySelector(s);
@@ -130,7 +131,7 @@ function tagHTML(side) {
       <span class="tag-col"><b>Parent ${side + 1}</b><i>Tap to choose</i></span>`;
   }
   const s = sp(d.species);
-  return `<img class="tag-pic" src="art/ui/${s.portrait}.webp" alt="" />
+  return `<img class="tag-pic" src="${portraitURL(d.species)}" alt="" />
     <span class="tag-col"><b>${s.short}</b><i>Level ${d.level}</i></span>`;
 }
 
@@ -246,7 +247,7 @@ function pickHTML() {
     const taken = d.id === other;
     return `<button class="cave-row ${chosen ? 'sel' : ''} ${taken ? 'taken' : ''}"
         data-act="choose" data-id="${d.id}" ${taken ? 'disabled' : ''}>
-        <span class="row-pic"><img src="art/ui/${s.portrait}.webp" alt="" /></span>
+        <span class="row-pic"><img src="${portraitURL(d.species)}" alt="" /></span>
         <span class="row-txt"><b>${s.name}</b><i>Level ${d.level}${taken ? ' · other parent' : ''}</i></span>
         <span class="row-tags">${elChips(s)}</span>
       </button>`;

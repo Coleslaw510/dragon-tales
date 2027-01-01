@@ -1,0 +1,374 @@
+/* The shop: the painted border-image window, its six category buttons, the element
+   ribbon, and the horizontal card strips. Frame sizes come from js/shop.js. */
+
+/* ---------- Shop ----------
+   The painted window is a CSS border-image: the slices hold each ornate corner at the
+   window's own scale (set from JS), so the frame, its banner and the painted X stay in
+   proportion at any size while the straight edges take up the slack. */
+
+.shop {
+  position: fixed;
+  inset: 0;
+  z-index: 22;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.shop.open { opacity: 1; pointer-events: auto; }
+
+.shop-scrim { position: absolute; inset: 0; background: rgba(20, 12, 4, 0.44); }
+
+/* the shop and settings buttons have nothing to do while the shop is up */
+.hud-bottom { transition: opacity 0.2s ease; }
+body.shopping .hud-bottom { opacity: 0; pointer-events: none; }
+body.shopping .lvl,
+body.shopping .book-btn { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+
+.shop-window {
+  position: relative;
+  box-sizing: border-box;
+  width: min(94vw, 1080px);
+  /* in portrait the frame is width-limited, so cap the height against the width too:
+     a tall empty panel is worse than a well-proportioned dialog */
+  height: min(96vh, 640px, 92vw);
+  display: flex;
+  border-style: solid;
+  border-color: transparent;
+  border-width: var(--bw-t, 0) var(--bw-r, 0) var(--bw-b, 0) var(--bw-l, 0);
+  border-image-source: url(../art/ui/shop_frame.webp);
+  border-image-slice: 180 140 170 140 fill;
+  border-image-repeat: stretch;
+  transform: scale(0.965);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.shop.open .shop-window { transform: scale(1); }
+
+/* Absolutely positioned children are measured from the padding box, so this layer steps
+   back out over the border to make 0,0 the top-left of the painted art. */
+.shop-chrome {
+  position: absolute;
+  inset: calc(var(--bw-t, 0) * -1) calc(var(--bw-r, 0) * -1) calc(var(--bw-b, 0) * -1)
+    calc(var(--bw-l, 0) * -1);
+  pointer-events: none;
+}
+.shop-chrome > * { pointer-events: auto; }
+
+/* the banner's blank plank carries the title */
+.shop-title {
+  position: absolute;
+  left: 21%;
+  right: 25%;
+  top: calc(var(--bw-t) * 0.06);
+  height: calc(var(--bw-t) * 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--bw-t) * 0.27);
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #ffedc2;
+  text-shadow: 0 2px 3px rgba(70, 34, 6, 0.75);
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* the close target sits exactly on the X the artist painted */
+.shop-close {
+  position: absolute;
+  right: calc(var(--bw-r) * 0.03);
+  top: calc(var(--bw-t) * 0.21);
+  width: calc(var(--bw-r) * 0.98);
+  height: calc(var(--bw-t) * 0.72);
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.shop-back {
+  position: absolute;
+  left: calc(var(--bw-l) * 0.18);
+  top: calc(var(--bw-t) * 0.26);
+  width: max(36px, calc(var(--bw-l) * 0.64));
+  height: max(36px, calc(var(--bw-l) * 0.64));
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 5px rgba(40, 22, 6, 0.4));
+  transition: transform 0.1s ease;
+}
+.shop-back img { width: 100%; height: 100%; display: block; }
+.shop-back:active { transform: scale(0.93); }
+
+.shop-body {
+  /* The frame's borders are thick, so its padding box is much smaller than the cream it
+     paints. Measure against the art instead: the cream runs from y 159 to 593 and x 128 to
+     1053 in the 1219 x 679 frame, so the body takes that rectangle and the categories get
+     the whole window to grow in. */
+  position: absolute;
+  top: calc(162px * var(--s, 0));
+  bottom: calc(88px * var(--s, 0));
+  left: calc(130px * var(--s, 0));
+  right: calc(168px * var(--s, 0));
+  /* the overlay is inert while closed, so this layer must not re-enable hits */
+  pointer-events: none;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.shop.open .shop-body { pointer-events: auto; }
+.shop-body.hub { display: grid; place-items: center; }
+.shop-body.strip { display: flex; }
+
+/* ---- the six categories ---- */
+.shop-hub {
+  display: grid;
+  grid-template-columns: repeat(3, var(--tile, 90px));
+  grid-auto-rows: min-content;
+  align-content: center;
+  justify-content: center;
+  justify-items: center;
+  column-gap: calc(var(--tile, 90px) * 0.34);
+  row-gap: var(--tile-gap, 10px);
+  width: 100%;
+  height: 100%;
+}
+
+.cat-tile {
+  position: relative;
+  width: var(--tile, 90px);
+  height: var(--tile, 90px);
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+.cat-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 3px 5px rgba(60, 35, 10, 0.24));
+  transition: transform 0.12s ease;
+}
+.cat-tile span {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: 9.5%;
+  height: 14%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--tile, 90px) * 0.095);
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: #5b3a1c;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.7);
+}
+.cat-tile:active img { transform: scale(0.95); }
+
+/* ---- one category: a row of cards you scroll left and right ---- */
+.shop-body.strip { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 4px; }
+
+/* ---- the element ribbon: eight painted banners, four across and two down ---- */
+.el-ribbon {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: center;
+  align-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  align-self: flex-start;
+}
+.el-tab {
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 0;
+  cursor: pointer;
+  opacity: 0.6;
+  filter: saturate(0.8);
+  transition: opacity 0.12s, filter 0.12s, transform 0.12s;
+}
+.el-tab img {
+  display: block;
+  width: auto;
+  height: var(--el-tab-h, 34px);
+  filter: drop-shadow(0 1px 1px rgba(70, 38, 10, 0.28));
+}
+.el-tab.on { opacity: 1; filter: none; transform: translateY(-1px) scale(1.06); }
+.el-tab.on img { filter: drop-shadow(0 0 5px rgba(255, 214, 120, 0.9)) drop-shadow(0 1px 1px rgba(70, 38, 10, 0.35)); }
+.el-tab:active { transform: scale(0.94); }
+/* the book sits on cream, so its ribbon gets a touch more air */
+.el-ribbon.book { margin: 2px 0 10px; --el-tab-h: 32px; justify-content: start; }
+
+.shop-strip {
+  display: flex;
+  align-items: center;
+  /* a filtered shelf with one or two cards sits in the middle; a full one still scrolls
+     from the left edge, because `safe` falls back to start when the row overflows */
+  justify-content: safe center;
+  gap: 3%;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0 3%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.shop-strip::-webkit-scrollbar { display: none; }
+
+.shop-item {
+  flex: 0 0 auto;
+  width: var(--card-w, 110px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  scroll-snap-align: center;
+}
+
+.shop-card { position: relative; width: 100%; aspect-ratio: 320 / 425; }
+.card-frame { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.card-sprite {
+  position: absolute;
+  left: 50%;
+  top: 33%;
+  transform: translate(-50%, -50%);
+  max-width: 76%;
+  max-height: 42%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 5px rgba(30, 60, 90, 0.28));
+}
+
+.card-name {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 57%;
+  text-align: center;
+  font-size: calc(var(--card-w, 110px) * 0.105);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #5a3a1a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-price {
+  position: absolute;
+  left: 17%;
+  right: 17%;
+  top: 74.5%;
+  height: 9.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: calc(var(--card-w, 110px) * 0.115);
+  font-weight: 800;
+  line-height: 1;
+  /* the recessed bar is dark wood, so the price is painted light */
+  color: #ffeec6;
+  text-shadow: 0 1px 2px rgba(48, 24, 4, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+.card-price img { width: calc(var(--card-w, 110px) * 0.115); height: auto; }
+.card-price i {
+  font-style: normal;
+  /* a note like "Needs Electric" has to sit inside the painted bar */
+  font-size: calc(var(--card-w, 110px) * 0.068);
+  white-space: nowrap;
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  color: #ffe2b4;
+}
+
+.card-buy {
+  position: relative;
+  width: 88%;
+  margin-top: -8%;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 5px rgba(60, 35, 10, 0.26));
+  transition: transform 0.1s ease;
+}
+.card-buy img { width: 100%; display: block; }
+.card-buy span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 6%;
+  bottom: 24%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--card-w, 110px) * 0.11);
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: #f6ffe8;
+  text-shadow: 0 2px 2px rgba(20, 70, 10, 0.55);
+}
+.card-buy:active { transform: translateY(1px) scale(0.98); }
+/* can't afford it yet: still tappable, it just says so */
+.card-buy.poor { opacity: 0.88; filter: grayscale(0.5) brightness(0.94) drop-shadow(0 3px 5px rgba(60, 35, 10, 0.2)); }
+/* not for sale: built, maxed out, or no home for it */
+.card-buy.max,
+.card-buy.owned,
+.card-buy.locked {
+  opacity: 0.72;
+  filter: grayscale(0.9) brightness(0.88) drop-shadow(0 3px 5px rgba(60, 35, 10, 0.2));
+}
+.card-buy:disabled { cursor: default; }
+
+/* ---- a category with nothing in it yet ---- */
+.shop-empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 8%;
+  text-align: center;
+}
+.shop-empty img {
+  width: min(calc(var(--tile, 90px) * 0.95), 22%);
+  opacity: 0.45;
+  filter: grayscale(0.5);
+  margin-bottom: 2px;
+}
+.shop-empty b { font-size: clamp(11px, 2.3vh, 16px); color: #5a3a1a; }
+.shop-empty p {
+  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(9.5px, 1.75vh, 12.5px);
+  line-height: 1.4;
+  color: #8a6a44;
+}
+
+/* an element with nothing on the shelf: the ribbon stays, the strip says why it is bare */
+.shop-none {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 0 6%;
+  font-size: clamp(9.5px, 1.75vh, 12.5px);
+  font-weight: 700;
+  color: #8a6a44;
+}

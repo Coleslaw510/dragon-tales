@@ -1,5 +1,6 @@
 import { BUILDINGS, SPECIES, ECON, APP_VERSION, BUILD_DATE } from './config.js';
 import { formatNum, formatTime } from './state.js';
+import { portraitURL } from './assets.js';
 import { openCave } from './cave.js';
 import { openShop, syncShop, elementRibbon } from './shop.js';
 
@@ -182,7 +183,7 @@ export function elChips(sp, cls = 'row-tag') {
 
 // The painted red X the shop already uses, standing in for every "✕" a panel used to print.
 // The plate is the whole button, so the stylesheet's round text-button chrome is switched off
-// inline rather than in style.css — one string, used by the cave and both sheets.
+// inline rather than in css/hud.css — one string, used by the cave and both sheets.
 export function closeBtn(cls, act, label = 'Close') {
   return `<button class="${cls}" data-act="${act}" aria-label="${label}"
     style="background:none;box-shadow:none;padding:0"
@@ -241,7 +242,7 @@ function portraitRow(g, b, def) {
     }
     const sp = SPECIES[d.species];
     out += `<button class="portrait" data-act="opendragon" data-id="${d.id}" aria-label="${sp.name}">
-      <img src="art/ui/${sp.portrait}.webp" alt="">
+      <img src="${portraitURL(d.species)}" alt="">
       <span class="lv">${d.level}</span>
     </button>`;
   }
@@ -331,7 +332,7 @@ function dragonsHTML(g) {
     const sp = SPECIES[d.species];
     return `<button class="dragon-tile" data-act="opendragon" data-id="${d.id}" aria-label="${sp.name}, level ${d.level}">
       <span class="dt-pic">
-        <img src="art/ui/${sp.portrait}.webp" alt="">
+        <img src="${portraitURL(d.species)}" alt="">
         <span class="lv">${d.level}</span>
       </span>
       <span class="dt-name">${sp.short}</span>
@@ -391,7 +392,8 @@ function levelHTML(g) {
 // Files the app is made of. Re-fetching them with cache:'reload' updates the browser's
 // stored copies, so the reload that follows actually picks up the new build.
 const SHELL_FILES = [
-  'index.html', 'version.json', 'css/style.css',
+  'index.html', 'version.json',
+  'css/base.css', 'css/hud.css', 'css/shop.css', 'css/cave.css',
   'js/main.js', 'js/ui.js', 'js/state.js', 'js/render.js', 'js/grid.js',
   'js/config.js', 'js/assets.js', 'js/dragonanim.js', 'js/shop.js', 'js/cave.js',
 ];
@@ -690,7 +692,7 @@ function renderDock() {
     if (!d) { slots.push('<span class="dock-slot" aria-hidden="true"></span>'); continue; }
     const sp = SPECIES[d.species];
     slots.push(`<button class="portrait dock-p" data-act="opendragon" data-id="${d.id}" aria-label="${sp.name}, level ${d.level}">
-      <img src="art/ui/${sp.portrait}.webp" alt=""><span class="lv">${d.level}</span></button>`);
+      <img src="${portraitURL(d.species)}" alt=""><span class="lv">${d.level}</span></button>`);
   }
 
   el.habDock.innerHTML = `<div class="dock-row">

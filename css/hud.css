@@ -1,0 +1,906 @@
+/* The HUD layer: top bar, the bottom-right shop and settings buttons, the dragon
+   book button, the sliding sheets (habitat, hatchery, dragon card), toasts, habitat
+   portraits, the habitat dock, and the landscape reflow that applies to all of them. */
+
+/* ---------- HUD ---------- */
+
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hud-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(var(--safe-t) + 10px) calc(var(--safe-r) + 12px) 0 calc(var(--safe-l) + 12px);
+}
+
+.lvl {
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.lvl-badge {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #ffd479 0%, #f0a13a 55%, #d47f22 100%);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.75), 0 4px 10px rgba(40, 20, 0, 0.3), inset 0 -3px 6px rgba(140, 70, 0, 0.35), inset 0 3px 5px rgba(255, 245, 200, 0.7);
+}
+
+.lvl-badge b {
+  font-size: 20px;
+  font-weight: 800;
+  color: #6b3b0d;
+  text-shadow: 0 1px 0 rgba(255, 235, 180, 0.9);
+  letter-spacing: -0.5px;
+}
+
+.lvl-xp {
+  width: 44px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(40, 26, 14, 0.55);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1.5px rgba(255, 255, 255, 0.55);
+  overflow: hidden;
+}
+
+.lvl-xp i {
+  display: block;
+  height: 100%;
+  width: 2%;
+  min-width: 3px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #9be05a, #5fb32f);
+  transition: width 0.35s ease;
+}
+
+.res-group {
+  display: flex;
+  gap: 6px;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.res {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 11px 0 5px;
+  border-radius: 17px;
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1.5px var(--glass-line), 0 3px 8px rgba(20, 12, 4, 0.18);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  min-width: 0;
+}
+
+.res img { width: 24px; height: 24px; object-fit: contain; flex: 0 0 auto; }
+
+.res span {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff8ea;
+  text-shadow: 0 1px 2px rgba(30, 15, 0, 0.55);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.res.bump { animation: bump 0.3s ease; }
+@keyframes bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.hud-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 calc(var(--safe-r) * 0.45 + 6px) calc(var(--safe-b) * 0.5 + 8px) calc(var(--safe-l) + 16px);
+}
+
+/* settings sits above the shop, both in the bottom right corner */
+.hud-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+.hud-right > * { pointer-events: auto; }
+
+/* the dragon book: small, top left, next to the level badge */
+.book-btn {
+  pointer-events: auto;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1.5px var(--glass-line), 0 3px 8px rgba(20, 12, 4, 0.18);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fff8ea;
+  transition: transform 0.12s ease;
+}
+.book-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.book-btn:active { transform: scale(0.93); }
+
+.round-btn {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  background: linear-gradient(180deg, #fffaf0, #ecdcbf);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55), 0 6px 14px rgba(30, 18, 5, 0.28), inset 0 -4px 8px rgba(160, 130, 90, 0.35);
+  color: #6b4a2c;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.round-btn:active { transform: scale(0.94); box-shadow: 0 0 0 3px rgba(255,255,255,0.5), 0 3px 8px rgba(30,18,5,0.3); }
+
+.round-btn svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  margin-top: 8px;
+}
+
+.round-btn span {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  opacity: 0.85;
+  margin-bottom: 8px;
+}
+
+.round-btn svg.gear { fill: currentColor; stroke: none; }
+
+.round-btn.primary {
+  background: linear-gradient(180deg, #ffc46b, #ef922f 60%, #d97b1c);
+  color: #fff8ea;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6), 0 6px 16px rgba(120, 60, 0, 0.35), inset 0 -4px 8px rgba(150, 75, 10, 0.5), inset 0 3px 6px rgba(255, 235, 180, 0.55);
+}
+
+.round-btn.primary span { text-shadow: 0 1px 2px rgba(120, 60, 0, 0.5); }
+
+.round-btn.small {
+  width: 52px;
+  height: 52px;
+  justify-content: center;
+}
+.round-btn.small svg {
+  width: 23px;
+  height: 23px;
+  margin: 0;
+}
+
+/* the shop: the painted stall, with its blank plank carrying the word */
+.shop-btn {
+  pointer-events: auto;
+  position: relative;
+  --sb: 118px;
+  width: var(--sb);
+  height: var(--sb);
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 12px rgba(30, 18, 5, 0.34));
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.shop-btn img { width: 100%; height: 100%; display: block; }
+.shop-btn span {
+  position: absolute;
+  left: 21%;
+  right: 21%;
+  /* the blank plank sits in the bottom 4%..24% of the art, so the word is centred in
+     that band instead of being placed from the baseline, which drifts with the font */
+  bottom: 4%;
+  height: 20%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--sb) * 0.095);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #5b3a1c;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.7);
+}
+.shop-btn:active { transform: scale(0.94); filter: drop-shadow(0 3px 6px rgba(30, 18, 5, 0.34)); }
+
+.place-hint {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--safe-b) + 150px);
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(38, 26, 16, 0.78);
+  color: #fff5e2;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 20px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  white-space: nowrap;
+}
+.place-hint.show { opacity: 1; }
+/* only the cancel button takes a tap; the pill itself never blocks the island */
+.place-hint.cancellable { pointer-events: none; padding-right: 7px; }
+.hint-cancel {
+  pointer-events: auto;
+  width: 24px; height: 24px;
+  flex: 0 0 auto;
+  border: 0; border-radius: 50%;
+  background: linear-gradient(180deg, #e8674f, #c53f2c);
+  box-shadow: 0 2px 0 #8d2a1c;
+  color: #fff; font-size: 12px; font-weight: 800; line-height: 1;
+  font-family: var(--font);
+  cursor: pointer;
+}
+.hint-cancel:active { transform: translateY(1px); box-shadow: 0 1px 0 #8d2a1c; }
+
+/* ---------- Sheet ---------- */
+
+.sheet-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(20, 12, 4, 0);
+  transition: background 0.25s ease;
+  pointer-events: none;
+}
+.sheet-wrap.open { background: rgba(20, 12, 4, 0.35); pointer-events: auto; }
+
+.sheet {
+  width: 100%;
+  max-height: 74vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: linear-gradient(180deg, var(--cream) 0%, var(--cream-2) 100%);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -8px 30px rgba(30, 18, 4, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+  padding: 10px 16px calc(var(--safe-b) + 18px);
+  transform: translateY(102%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  touch-action: pan-y;
+}
+.sheet-wrap.open .sheet { transform: translateY(0); }
+
+.grabber {
+  width: 42px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(122, 98, 80, 0.28);
+  margin: 0 auto 12px;
+}
+
+.sheet h2 {
+  margin: 0 0 2px;
+  font-size: 19px;
+  letter-spacing: -0.2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sheet h2 .tag {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--leaf);
+  color: #fff;
+}
+.sheet h2 .tag.water { background: #3d9ad0; }
+.sheet h2 .tag.fire { background: #e2622f; }
+.sheet h2 .tag.earth { background: #9c6b3f; }
+.sheet h2 .tag.electric { background: #e8b62c; }
+.sheet h2 .tag.ice { background: #46a8d8; }
+.sheet h2 .tag.metal { background: #8d95a3; }
+.sheet h2 .tag.air { background: #4fae9d; }
+.sheet h2 .tag.hatch { background: var(--accent); }
+
+.sheet p.sub {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: inset 0 0 0 1.5px rgba(122, 98, 80, 0.12);
+  margin-bottom: 8px;
+}
+
+.row .grow { flex: 1 1 auto; min-width: 0; }
+.row .name { font-size: 14px; font-weight: 700; }
+.row .meta { font-size: 11.5px; color: var(--ink-soft); margin-top: 1px; }
+
+.bar {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(122, 98, 80, 0.18);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, #9be05a, #5fb32f); border-radius: 4px; transition: width 0.3s ease; }
+.bar.coin i { background: linear-gradient(90deg, #ffd479, #ee9a2e); }
+
+.btn {
+  border: 0;
+  cursor: pointer;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-family: var(--font);
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #fff8ea;
+  background: linear-gradient(180deg, #f5a94a, #e0821f);
+  box-shadow: 0 3px 0 #b3640f, 0 4px 8px rgba(120, 60, 0, 0.25);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #b3640f; }
+.btn.ghost { background: rgba(122, 98, 80, 0.12); color: var(--ink); box-shadow: none; }
+.btn.ghost:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.4; box-shadow: 0 3px 0 #b9a68e; pointer-events: none; }
+.btn.wide { width: 100%; display: block; }
+
+.nest-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.nest {
+  border-radius: 14px;
+  padding: 8px 4px 10px;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 0 0 1.5px rgba(122, 98, 80, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 118px;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  border: 0;
+  font-family: var(--font);
+}
+.nest img { width: 52px; height: 62px; object-fit: contain; }
+.nest .nest-label { font-size: 10.5px; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.4px; }
+.nest .nest-timer { font-size: 12px; font-weight: 800; color: var(--accent-2); font-variant-numeric: tabular-nums; }
+.nest.ready { background: #d9f0c1; box-shadow: inset 0 0 0 2px #7cbb4a; animation: readyPulse 1.6s ease-in-out infinite; }
+@keyframes readyPulse { 0%, 100% { box-shadow: inset 0 0 0 2px #7cbb4a, 0 0 0 0 rgba(124,187,74,0.5); } 50% { box-shadow: inset 0 0 0 2px #7cbb4a, 0 0 0 6px rgba(124,187,74,0); } }
+.nest.empty { background: rgba(122, 98, 80, 0.06); border: 2px dashed rgba(122, 98, 80, 0.22); }
+.nest.empty .nest-label { color: rgba(122, 98, 80, 0.6); }
+
+.dragon-row img { width: 46px; height: 46px; object-fit: contain; flex: 0 0 auto; }
+
+.empty-note {
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-soft);
+  padding: 22px 10px;
+  line-height: 1.5;
+}
+
+/* ---------- Toasts ---------- */
+
+.toast-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(var(--safe-t) + 62px);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.toast {
+  background: rgba(38, 26, 16, 0.86);
+  color: #fff5e2;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 16px;
+  border-radius: 20px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  animation: toastIn 0.25s ease, toastOut 0.3s ease 1.9s forwards;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.toast img { width: 18px; height: 18px; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-8px) scale(0.95); } to { opacity: 1; transform: none; } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(-6px); } }
+
+
+/* ---------- Habitat portraits ---------- */
+
+.portrait-head {
+  margin: 14px 0 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #8a7360;
+}
+
+.portrait-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.portrait {
+  position: relative;
+  flex: 0 0 auto;
+  width: 84px;
+  height: 84px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgba(90, 50, 10, 0.22));
+  transition: transform 0.12s ease;
+}
+.portrait:active img { transform: scale(0.94); }
+
+/* the little empty circle the portrait art leaves at the top right */
+.portrait .lv {
+  position: absolute;
+  left: 82.5%;
+  top: 18.5%;
+  transform: translate(-50%, -50%);
+  width: 19%;
+  height: 19%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #6b4a2a;
+  font-variant-numeric: tabular-nums;
+}
+
+.portrait.empty {
+  width: 76px;
+  height: 76px;
+  margin: 4px;
+  border-radius: 50%;
+  border: 2.5px dashed rgba(122, 98, 80, 0.28);
+  background: rgba(255, 255, 255, 0.45);
+  display: grid;
+  place-items: center;
+}
+.portrait.empty span {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: rgba(122, 98, 80, 0.55);
+}
+
+/* the Dragons book: every dragon as a portrait tile, same art as the habitat row */
+.dragon-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px 8px;
+  margin: 10px 0 16px;
+}
+.dragon-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dt-pic {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.dt-pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 3px 4px rgba(90, 50, 10, 0.22));
+  transition: transform 0.12s ease;
+}
+.dragon-tile:active .dt-pic img { transform: scale(0.94); }
+.dt-pic .lv {
+  position: absolute;
+  left: 82.5%;
+  top: 18.5%;
+  transform: translate(-50%, -50%);
+  width: 19%;
+  height: 19%;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: #6b4a2a;
+  font-variant-numeric: tabular-nums;
+}
+.dt-name {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #8a7360;
+  line-height: 1;
+}
+
+/* ---------- Dragon screen ---------- */
+
+.sheet.tall { max-height: 84vh; }
+
+.sheet.full {
+  max-height: 93vh;
+  background: radial-gradient(125% 85% at 50% 16%, #ffefc6 0%, #ffd88f 46%, #f2b558 100%);
+  box-shadow: 0 -8px 34px rgba(30, 18, 4, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+}
+.sheet.full .grabber { display: none; }
+
+.dragon-screen { display: flex; flex-direction: column; gap: 10px; }
+
+.ds-top { display: flex; align-items: center; gap: 10px; padding-top: 3px; }
+.ds-close {
+  width: 34px; height: 34px; flex: 0 0 auto;
+  border: 0; border-radius: 50%;
+  background: linear-gradient(180deg, #e8674f, #c53f2c);
+  color: #fff; font-size: 15px; font-weight: 800; font-family: var(--font);
+  box-shadow: 0 3px 0 #8d2a1c;
+  cursor: pointer;
+}
+.ds-close:active { transform: translateY(2px); box-shadow: 0 1px 0 #8d2a1c; }
+.ds-title {
+  flex: 1 1 auto;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 800;
+  color: #6b3f11;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+/* an element is shown as its painted banner, never as a word */
+.el-ico {
+  display: block;
+  width: auto;
+  height: 26px;
+  filter: drop-shadow(0 1px 1px rgba(70, 38, 10, 0.3));
+}
+.ds-el { height: 34px; }
+
+/* a combination dragon belongs to two elements at once */
+.ds-els {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fffaf0, #f3e4c6);
+  box-shadow: inset 0 0 0 1.5px rgba(146, 104, 56, 0.42), 0 1px 2px rgba(90, 55, 20, 0.18);
+}
+
+.ds-hero { position: relative; height: 190px; display: grid; place-items: center; }
+.ds-glow {
+  position: absolute;
+  width: 250px; height: 116px;
+  bottom: 8px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0));
+}
+.ds-sprite {
+  position: relative;
+  width: 192px; height: 192px;
+  object-fit: contain;
+  filter: drop-shadow(0 9px 10px rgba(120, 60, 0, 0.22));
+  animation: dragonBob 3.4s ease-in-out infinite;
+}
+@keyframes dragonBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.ds-level {
+  position: absolute; left: 0; bottom: 2px;
+  display: flex; align-items: baseline; gap: 5px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #7b5228, #563614);
+  color: #ffd98f;
+  box-shadow: 0 3px 0 rgba(60, 34, 8, 0.45);
+}
+.ds-level small { font-size: 8.5px; letter-spacing: 1.1px; opacity: 0.85; }
+.ds-level b { font-size: 16px; }
+
+.ds-xp .bar { height: 10px; border-radius: 5px; background: rgba(120, 70, 20, 0.22); }
+.ds-xp-meta {
+  display: flex; justify-content: space-between;
+  margin-top: 4px;
+  font-size: 11px; font-weight: 700; color: #8a5a22;
+}
+
+.ds-stats {
+  background: linear-gradient(180deg, #fff8e6, #ffecca);
+  border-radius: 16px;
+  padding: 10px 12px 6px;
+  box-shadow: inset 0 0 0 2px rgba(160, 110, 50, 0.18), 0 3px 0 rgba(160, 110, 50, 0.12);
+}
+.ds-stats-head {
+  font-size: 10px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
+  color: #a9793c; margin-bottom: 4px;
+}
+.stat-row {
+  display: flex; align-items: center; gap: 9px;
+  padding: 6px 0;
+  border-top: 1px solid rgba(160, 110, 50, 0.14);
+}
+.ds-stats-head + .stat-row { border-top: 0; }
+.stat-row img { width: 24px; height: 24px; }
+.stat-row span { flex: 1 1 auto; font-size: 13px; font-weight: 700; color: #6b4520; }
+.stat-row b { font-size: 15px; color: #3f2a10; font-variant-numeric: tabular-nums; }
+.ds-note { margin: 4px 0 4px; font-size: 10.5px; color: #a9793c; text-align: center; }
+
+.ds-actions { display: flex; gap: 10px; align-items: center; }
+.btn-art {
+  border: 0; padding: 0;
+  background: transparent center / 100% 100% no-repeat;
+  font-family: var(--font); font-size: 15px; font-weight: 800;
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+.btn-art:active { transform: translateY(2px); }
+.btn-art:disabled { opacity: 0.45; pointer-events: none; }
+.btn-art.green { background-image: url(../art/ui/btn_green.webp); flex: 1 1 auto; height: 56px; }
+.btn-art.blue { background-image: url(../art/ui/btn_blue.webp); flex: 0 0 132px; height: 56px; }
+.btn-art .cost { display: flex; align-items: center; gap: 3px; font-size: 13px; }
+.btn-art .cost img { width: 16px; height: 16px; }
+
+/* ---------- Landscape / wide viewports ----------
+   A phone on its side has very little height, so the bottom sheet becomes a right-hand
+   panel, the HUD buttons move to the bottom left where the panel cannot cover them, and
+   the dragon card splits into two columns. */
+
+@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+  .hud-top {
+    padding: calc(var(--safe-t) + 8px) calc(var(--safe-r) + 16px) 0 calc(var(--safe-l) + 16px);
+    gap: 8px;
+  }
+
+  .round-btn { width: 54px; height: 54px; }
+  .round-btn svg { width: 21px; height: 21px; margin-top: 7px; }
+  .round-btn span { font-size: 8px; margin-bottom: 6px; }
+
+  .hud-bottom {
+    justify-content: flex-end;
+    padding: 0 calc(var(--safe-r) * 0.45 + 5px) calc(var(--safe-b) * 0.5 + 6px) calc(var(--safe-l) + 16px);
+  }
+
+  .round-btn.small { width: 44px; height: 44px; }
+  .round-btn.small svg { width: 20px; height: 20px; }
+  .hud-right { gap: 8px; }
+  .shop-btn { --sb: 104px; }
+  .book-btn { width: 36px; height: 36px; }
+  .book-btn svg { width: 19px; height: 19px; }
+  .place-hint { bottom: calc(var(--safe-b) + 118px); }
+
+  /* sheets slide in from the right instead of the bottom */
+  .sheet-wrap { align-items: stretch; justify-content: flex-end; }
+
+  .sheet {
+    width: min(420px, 56vw);
+    height: 100%;
+    max-height: none;
+    border-radius: 20px 0 0 20px;
+    padding: 12px calc(var(--safe-r) + 16px) calc(var(--safe-b) + 14px) 16px;
+    transform: translateX(103%);
+    box-shadow: -10px 0 30px rgba(30, 18, 4, 0.35), inset 2px 0 0 rgba(255, 255, 255, 0.9);
+  }
+  .sheet-wrap.open .sheet { transform: translateX(0); }
+  .sheet.tall, .sheet.full { max-height: none; }
+
+  .grabber { display: none; }
+
+  /* dragon card: portrait on the left, numbers and buttons on the right */
+  .sheet.full {
+    width: min(720px, 92vw);
+    height: 100%;
+    border-radius: 20px 0 0 20px;
+  }
+
+  .dragon-screen {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: 20px;
+    row-gap: 8px;
+    height: 100%;
+  }
+  .ds-top { grid-column: 1 / -1; grid-row: 1; }
+  .ds-hero { grid-column: 1; grid-row: 2; height: auto; min-height: 0; }
+  .ds-sprite { width: 150px; height: 150px; }
+  .ds-glow { width: 210px; height: 92px; bottom: 0; }
+  .ds-xp { grid-column: 1; grid-row: 3; }
+  .ds-stats { grid-column: 2; grid-row: 2; align-self: center; }
+  .ds-actions { grid-column: 2; grid-row: 3; }
+  .ds-level { bottom: 0; }
+  .stat-row { padding: 4px 0; }
+
+  /* hatchery: nests, the breed button and the egg shop all have to fit one screen height */
+  .sheet h2 { font-size: 21px; margin-bottom: 2px; }
+  .sheet p.sub { font-size: 12.5px; line-height: 1.3; margin: 0 0 8px; }
+  .nest-grid { gap: 6px; margin-bottom: 8px; }
+  .nest { min-height: 88px; padding: 4px 3px 6px; border-radius: 12px; }
+  .nest img { width: 38px; height: 46px; }
+  .sheet .btn.wide { height: 42px; margin: 0 0 6px; font-size: 15px; }
+}
+
+/* ---------- Habitat dock ----------
+   Tapping a habitat shows this strip instead of a screen, so the island stays visible. */
+
+.hab-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 16;
+  padding: 10px calc(var(--safe-r) + 14px) calc(var(--safe-b) + 12px) calc(var(--safe-l) + 14px);
+  background: linear-gradient(180deg, rgba(38, 26, 16, 0) 0%, rgba(38, 26, 16, 0.5) 38%, rgba(38, 26, 16, 0.76) 100%);
+}
+
+.dock-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.dock-info { flex: 1 1 100%; min-width: 0; }
+.dock-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff6e4;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dock-rate {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 246, 228, 0.72);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dock-slots { display: flex; gap: 8px; flex: 0 0 auto; }
+
+.portrait.dock-p { width: 62px; height: 62px; }
+
+.dock-slot {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 246, 228, 0.32);
+  background: rgba(255, 246, 228, 0.08);
+}
+
+.dock-collect {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px;
+  font-size: 15px;
+}
+.dock-collect img { width: 20px; height: 20px; }
+
+.dock-x {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(253, 246, 232, 0.92);
+  color: #6b4a2c;
+  font-size: 16px;
+  font-weight: 800;
+  font-family: var(--font);
+  cursor: pointer;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+.dock-x:active { transform: scale(0.95); }
+
+/* landscape: one row, because there is no height to spare */
+@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+  .hab-dock { padding: 8px calc(var(--safe-r) + 16px) calc(var(--safe-b) + 10px) calc(var(--safe-l) + 16px); }
+  .dock-row { flex-wrap: nowrap; gap: 12px; }
+  .dock-info { flex: 0 1 auto; max-width: 40%; }
+  .portrait.dock-p, .dock-slot { width: 58px; height: 58px; }
+  .dock-collect { padding: 0 16px; height: 50px; }
+  .dock-x { width: 44px; height: 44px; }
+}

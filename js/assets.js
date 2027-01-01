@@ -1,4 +1,7 @@
-const MANIFEST = {
+import { SPECIES } from './config.js';
+
+// Art that is not a dragon: one line per file, keyed by the name the rest of the app uses.
+const STATIC_ART = {
   island: 'art/island.webp',
   building_hatchery: 'art/building_hatchery.webp',
   building_farm: 'art/building_farm.webp',
@@ -11,44 +14,6 @@ const MANIFEST = {
   habitat_ice: 'art/habitat_ice.webp',
   habitat_metal: 'art/habitat_metal.webp',
   habitat_air: 'art/habitat_air.webp',
-  dragon_plant: 'art/dragon_plant.webp',
-  dragon_water: 'art/dragon_water.webp',
-  dragon_fire: 'art/dragon_fire.webp',
-  dragon_earth: 'art/dragon_earth.webp',
-  dragon_electric: 'art/dragon_electric.webp',
-  dragon_ice: 'art/dragon_ice.webp',
-  dragon_metal: 'art/dragon_metal.webp',
-  dragon_air: 'art/dragon_air.webp',
-  dragon_campfire: 'art/dragon_campfire.webp',
-  dragon_cactus: 'art/dragon_cactus.webp',
-  dragon_toaster: 'art/dragon_toaster.webp',
-  dragon_icecube: 'art/dragon_icecube.webp',
-  dragon_snowman: 'art/dragon_snowman.webp',
-  dragon_popcorn: 'art/dragon_popcorn.webp',
-  dragon_lavalamp: 'art/dragon_lavalamp.webp',
-  dragon_slushie: 'art/dragon_slushie.webp',
-  dragon_ducky: 'art/dragon_ducky.webp',
-  dragon_dandelion: 'art/dragon_dandelion.webp',
-  dragon_terrarium: 'art/dragon_terrarium.webp',
-  egg_plant: 'art/egg_plant.webp',
-  egg_water: 'art/egg_water.webp',
-  egg_fire: 'art/egg_fire.webp',
-  egg_earth: 'art/egg_earth.webp',
-  egg_electric: 'art/egg_electric.webp',
-  egg_ice: 'art/egg_ice.webp',
-  egg_metal: 'art/egg_metal.webp',
-  egg_air: 'art/egg_air.webp',
-  egg_campfire: 'art/egg_campfire.webp',
-  egg_cactus: 'art/egg_cactus.webp',
-  egg_toaster: 'art/egg_toaster.webp',
-  egg_icecube: 'art/egg_icecube.webp',
-  egg_snowman: 'art/egg_snowman.webp',
-  egg_popcorn: 'art/egg_popcorn.webp',
-  egg_lavalamp: 'art/egg_lavalamp.webp',
-  egg_slushie: 'art/egg_slushie.webp',
-  egg_ducky: 'art/egg_ducky.webp',
-  egg_dandelion: 'art/egg_dandelion.webp',
-  egg_terrarium: 'art/egg_terrarium.webp',
   icon_coin: 'art/icon_coin.webp',
   icon_gem: 'art/icon_gem.webp',
   icon_food: 'art/icon_food.webp',
@@ -93,6 +58,21 @@ const MANIFEST = {
   cat_resources: 'art/ui/cat_resources.webp',
   cat_specials: 'art/ui/cat_specials.webp',
 };
+
+// Every dragon contributes its hero sprite and its egg, both named after its species key, so
+// a new dragon needs no entry here at all — drop the two WebPs into art/ and it loads.
+const MANIFEST = { ...STATIC_ART };
+for (const sp of Object.values(SPECIES)) {
+  MANIFEST[sp.sprite] = `art/${sp.sprite}.webp`;
+  MANIFEST[sp.egg] = `art/${sp.egg}.webp`;
+}
+
+// Portraits are drawn in the DOM rather than on the canvas, so they are not preloaded with
+// the rest: a habitat row or the dragon book asks for them as it paints.
+export function portraitURL(species) {
+  const sp = SPECIES[species];
+  return `art/ui/${sp ? sp.portrait : 'portrait_' + species}.webp`;
+}
 
 export const IMG = {};
 

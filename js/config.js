@@ -2,7 +2,7 @@
 
 // Shown in Settings and compared against version.json to warn about a stale cached copy.
 // Bump APP_VERSION whenever you want existing installs to notice an update.
-export const APP_VERSION = '1.18.0';
+export const APP_VERSION = '1.19.0';
 export const BUILD_DATE = '2027-01-01';
 
 // --- world geometry ---
@@ -402,6 +402,48 @@ export const SPECIES = {
     hybrid: true,
     base: { hp: 1300, dmg: 215, spd: 68 },
     rarity: 'rare',
+  },
+
+  // ---- batch four ----
+  pinball: {
+    key: 'pinball',
+    name: 'Pinball Dragon',
+    short: 'Pinball',
+    elements: ['metal', 'electric'],
+    bounds: { w: 500, h: 391, cx: 250, bottom: 391 },
+    hybrid: true,
+    base: { hp: 1200, dmg: 240, spd: 84 },
+    rarity: 'rare',
+  },
+  blender: {
+    key: 'blender',
+    name: 'Blender Dragon',
+    short: 'Blender',
+    elements: ['water', 'metal'],
+    bounds: { w: 500, h: 576, cx: 250, bottom: 576 },
+    hybrid: true,
+    base: { hp: 1270, dmg: 200, spd: 74 },
+    rarity: 'uncommon',
+  },
+  snowglobe: {
+    key: 'snowglobe',
+    name: 'Snow Globe Dragon',
+    short: 'Snow Globe',
+    elements: ['ice', 'metal'],
+    bounds: { w: 500, h: 414, cx: 250, bottom: 414 },
+    hybrid: true,
+    base: { hp: 1340, dmg: 195, spd: 56 },
+    rarity: 'rare',
+  },
+  neon: {
+    key: 'neon',
+    name: 'Neon Dragon',
+    short: 'Neon',
+    elements: ['air', 'electric'],
+    bounds: { w: 500, h: 462, cx: 250, bottom: 462 },
+    hybrid: true,
+    base: { hp: 1230, dmg: 270, spd: 102 },
+    rarity: 'epic',
   },
 };
 

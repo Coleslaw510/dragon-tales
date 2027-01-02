@@ -7,6 +7,12 @@ import { formatNum } from './state.js';
 // scale the whole window is drawn at, which keeps the banner and the painted X crisp.
 const FRAME = { w: 1219, h: 679, slice: [180, 140, 170, 140] }; // top, right, bottom, left
 
+// The painted rim is thick — a quarter of the frame's height goes on the banner alone — and on
+// a phone in landscape that rim is what keeps the category tiles small. Drawing the rim at 86%
+// of its painted size gives the cream about 15% more room in both directions, which is the
+// difference between tiles that read at a glance and tiles that need a squint.
+const RIM = 0.86;
+
 const CATS = [
   { key: 'eggs', label: 'Eggs', art: 'cat_eggs' },
   { key: 'habitats', label: 'Habitats', art: 'cat_habitats' },
@@ -120,7 +126,7 @@ function layout() {
   const r = win.getBoundingClientRect();
   if (!r.width || !r.height) return;
   const [t, rt, b, l] = FRAME.slice;
-  const s = Math.min(r.width / FRAME.w, r.height / FRAME.h);
+  const s = Math.min(r.width / FRAME.w, r.height / FRAME.h) * RIM;
   win.style.setProperty('--s', s);
   win.style.setProperty('--bw-t', t * s + 'px');
   win.style.setProperty('--bw-r', rt * s + 'px');

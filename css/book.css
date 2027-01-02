@@ -21,7 +21,7 @@
 /* the frame is 16:9, so the width has to answer to the height as well as the viewport */
 .bk-window {
   position: relative;
-  width: min(96vw, 1180px, calc(94vh * 16 / 9));
+  width: min(97vw, 1400px, calc(96vh * 16 / 9));
   aspect-ratio: 16 / 9;
   filter: drop-shadow(0 18px 40px rgba(20, 10, 2, 0.45));
 }
@@ -103,17 +103,26 @@
   aspect-ratio: 480 / 135;
 }
 .bk-track img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* the recess inside the painted track: the fill never spills onto the gold lip */
-.bk-fill {
+/* The recess inside the painted track, measured off the art: the dark channel runs from
+   9.4% to 90.6% across and from 30.4% to 69.6% down, so the fill is clipped to exactly that
+   channel and can never spill onto the gold lip. */
+.bk-recess {
   position: absolute;
-  left: 5.5%;
-  right: 5.5%;
-  top: 33%;
-  bottom: 33%;
+  left: 9.4%;
+  right: 9.4%;
+  top: 30.4%;
+  bottom: 30.4%;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 3px rgba(40, 18, 4, 0.55);
+}
+.bk-fill {
+  display: block;
+  height: 100%;
   width: 0;
   border-radius: 999px;
-  background: linear-gradient(180deg, #9ede63 0%, #63ab33 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: linear-gradient(180deg, #a8e06a 0%, #6bb43a 55%, #4f9327 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
   transition: width 0.25s ease;
 }
 .bk-count {
@@ -181,10 +190,17 @@
   padding-right: 2px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
+  /* the roster is longer than one screenful, so the row that runs past the edge fades out
+     instead of being sliced in half */
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent);
 }
 .bk-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(clamp(66px, 13vh, 104px), 1fr));
+  /* A fixed six across keeps the cards growing with the screen. auto-fill was doing the
+     opposite: a tablet fitted ten smaller columns and showed the same dragons smaller than a
+     phone did. */
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: clamp(3px, 0.8vh, 8px);
   align-content: start;
 }
@@ -459,9 +475,16 @@ body.booking .hud-bottom { opacity: 0; pointer-events: none; }
 
 /* landscape phones have very little height: give the pages back to the grid */
 @media (orientation: landscape) and (min-aspect-ratio: 5/4) {
-  .bk-window { width: min(94vw, 1180px, calc(96vh * 16 / 9)); }
-  .bk-body { top: 21%; bottom: 11%; gap: 2%; }
-  .bk-title { font-size: clamp(9px, 2.4vh, 16px); }
+  /* A phone on its side is wider than the spread's 16:9, so the book is allowed to stretch a
+     little past its painted proportions rather than sit small in the middle of the screen.
+     1.18 is the most the frame takes before the ribbon starts to look squashed. */
+  .bk-window {
+    width: min(97vw, 1500px, calc(99vh * 16 / 9 * 1.18));
+    height: min(99vh, 820px);
+    aspect-ratio: auto;
+  }
+  .bk-body { top: 20.5%; bottom: 10.5%; gap: 2%; }
+  .bk-title { font-size: clamp(10px, 2.5vh, 17px); }
 }
 
 /* The rarity chip sits just above the name strip, so a known dragon reads at a glance:

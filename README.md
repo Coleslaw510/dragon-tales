@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.19.0** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.20.0** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 

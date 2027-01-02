@@ -132,7 +132,8 @@ function gridHTML(have, total) {
   return `<div class="bk-top">
       <div class="bk-progress">
         <div class="bk-track"><img src="art/ui/book_progress_track.webp" alt="">
-          <i class="bk-fill" style="width:${((have.size / total) * 100).toFixed(1)}%"></i>
+          <span class="bk-recess"><i class="bk-fill"
+            style="width:${((have.size / total) * 100).toFixed(1)}%"></i></span>
           <b class="bk-count">${have.size} / ${total}</b>
         </div>
       </div>

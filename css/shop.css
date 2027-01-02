@@ -29,10 +29,10 @@ body.shopping .book-btn { opacity: 0; pointer-events: none; transition: opacity 
 .shop-window {
   position: relative;
   box-sizing: border-box;
-  width: min(94vw, 1080px);
+  width: min(97vw, 1180px);
   /* in portrait the frame is width-limited, so cap the height against the width too:
      a tall empty panel is worse than a well-proportioned dialog */
-  height: min(96vh, 640px, 92vw);
+  height: min(99vh, 700px, 94vw);
   display: flex;
   border-style: solid;
   border-color: transparent;

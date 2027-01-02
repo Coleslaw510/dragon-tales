@@ -104,22 +104,8 @@ export function elementsAtLevel(level) {
 }
 
 // --- crops ---
-// A farm is no longer a tap-for-food button. You buy a seed, the plot grows it on its own
-// clock, and you harvest when it is done — the same three states as the hatchery: idle,
-// growing, ready. Every timer is an absolute timestamp in the save, so a crop finishes while
-// the game is closed.
-//
-// The grow times are short on purpose while the game is in alpha. Scale them up here; nothing
-// else assumes a crop is quick. Cost and yield are tuned so a tier pays back roughly 2x its
-// seed price, with the slower ones paying better per minute.
-export const CROPS = [
-  { key: 'dewberry',   name: 'Dewberry',   cost: 50,   yield: 25,   xp: 10,  growMs: 15 * 1000 },
-  { key: 'sunwheat',   name: 'Sunwheat',   cost: 250,  yield: 140,  xp: 40,  growMs: 60 * 1000 },
-  { key: 'firepepper', name: 'Firepepper', cost: 1000, yield: 600,  xp: 120, growMs: 300 * 1000 },
-  { key: 'starfruit',  name: 'Starfruit',  cost: 3500, yield: 2200, xp: 350, growMs: 900 * 1000 },
-];
-
-export const CROP_BY_KEY = Object.fromEntries(CROPS.map((c) => [c.key, c]));
+// The seed table lives in js/farm.js, beside the menu that lays it into the painted slots, and
+// is imported from there by everything that needs it. One table, one place.
 
 // player level curve
 // Player xp needed to get from `level` to the next one. Deliberately quick at the start —

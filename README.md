@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.20.0** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.21.0** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -97,19 +97,22 @@ offline after the first load.
 - **Feeding.** Spend food to level a dragon. Higher level = more coins per second.
 - **Farm plots grow crops, they do not print food.** The Farm used to hand out free food forever,
   which made the food economy pointless. It is now a plot with three honest states: **idle**,
-  **growing**, **ready**. Tap an idle plot and a small seed list opens — four tiers, each with its
-  own price, yield and grow time (Dewberry 50 coins → 25 food in 15s, Sunwheat 250 → 140 in 1m,
-  Firepepper 1,000 → 600 in 5m, Starfruit 3,500 → 2,200 in 15m). Coins go in when you plant, food
-  comes out when the crop is done, and nothing in between is free. Those numbers are deliberately
-  short for the alpha and live in the `CROPS` table at the top of `js/config.js` — that is the one
-  place to scale them up.
-- **A growing plot is a countdown, a ready plot is a berry.** While a crop grows, a small pill
-  above the barn counts down with a thin progress fill under it; tap the plot and the sheet shows
-  the same timer and a **Finish now** button priced in gems off the remaining seconds, at the same
-  rate as eggs and breeding. When the crop is ready a food berry bounces above the barn, and
-  tapping the farm harvests it on the spot — floating `+25`, a toast, and a save — without opening
-  a panel. Each plot stores `{ id, startedAt, finishAt }` in the save, so a crop planted before
-  bed is still growing at breakfast.
+  **growing**, **ready**. Tap an idle plot and the painted **Food Farm** window opens — six seeds
+  laid into its six carved recesses, each with its crop art, name, grow time, gold price and food
+  reward (Dewberry 25 coins → 10 food in 15s, Sunwheat 100 → 35 in 1m, Firepepper 350 → 110 in 5m,
+  Starfruit 1,000 → 280 in 15m, Cloudmelon 3,000 → 750 in 1h, Crystal Apple 10,000 → 2,200 in 4h).
+  Coins go in when you plant, food comes out when the crop is done, and nothing in between is free.
+  A seed you cannot afford is greyed rather than hidden — tap it and the menu tells you how short
+  you are. Those numbers are deliberately short for the alpha and live in the `CROPS` table at the
+  top of `js/farm.js`; that is the one place to scale them up.
+- **A growing plot is a countdown, a ready plot is a glowing crop.** While a crop grows, a small
+  pill above the barn shows that crop's own icon beside a live countdown, with a thin progress fill
+  under it; tap the plot and the sheet shows the same timer and a **Finish now** button priced in
+  gems off the remaining seconds, at the same rate as eggs and breeding. When the crop is ready it
+  sits above the barn bobbing on a warm halo, and tapping the farm harvests it on the spot —
+  floating `+10`, a toast with the xp, and a save — without opening a panel. Each plot stores
+  `{ id, startedAt, finishAt }` in the save, so a crop planted before bed is still growing at
+  breakfast.
 - **Breeding at the mountain, as a scene.** Tapping the Breeding Mountain opens the cave itself:
   your two parents stand on the stone circles, a heart fills as you pick them, and **Breed** starts
   the mountain's own wait. No separate menu, no locked slots.

@@ -1,5 +1,5 @@
 import {
-  BUILDINGS, SPECIES, ECON, CROPS, APP_VERSION, BUILD_DATE,
+  BUILDINGS, SPECIES, ECON, APP_VERSION, BUILD_DATE,
   rarityTag, xpForLevel,
 } from './config.js';
 import { formatNum, formatTime } from './state.js';
@@ -318,29 +318,17 @@ function dragonHTML(g, id) {
   </div>`;
 }
 
-// The farm has three faces: an empty plot offers seeds, a growing one shows its countdown and
-// a way to spend gems on it, and a finished one is a single harvest button. The countdown
-// carries data-until, so the sheet flips to "ready" on its own when the crop finishes.
+// The farm sheet only ever covers a plot that is already growing: the seed menu is its own
+// painted window (js/farm.js) and a finished crop is harvested straight off the island. The
+// countdown carries data-until, so the sheet flips to "ready" on its own when the crop lands.
 function farmHTML(g, b, def) {
   const crop = g.cropDef(b);
 
+  // an idle plot never reaches this sheet any more: the seed menu is its own painted window
+  // (js/farm.js), opened straight from the island. Keep a line of text in case it ever does.
   if (!crop) {
-    const rows = CROPS.map((c) => {
-      const poor = g.coins < c.cost;
-      return `<div class="crop-card${poor ? ' poor' : ''}">
-        <div class="cc-main">
-          <b>${c.name}</b>
-          <span class="cc-meta">${formatTime(c.growMs)} to grow · ${c.xp} xp</span>
-        </div>
-        <span class="cc-take"><img src="art/icon_food.webp" alt="">${formatNum(c.yield)}</span>
-        <span class="cc-cost"><img src="art/icon_coin.webp" alt="">${formatNum(c.cost)}</span>
-        <button class="btn" data-act="plant" data-crop="${c.key}" ${poor ? 'disabled' : ''}>Plant</button>
-      </div>`;
-    }).join('');
     return `<h2>Farm <span class="tag">plot</span></h2>
-      <p class="sub">Buy a seed and the plot grows it on its own clock. Nothing here is free food —
-      the coins go in now, the food comes out when the crop is ready.</p>
-      <div class="crop-list">${rows}</div>`;
+      <p class="sub">Nothing is growing on this plot right now.</p>`;
   }
 
   if (g.cropReady(b)) {
@@ -516,10 +504,10 @@ function levelHTML(g) {
 // stored copies, so the reload that follows actually picks up the new build.
 const SHELL_FILES = [
   'index.html', 'version.json',
-  'css/base.css', 'css/hud.css', 'css/shop.css', 'css/cave.css', 'css/book.css',
+  'css/base.css', 'css/hud.css', 'css/shop.css', 'css/cave.css', 'css/book.css', 'css/farm.css',
   'js/main.js', 'js/ui.js', 'js/state.js', 'js/render.js', 'js/grid.js',
   'js/config.js', 'js/assets.js', 'js/dragonanim.js', 'js/shop.js', 'js/cave.js',
-  'js/book.js',
+  'js/book.js', 'js/farm.js',
 ];
 
 let updateInfo = null; // { latest, checkedAt }

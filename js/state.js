@@ -1,9 +1,10 @@
 import {
-  BUILDINGS, SPECIES, START, ECON, CROP_BY_KEY,
+  BUILDINGS, SPECIES, START, ECON,
   xpForLevel, xpForDragon, dragonStats, START_LAYOUT, SAVE_KEY, LEGACY_SAVE_KEYS,
   BASE_SPECIES, combineSpeciesList, RARITY_META, rarityMult, ELEMENT_UNLOCK_LEVEL,
 } from './config.js';
 import { blockFits, blockRect, blocksOverlap, footprintOf } from './grid.js';
+import { CROP_BY_KEY } from './farm.js';
 
 const now = () => Date.now();
 // eggs carry `hatchAt`; `readyAt` is the name the field had before breeding and hatching were

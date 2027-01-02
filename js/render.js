@@ -292,7 +292,7 @@ function drawBubble(ctx, cam, x, y, img, scale = 1) {
 // A small dark pill with a countdown in it, and an optional thin progress bar along the
 // bottom. Used by the mountain while it breeds and by a farm while it grows — both read their
 // remaining time straight off the save, so this is always the truth, not a local stopwatch.
-function drawTimerChip(ctx, cam, x, y, text, progress = null) {
+function drawTimerChip(ctx, cam, x, y, text, progress = null, icon = null) {
   const p = cam.toScreen(x, y);
   const k = Math.min(1.4, Math.max(0.8, cam.z * 1.5));
   const fs = Math.round(12 * k);
@@ -300,7 +300,8 @@ function drawTimerChip(ctx, cam, x, y, text, progress = null) {
   ctx.font = `800 ${fs}px ui-rounded, system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const w = ctx.measureText(text).width + fs * 1.5;
+  const iconW = icon ? fs * 1.25 : 0;
+  const w = ctx.measureText(text).width + fs * 1.5 + (icon ? iconW + fs * 0.25 : 0);
   const h = fs * 1.7;
   roundRect(ctx, p.x - w / 2, p.y - h / 2, w, h, h / 2);
   ctx.fillStyle = 'rgba(38,24,12,0.82)';
@@ -320,7 +321,9 @@ function drawTimerChip(ctx, cam, x, y, text, progress = null) {
     ctx.restore();
   }
   ctx.fillStyle = '#ffe6ae';
-  ctx.fillText(text, p.x, p.y + 0.5);
+  const shift = icon ? iconW / 2 + fs * 0.12 : 0;
+  if (icon) ctx.drawImage(icon, p.x - w / 2 + fs * 0.35, p.y - iconW / 2, iconW, iconW);
+  ctx.fillText(text, p.x + shift, p.y + 0.5);
   ctx.restore();
 }
 
@@ -343,17 +346,39 @@ function drawBreedBubble(ctx, cam, x, y, game, t) {
   drawTimerChip(ctx, cam, x, y, fmtLeft(left), 1 - left / total);
 }
 
-// A farm in its three states: nothing while the plot is empty, a countdown with a progress
-// fill while it grows, and a bouncing food berry when there is something to harvest.
+// A farm in its three states: nothing while the plot is empty, the crop's own icon beside a
+// countdown while it grows, and that icon glowing and bobbing once there is something to
+// harvest. The crop icon is what tells you which seed is in the ground from across the island.
 function drawCropBubble(ctx, cam, x, y, game, b, t) {
   const crop = game.crop(b);
   if (!crop) return;
+  const icon = IMG['crop_' + crop.id] || IMG.icon_food;
   if (game.cropReady(b)) {
     const bob = Math.sin(t * 0.004 + b.id) * 4;
-    drawBubble(ctx, cam, x, y + bob / cam.z, IMG.icon_food, 0.9);
+    drawReadyCrop(ctx, cam, x, y + bob / cam.z, icon);
     return;
   }
-  drawTimerChip(ctx, cam, x, y, fmtLeft(game.cropLeft(b)), game.cropProgress(b));
+  drawTimerChip(ctx, cam, x, y, fmtLeft(game.cropLeft(b)), game.cropProgress(b), icon);
+}
+
+// A finished crop, lit from behind: no white disc, because the crop itself is the thing the
+// player is looking for.
+function drawReadyCrop(ctx, cam, x, y, img) {
+  const p = cam.toScreen(x, y);
+  const k = Math.min(1.4, Math.max(0.8, cam.z * 1.5));
+  const r = 16 * k;
+  const glow = ctx.createRadialGradient(p.x, p.y, r * 0.15, p.x, p.y, r * 2.0);
+  glow.addColorStop(0, 'rgba(255, 241, 186, 0.9)');
+  glow.addColorStop(0.55, 'rgba(255, 224, 138, 0.34)');
+  glow.addColorStop(1, 'rgba(255, 224, 138, 0)');
+  ctx.save();
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, r * 2.0, 0, Math.PI * 2);
+  ctx.fill();
+  const s = r * 1.85;
+  ctx.drawImage(img, p.x - s / 2, p.y - s / 2, s, s);
+  ctx.restore();
 }
 
 function drawGroundShadow(ctx, cam, x, y, worldW) {

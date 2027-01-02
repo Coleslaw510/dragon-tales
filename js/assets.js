@@ -36,6 +36,15 @@ const STATIC_ART = {
   book_progress_track: 'art/ui/book_progress_track.webp',
   book_check: 'art/ui/book_check.webp',
 
+  // the food farm: one painted menu, and the six crops that go in its recesses
+  farm_menu: 'art/ui/farm_menu.webp',
+  crop_dewberry: 'art/crops/dewberry.webp',
+  crop_sunwheat: 'art/crops/sunwheat.webp',
+  crop_firepepper: 'art/crops/firepepper.webp',
+  crop_starfruit: 'art/crops/starfruit.webp',
+  crop_cloudmelon: 'art/crops/cloudmelon.webp',
+  crop_crystal_apple: 'art/crops/crystal_apple.webp',
+
   // breeding cave
   cave_bg: 'art/ui/cave_bg.webp',
   plate: 'art/ui/plate.webp',

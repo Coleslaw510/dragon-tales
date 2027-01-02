@@ -8,6 +8,7 @@ import * as UI from './ui.js';
 import { initCave, openCave, closeCave, caveOpen, caveDebug } from './cave.js';
 import { initShop, openShop, closeShop, shopOpen } from './shop.js';
 import { openBook, closeBook, bookOpen } from './book.js';
+import { initFarm, openFarm, closeFarm, farmOpen } from './farm.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d', { alpha: false });
@@ -66,6 +67,7 @@ async function boot() {
   UI.initUI(app);
   initShop(app);
   initCave(app);
+  initFarm(app);
   bindInput();
 
   const h = game.hatchery();
@@ -371,6 +373,7 @@ function handleTap(sx, sy) {
     if (UI.sheetOpen()) UI.closeSheet();
     if (UI.dockOpen()) UI.closeDock();
     if (shopOpen()) closeShop();
+    if (farmOpen()) closeFarm();
     return;
   }
 
@@ -382,15 +385,20 @@ function handleTap(sx, sy) {
     UI.openHabitatDock(b);
     return;
   }
-  // a finished crop comes off the plot on the tap itself — no sheet in between
+  // A farm is three taps, one per state: an empty plot opens the seed menu, a growing one shows
+  // its countdown, and a finished crop comes off the plot on the tap itself — no sheet between.
   if (def.kind === 'farm') {
     if (game.cropReady(b)) {
       const got = game.harvestCrop(b);
       if (got) {
         popup(hit.worldX, hit.worldY - 30, `+${got.food}`, '#e8ffb0');
-        UI.toast(`+${got.food} food`, 'art/icon_food.webp');
+        UI.toast(`+${got.food} food · ${got.xp} xp`, 'art/icon_food.webp');
         UI.syncHUD();
       }
+      return;
+    }
+    if (!game.crop(b)) {
+      openFarm(b);
       return;
     }
     UI.openBuildingSheet(b);
@@ -462,6 +470,7 @@ window.__game = game;
 window.__ui = UI;
 window.__cave = { open: openCave, close: closeCave, isOpen: caveOpen, debug: caveDebug };
 window.__shop = { open: openShop, close: closeShop, isOpen: shopOpen };
+window.__farm = { open: openFarm, close: closeFarm, isOpen: farmOpen };
 window.__book = { open: openBook, close: closeBook, isOpen: bookOpen };
 window.__world = {
   // scripts pass either a footprint or a plain tile count, which means a square plot

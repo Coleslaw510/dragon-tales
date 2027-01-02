@@ -2,7 +2,7 @@
 
 // Shown in Settings and compared against version.json to warn about a stale cached copy.
 // Bump APP_VERSION whenever you want existing installs to notice an update.
-export const APP_VERSION = '1.17.1';
+export const APP_VERSION = '1.18.0';
 export const BUILD_DATE = '2027-01-01';
 
 // --- world geometry ---
@@ -339,6 +339,68 @@ export const SPECIES = {
     bounds: { w: 500, h: 577, cx: 250, bottom: 577 },
     hybrid: true,
     base: { hp: 1240, dmg: 185, spd: 58 },
+    rarity: 'rare',
+  },
+
+  // ---- batch three ----
+  mud: {
+    key: 'mud',
+    name: 'Mud Dragon',
+    short: 'Mud',
+    elements: ['earth', 'water'],
+    bounds: { w: 500, h: 522, cx: 250, bottom: 522 },
+    hybrid: true,
+    base: { hp: 1150, dmg: 205, spd: 66 },
+    rarity: 'uncommon',
+  },
+  sparkplug: {
+    key: 'sparkplug',
+    name: 'Sparkplug Dragon',
+    short: 'Sparkplug',
+    elements: ['metal', 'electric'],
+    bounds: { w: 500, h: 651, cx: 250, bottom: 651 },
+    hybrid: true,
+    base: { hp: 1180, dmg: 245, spd: 72 },
+    rarity: 'rare',
+  },
+  battery: {
+    key: 'battery',
+    name: 'Battery Dragon',
+    short: 'Battery',
+    elements: ['metal', 'electric'],
+    bounds: { w: 500, h: 491, cx: 250, bottom: 491 },
+    hybrid: true,
+    base: { hp: 1260, dmg: 220, spd: 60 },
+    rarity: 'rare',
+  },
+  lawnmower: {
+    key: 'lawnmower',
+    name: 'Lawnmower Dragon',
+    short: 'Lawnmower',
+    elements: ['metal', 'plant'],
+    bounds: { w: 500, h: 468, cx: 250, bottom: 468 },
+    hybrid: true,
+    base: { hp: 1120, dmg: 250, spd: 70 },
+    rarity: 'uncommon',
+  },
+  thundercloud: {
+    key: 'thundercloud',
+    name: 'Thundercloud Dragon',
+    short: 'Thundercloud',
+    elements: ['air', 'electric'],
+    bounds: { w: 500, h: 433, cx: 250, bottom: 433 },
+    hybrid: true,
+    base: { hp: 1240, dmg: 265, spd: 96 },
+    rarity: 'epic',
+  },
+  submarine: {
+    key: 'submarine',
+    name: 'Submarine Dragon',
+    short: 'Submarine',
+    elements: ['water', 'metal'],
+    bounds: { w: 500, h: 392, cx: 250, bottom: 392 },
+    hybrid: true,
+    base: { hp: 1300, dmg: 215, spd: 68 },
     rarity: 'rare',
   },
 };

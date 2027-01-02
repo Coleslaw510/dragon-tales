@@ -3,7 +3,7 @@
 A calm, scrollable dragon-island builder in the spirit of Dragon City — with honest timers, no ads,
 no in-app purchases, and a UI that gets out of the way.
 
-**Alpha 1.17.1** · playable in any modern mobile browser, designed for iPhone first.
+**Alpha 1.18.0** · playable in any modern mobile browser, designed for iPhone first.
 
 ---
 
@@ -56,7 +56,7 @@ offline after the first load.
   lit banner again and it is back to everything, so there is no "All" tab to hunt for. The dragon
   book wears the same ribbon, and a combination dragon answers to either of its elements.
 - **A Dragon Book that fills itself in.** The Book button beside the Shop opens the painted
-  spread: every dragon in the game, `3 / 19` on a recessed track, and a grid of cards. A dragon you
+  spread: every dragon in the game, `3 / 25` on a recessed track, and a grid of cards. A dragon you
   have met — placed on the island, sitting in a hatchery nest, bought or hatched — shows its
   portrait, its name and a green tick; the rest are locked cards with a black silhouette, their
   element banners and `???`, so you can see what a gap belongs to without being told the name. All
@@ -72,12 +72,13 @@ offline after the first load.
   filled cell and the right-hand page lists those dragons by name; tap one to open its card. It is
   a developer's view of what is missing from the game, and it opens as cards again next time so it
   never becomes the default screen.
-- **Nineteen dragons, all animated.** Eight base dragons — Sprout (plant), Tide (water), Ember
-  (fire), Stone (earth), Volt (electric), Frost (ice), Steel (metal), Gale (air) — plus eleven
-  combinations you can only breed: Campfire (fire + plant), Cactus (earth + plant), Toaster (metal
-  + fire), Ice Cube (ice + water), Snowman (ice + earth), Popcorn (fire + air), Lava Lamp (fire +
-  water), Slushie (water + ice), Rubber Ducky (water + air), Dandelion (plant + air) and Terrarium
-  (earth + plant). Each is drawn from one painted sprite
+- **Twenty-five dragons, all animated.** Eight base dragons — Plant, Water, Fire, Earth, Electric,
+  Ice, Metal and Air — plus seventeen combinations you can only breed: Campfire (fire + plant),
+  Cactus (earth + plant), Toaster (metal + fire), Ice Cube (ice + water), Snowman (ice + earth),
+  Popcorn (fire + air), Lava Lamp (fire + water), Slushie (water + ice), Rubber Ducky (water +
+  air), Dandelion (plant + air), Terrarium (earth + plant), Mud (earth + water), Lawnmower (metal +
+  plant), Sparkplug and Battery (both metal + electric), Thundercloud (air + electric) and
+  Submarine (water + metal). Each is drawn from one painted sprite
   and brought to life with transforms only: a breathing idle
   with a slow sway, a hopping waddle across the plot with squash on take-off and landing, a lean
   into the direction of travel, and a soft shadow that stays on the floor and shrinks as the
@@ -142,7 +143,8 @@ offline after the first load.
   they are, whatever your level does.
 - **Rarity decides the two timers, the coins and the badge.** Every dragon has a rarity — common,
   uncommon, rare, epic, legendary — and each rarity carries its own `breedMs` and `hatchMs`. The eight bases are common (15s to breed,
-  20s to hatch), the four easy combinations uncommon, the six middling ones rare, Lava Lamp epic.
+  20s to hatch), six of the combinations uncommon, nine of them rare, and Lava Lamp and
+  Thundercloud epic.
   Those numbers are short on purpose while the game is an alpha: they all live in one table at the
   top of `js/config.js`, so scaling them up for release is a single edit, and a species can still
   override its own pair inline.
